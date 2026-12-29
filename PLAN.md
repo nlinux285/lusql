@@ -315,10 +315,10 @@ Model names to confirm (Q6). The spec names Opus 5 / Sonnet 5 / Haiku 4.5 as exa
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P0.S1.T1 | Create `build.gradle`, `settings.gradle`, wrapper, Java 21 toolchain | Gradle | todo |
-| P0.S1.T2 | Create empty package tree under `com.algebra.lusql` | — | todo |
-| P0.S1.T3 | Add one smoke test (`1 + 1 == 2` style, plus "packages load") | JUnit 5 | todo |
-| P0.S1.T4 | Create empty `LOG.md` and first entry | — | todo |
+| P0.S1.T1 | Create `build.gradle`, `settings.gradle`, wrapper, Java 21 toolchain | Gradle | done |
+| P0.S1.T2 | Create empty package tree under `com.algebra.lusql` (10 packages; `ui` left out because Track A) | — | done |
+| P0.S1.T3 | Add one smoke test (`1 + 1 == 2` style, plus "packages load") | JUnit 5 | done |
+| P0.S1.T4 | Create empty `LOG.md` and first entry | — | done |
 
 **How to test this Stage:** `.\gradlew.bat build` → `BUILD SUCCESSFUL`; `.\gradlew.bat test` → 1 test passed.
 **Out of scope:** any engine code, any REPL.
