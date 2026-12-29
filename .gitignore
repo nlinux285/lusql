@@ -12,6 +12,9 @@ out/
 # Claude Code local settings (may hold personal data)
 .claude/
 
+# Working rules for the AI: kept local, never pushed
+CLAUDE.md
+
 # OS files
 Thumbs.db
 .DS_Store
