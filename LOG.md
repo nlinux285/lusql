@@ -52,3 +52,44 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `git ls-tree -r origin/main` showed `CLAUDE.md` in the first pushed commit `c7bb79c`; `git check-ignore -v CLAUDE.md` confirms it is now ignored
 - Attempts: 1
 - Decisions or deviations: `CLAUDE.md` still exists in the git history of commit `c7bb79c` on GitHub. Removing it from history would need a history rewrite and a force-push; this was not done and needs the human's approval.
+- Push: commits `d8d64db`, `13f3b8d`, `3556e7f` were pushed to `origin/main`; `CLAUDE.md` is no longer in the current files on GitHub.
+
+### 2026-12-29 | P0.S2.T1 | Claude Code (Sonnet 5.5), by hand
+- Action: Wrote `cli/Repl`: prints a 2-line banner, then loops: prompt `lusql> `, read a line, echo it as `echo: <line>`, stop at `.exit` or end of input.
+- Files changed: `src/main/java/com/algebra/lusql/cli/Repl.java`
+- Test run: `.\gradlew.bat build` -> BUILD SUCCESSFUL (see T3)
+- Attempts: 1
+- Decisions or deviations (the plan did not say; decided by me, all small):
+  - A blank or space-only line is skipped (no echo, prompt shown again). Reason: P0.S3 skips blank lines in script mode and requires identical output from shell and script, and says the P0.S2 shell tests must pass unchanged.
+  - `.exit` is recognised after trimming spaces; `.exitnow` is just echoed.
+  - The echo keeps leading and inner spaces exactly (P0.S3 example needs this).
+  - At end of input without `.exit` the shell prints one newline and ends cleanly.
+  - Output always uses `\n`, never the system line separator, so golden files match on every platform.
+
+### 2026-12-29 | P0.S2.T2 | Claude Code (Sonnet 5.5), by hand
+- Action: Wrote `cli/Main` (starts the shell on standard input/output, UTF-8). Added the `application` plugin and `run` task to `build.gradle`, with `standardInput = System.in` so typed input reaches the shell.
+- Files changed: `src/main/java/com/algebra/lusql/cli/Main.java`, `build.gradle`
+- Test run: `"hello`n.exit`n" | .\gradlew.bat -q run` -> banner, `lusql> echo: hello`, `lusql> `, exit code 0
+- Attempts: 1
+- Decisions or deviations: `Main` ignores command-line arguments for now (script mode is P0.S3). Input and output are fixed to UTF-8. I have not tested how a Windows console with a non-UTF-8 code page displays letters like Č when typed interactively; script-mode UTF-8 is tested in P0.S3.
+
+### 2026-12-29 | P0.S2.T3 | Claude Code (Sonnet 5.5), by hand
+- Action: Wrote `ReplTest` (13 tests: banner, one and several lines, `.exit`, lines after `.exit` ignored, `.exit` with spaces, `.exitnow`, blank lines, spaces kept, CRLF, UTF-8 letters, end of input without `.exit`, last line without newline, empty input) and `MainTest` (real standard input/output wiring). Tests compare against literal text, not the class's own constants.
+- Files changed: `src/test/java/com/algebra/lusql/cli/ReplTest.java`, `src/test/java/com/algebra/lusql/cli/MainTest.java`
+- Test run: `.\gradlew.bat build` -> BUILD SUCCESSFUL, 15 tests passed (1 smoke + 13 ReplTest + 1 MainTest), exit code 0
+- Attempts: 1
+- Decisions or deviations: none
+
+### 2026-12-29 | P0.S2 (Stage) | Claude Code (Sonnet 5.5), by hand
+- Action: Stage test run: `.\gradlew.bat build` -> 15 tests passed, including the earlier P0.S1 smoke test (regression). Manual run through `.\gradlew.bat run` worked. All three tasks marked done in `PLAN.md`. Stage stopped; waiting for the human's approval. Not yet committed (one conventional commit per approved Stage).
+- Files changed: `PLAN.md` (task statuses)
+- Test run: `.\gradlew.bat build` -> exit code 0
+- Attempts: 1
+- Decisions or deviations: see T1 and T2.
+
+### 2026-12-30 | P0.S2 (commit) | Claude Code (Sonnet 5.5), by hand
+- Action: Human approved P0.S2. Reviewed what git tracks and ignores: ignored `.gradle/`, `build/`, `CLAUDE.md`; tracked files hold no secrets. Added safety patterns to `.gitignore` (`*.log`, `hs_err_pid*`, `.env`, `.env.*`, `*.pem`, `*.key`). Marked `gradlew` executable in git (`update-index --chmod=+x`), because the spec runs `./gradlew` and Windows does not record that flag. Committed P0.S2 with conventional commits.
+- Files changed: `.gitignore`, git index (`gradlew` mode)
+- Test run: `git status --short --ignored` before and after
+- Attempts: 1
+- Decisions or deviations: Not yet ignored, because they do not exist yet: `state/` and `traces/` (Phase 1, to be decided then: they may be large and may hold prompts) and the data files of Phase 10.

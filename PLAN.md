@@ -329,9 +329,9 @@ Model names to confirm (Q6). The spec names Opus 5 / Sonnet 5 / Haiku 4.5 as exa
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P0.S2.T1 | `cli/Repl` loop: banner, read line, echo, `.exit` | `cli/` | todo |
-| P0.S2.T2 | `Main` entry + `run` task in Gradle | `build.gradle` | todo |
-| P0.S2.T3 | Unit test feeding scripted input, checking printed output | JUnit 5 | todo |
+| P0.S2.T1 | `cli/Repl` loop: banner, read line, echo, `.exit` | `cli/` | done |
+| P0.S2.T2 | `Main` entry + `run` task in Gradle | `build.gradle` | done |
+| P0.S2.T3 | Unit test feeding scripted input, checking printed output | JUnit 5 | done |
 
 **How to test this Stage:** `.\gradlew.bat test` green; `.\gradlew.bat run` shows banner, echoes `hello`, `.exit` quits cleanly.
 **Out of scope:** parsing, SQL, `;` statement splitting.
