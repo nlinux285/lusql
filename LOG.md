@@ -170,3 +170,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: not applicable (documentation); facts in the entry were taken from the results already recorded in this log
 - Attempts: 1
 - Decisions or deviations: the file is plain ASCII, like the rest of the repository.
+
+### 2026-12-30 | PLAN (decisions, human approval) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved the Phase 0 report and confirmed the model mapping (Q6). Recorded four new decisions in `PLAN.md` section 6: Q11 the controller carries out the model's requested actions itself until the gateway exists in P2.S1; Q12 approval by a second command `--approve` / `--reject --note`; Q13 change requests become new Stage rows run through the harness; Q14 Phases 2 and 3 are built through the harness after the P1.S4 dry run. Also fixed the earlier note that still listed Q6, Q9 and Q10 as open.
+- Files changed: `PLAN.md`, `LOG.md`
+- Test run: not applicable (documentation)
+- Attempts: 1
+- Decisions or deviations: The orchestrator is plain code in Phase 1 (no AI call), and Stage forms are written per Phase at kickoff. Both were announced to the human, who raised no objection.
