@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "approved": [
+    {
+      "id": "P0.S1",
+      "source": "manual-record",
+      "recordedAt": "2026-12-30T00:00:00Z",
+      "note": "approved by the human in the chat before the harness existed; recorded here by hand"
+    },
+    {
+      "id": "P0.S2",
+      "source": "manual-record",
+      "recordedAt": "2026-12-30T00:00:00Z",
+      "note": "approved by the human in the chat before the harness existed; recorded here by hand"
+    },
+    {
+      "id": "P0.S3",
+      "source": "manual-record",
+      "recordedAt": "2026-12-30T00:00:00Z",
+      "note": "approved by the human in the chat before the harness existed; recorded here by hand"
+    },
+    {
+      "id": "P0",
+      "source": "manual-record",
+      "recordedAt": "2026-12-30T00:00:00Z",
+      "note": "approved by the human in the chat before the harness existed; recorded here by hand"
+    },
+    {
+      "id": "P1.S1",
+      "source": "manual-record",
+      "recordedAt": "2026-12-30T00:00:00Z",
+      "note": "approved by the human in the chat before the harness existed; recorded here by hand"
+    },
+    {
+      "id": "P1.S2",
+      "source": "manual-record",
+      "recordedAt": "2026-12-30T00:00:00Z",
+      "note": "approved by the human in the chat before the harness existed; recorded here by hand"
+    },
+    {
+      "id": "P1.S3",
+      "source": "manual-record",
+      "recordedAt": "2026-12-30T00:00:00Z",
+      "note": "approved by the human in the chat before the harness could run Stages; recorded here by hand"
+    }
+  ]
+}

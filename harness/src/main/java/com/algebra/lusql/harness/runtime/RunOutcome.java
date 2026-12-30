@@ -12,7 +12,11 @@ public enum RunOutcome {
     /** A hopeless failure: unreadable or forbidden answer, or a model error that retrying cannot fix. */
     FATAL_FAILURE,
     /** A temporary failure kept happening until the retry limit was used up. */
-    RETRIES_EXHAUSTED;
+    RETRIES_EXHAUSTED,
+    /** A locked test file was edited, deleted or disabled. The controller stops at once and asks the human. */
+    TEST_LOCK_VIOLATED,
+    /** The model believes a locked test is wrong and wrote a dispute instead of changing it. */
+    TEST_DISPUTE;
 
     public boolean isSuccess() {
         return this == COMPLETED;

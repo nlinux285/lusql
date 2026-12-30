@@ -7,12 +7,12 @@ import java.util.regex.Pattern;
  * one folder level, {@code **} is any text across folders, {@code ?} is one character. Matching is
  * case sensitive, on purpose (stricter than Windows).
  */
-final class GlobMatcher {
+public final class GlobMatcher {
 
     private GlobMatcher() {
     }
 
-    static boolean matches(String glob, String path) {
+    public static boolean matches(String glob, String path) {
         return compile(glob).matcher(path).matches();
     }
 

@@ -17,6 +17,11 @@ public final class PromptBuilder {
     }
 
     public static String build(StageContract contract, List<StepRecord> history) {
+        return build(contract, history, "");
+    }
+
+    /** @param extraInstructions text for this run only (for example "fix attempt 2: the test failed with ..."), or "" */
+    public static String build(StageContract contract, List<StepRecord> history, String extraInstructions) {
         StringBuilder text = new StringBuilder();
         text.append("You are the agent '").append(contract.agent()).append("' working on Stage ")
                 .append(contract.id()).append(" of a project.\n\n");
@@ -32,9 +37,14 @@ public final class PromptBuilder {
         text.append("{\"action\":\"read_file\",\"path\":\"relative/path\"}\n");
         text.append("{\"action\":\"write_file\",\"path\":\"relative/path\",\"content\":\"the complete new file content\"}\n");
         text.append("{\"action\":\"run_test\"}   (runs this Stage's test; you cannot choose the command)\n");
+        text.append("{\"action\":\"dispute_test\",\"test\":\"path of the test\",\"reason\":\"why you think the test is wrong\"}   ");
+        text.append("(use this instead of changing a test: you must never change a locked test)\n");
         text.append("{\"action\":\"done\",\"summary\":\"what you did\"}\n");
         text.append("Paths are relative, use '/' and never contain '..'. After 'done' the controller checks the result itself. ");
         text.append("Any other answer stops the run.\n\n");
+        if (extraInstructions != null && !extraInstructions.isBlank()) {
+            text.append("INSTRUCTIONS FOR THIS RUN:\n").append(extraInstructions.strip()).append("\n\n");
+        }
         if (history.isEmpty()) {
             text.append("HISTORY: nothing yet. Choose your first action.\n");
         } else {

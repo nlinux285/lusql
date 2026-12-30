@@ -14,6 +14,7 @@ import java.util.Set;
  * @param costUsd      cost of all model calls in US dollars
  * @param elapsed      how long the loop ran
  * @param filesWritten the files the model wrote
+ * @param dispute      the test dispute the model filed (outcome TEST_DISPUTE), otherwise null
  */
 public record LoopResult(
         RunOutcome outcome,
@@ -22,7 +23,8 @@ public record LoopResult(
         long totalTokens,
         double costUsd,
         Duration elapsed,
-        Set<String> filesWritten) {
+        Set<String> filesWritten,
+        Action.DisputeTest dispute) {
 
     public LoopResult {
         steps = List.copyOf(steps);

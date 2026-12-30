@@ -26,3 +26,8 @@ hs_err_pid*
 # OS files
 Thumbs.db
 .DS_Store
+
+# Harness runtime files that change on every run (state/approvals.json IS tracked: it records human decisions)
+state/run.json
+state/dispute.json
+state/log.checkpoint.json

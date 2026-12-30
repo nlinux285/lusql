@@ -92,6 +92,18 @@ public final class PlanFile {
         return ids;
     }
 
+    /** All Stage IDs that have Task rows, in file order, each once (P1.S2.T3 gives P1.S2). */
+    public List<String> stageIds() throws IOException {
+        List<String> stages = new ArrayList<>();
+        for (Row row : rows(read())) {
+            String stage = row.id().substring(0, row.id().lastIndexOf(".T"));
+            if (!stages.contains(stage)) {
+                stages.add(stage);
+            }
+        }
+        return stages;
+    }
+
     /** Checks the whole plan: every Task row has a readable status and no Task ID appears twice. */
     public void checkAll() throws IOException {
         Set<String> seen = new HashSet<>();

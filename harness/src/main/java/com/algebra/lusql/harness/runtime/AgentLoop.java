@@ -19,8 +19,10 @@ import java.util.Set;
  *
  * <p>It always ends, for one of the reasons in {@link RunOutcome}: the model said "done" (and the
  * controller's own check agreed or not), a limit was reached (rounds, time, tokens), a temporary
- * failure kept repeating, or something hopeless happened (an unreadable or forbidden answer, a model
- * error that cannot be fixed by retrying). It never trusts "done" by itself.
+ * failure kept repeating, something hopeless happened (an unreadable or forbidden answer, a model
+ * error that cannot be fixed by retrying), another part of the controller stopped the run on purpose
+ * (see {@link StopRunException}, used by the test lock), or the model filed a test dispute. It never
+ * trusts "done" by itself.
  */
 public final class AgentLoop {
 
@@ -42,6 +44,14 @@ public final class AgentLoop {
     }
 
     public LoopResult run(StageContract contract, LoopLimits limits) {
+        return run(contract, limits, "");
+    }
+
+    /**
+     * @param extraInstructions more text for every prompt of this run (for example "this is fix attempt 2"),
+     *                          or an empty string
+     */
+    public LoopResult run(StageContract contract, LoopLimits limits, String extraInstructions) {
         Instant start = clock.instant();
         List<StepRecord> steps = new ArrayList<>();
         Set<String> written = new LinkedHashSet<>();
@@ -51,14 +61,14 @@ public final class AgentLoop {
         for (int round = 1; round <= limits.maxRounds(); round++) {
             if (timeIsUp(start, limits)) {
                 return end(RunOutcome.STOPPED_MAX_TIME, "the time limit of " + minutes(limits) + " was reached",
-                        steps, tokens, cost, start, written);
+                        steps, tokens, cost, start, written, null);
             }
             if (tokens >= limits.maxTokens()) {
                 return end(RunOutcome.STOPPED_MAX_TOKENS, "the token limit of " + limits.maxTokens() + " was reached",
-                        steps, tokens, cost, start, written);
+                        steps, tokens, cost, start, written, null);
             }
 
-            String prompt = PromptBuilder.build(contract, steps);
+            String prompt = PromptBuilder.build(contract, steps, extraInstructions);
             ModelReply reply = null;
             int retries = 0;
             while (reply == null) {
@@ -67,16 +77,16 @@ public final class AgentLoop {
                 } catch (ModelFailureException e) {
                     if (!e.retriable()) {
                         return end(RunOutcome.FATAL_FAILURE, "the model failed and trying again cannot help: " + e.getMessage(),
-                                steps, tokens, cost, start, written);
+                                steps, tokens, cost, start, written, null);
                     }
                     if (retries >= limits.maxRetries()) {
                         return end(RunOutcome.RETRIES_EXHAUSTED, "the model kept failing (" + (retries + 1)
-                                + " tries in round " + round + "): " + e.getMessage(), steps, tokens, cost, start, written);
+                                + " tries in round " + round + "): " + e.getMessage(), steps, tokens, cost, start, written, null);
                     }
                     retries++;
                     if (timeIsUp(start, limits)) {
                         return end(RunOutcome.STOPPED_MAX_TIME, "the time limit of " + minutes(limits)
-                                + " was reached while retrying", steps, tokens, cost, start, written);
+                                + " was reached while retrying", steps, tokens, cost, start, written, null);
                     }
                 }
             }
@@ -89,20 +99,33 @@ public final class AgentLoop {
             } catch (ActionException e) {
                 steps.add(new StepRecord(round, "(answer not understood)", e.getMessage(), reply.totalTokens(), retries));
                 return end(RunOutcome.FATAL_FAILURE, "the model's answer cannot be used: " + e.getMessage(),
-                        steps, tokens, cost, start, written);
+                        steps, tokens, cost, start, written, null);
+            }
+
+            if (action instanceof Action.DisputeTest dispute) {
+                steps.add(new StepRecord(round, action.describe(), "test dispute filed; the run stops and waits for the human",
+                        reply.totalTokens(), retries));
+                return end(RunOutcome.TEST_DISPUTE, "the model disputes the test '" + dispute.test() + "': "
+                        + dispute.reason(), steps, tokens, cost, start, written, dispute);
             }
 
             if (action instanceof Action.Done done) {
-                Optional<String> problem = finalCheck.problem(Set.copyOf(written));
+                Optional<String> problem;
+                try {
+                    problem = finalCheck.problem(Set.copyOf(written));
+                } catch (StopRunException e) {
+                    steps.add(new StepRecord(round, action.describe(), "stopped: " + e.getMessage(), reply.totalTokens(), retries));
+                    return end(e.outcome(), e.getMessage(), steps, tokens, cost, start, written, null);
+                }
                 steps.add(new StepRecord(round, action.describe(),
                         problem.map(p -> "controller check FAILED: " + p).orElse("controller check passed"),
                         reply.totalTokens(), retries));
                 if (problem.isPresent()) {
                     return end(RunOutcome.FINAL_CHECK_FAILED, "the model said done, but " + problem.get(),
-                            steps, tokens, cost, start, written);
+                            steps, tokens, cost, start, written, null);
                 }
                 return end(RunOutcome.COMPLETED, "the model said done and the controller's check passed: "
-                        + done.summary(), steps, tokens, cost, start, written);
+                        + done.summary(), steps, tokens, cost, start, written, null);
             }
 
             String observation;
@@ -112,12 +135,15 @@ public final class AgentLoop {
                 steps.add(new StepRecord(round, action.describe(), "forbidden: " + e.getMessage(),
                         reply.totalTokens(), retries));
                 return end(RunOutcome.FATAL_FAILURE, "the model asked for something forbidden: " + e.getMessage(),
-                        steps, tokens, cost, start, written);
+                        steps, tokens, cost, start, written, null);
+            } catch (StopRunException e) {
+                steps.add(new StepRecord(round, action.describe(), "stopped: " + e.getMessage(), reply.totalTokens(), retries));
+                return end(e.outcome(), e.getMessage(), steps, tokens, cost, start, written, null);
             }
             steps.add(new StepRecord(round, action.describe(), observation, reply.totalTokens(), retries));
         }
         return end(RunOutcome.STOPPED_MAX_ROUNDS, "no 'done' after " + limits.maxRounds() + " rounds",
-                steps, tokens, cost, start, written);
+                steps, tokens, cost, start, written, null);
     }
 
     private String execute(Action action, StageContract contract, LoopLimits limits, Set<String> written) {
@@ -130,6 +156,7 @@ public final class AgentLoop {
                     yield confirmation;
                 }
                 case Action.RunTest test -> runTest(contract, limits);
+                case Action.DisputeTest dispute -> throw new IllegalStateException("a dispute is handled by the loop");
                 case Action.Done done -> throw new IllegalStateException("done is handled by the loop");
             };
         } catch (IOException e) {
@@ -159,7 +186,8 @@ public final class AgentLoop {
     }
 
     private LoopResult end(RunOutcome outcome, String message, List<StepRecord> steps, long tokens, double cost,
-            Instant start, Set<String> written) {
-        return new LoopResult(outcome, message, steps, tokens, cost, Duration.between(start, clock.instant()), written);
+            Instant start, Set<String> written, Action.DisputeTest dispute) {
+        return new LoopResult(outcome, message, steps, tokens, cost, Duration.between(start, clock.instant()), written,
+                dispute);
     }
 }

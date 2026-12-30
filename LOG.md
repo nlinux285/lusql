@@ -254,3 +254,52 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*Runtime*" --no-daemon` - 136 passed, 0 failed, 0 skipped. Mutation checks (each made tests fail, then the file was restored): retry limit removed -> 1 failed; final check skipped -> 4 failed; write-permission check removed -> 7 failed; round limit off by one -> 2 failed; unknown answer fields accepted -> 1 failed. Regression `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL: 44 engine tests + 267 harness tests (131 State + 136 Runtime), 0 failed, 0 skipped.
 - Attempts: 1
 - Decisions or deviations: no test was changed, skipped or weakened. Waiting for human approval before commit.
+
+### 2026-12-30 | P1.S3.T1 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the green gate `GreenGate` with `GateCommands` and `GateResult`. Steps in order, stopping at the first failure: compile, this Stage's test, all tests of the project (so earlier Stages cannot break silently), goal check (the files the model wrote exist). The test lock is checked before every step.
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/gate/{GreenGate,GateCommands,GateResult}.java`, test `GateGreenGateTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Gate*" --no-daemon` - pass (12 tests for T1)
+- Attempts: 1
+- Decisions or deviations: the two project-wide commands are data (`GateCommands.gradle()`), so the gate can be tested with a scripted shell. "Earlier tests" means the whole test suite, which also contains this Stage's tests.
+
+### 2026-12-30 | P1.S3.T2 | Claude Code (Sonnet 5.5), by hand
+- Action: Added `BoundedFix` (with `StageOutcome`, `StageResult`, `ProjectSnapshot`, `ProjectScan`). Order: write phase (not an attempt), lock the tests, first gate run (green at once = no attempt used), then at most `maxAttempts` (the Stage form, never more than 3) different fix attempts. A "different" attempt means the writable files are not word for word the same as any earlier state; a repeat is counted and rejected without running the gate. The Stage's time limit counts from the start of the write phase and also shortens the time of every model loop inside it. A green Stage waits for approval; every other end writes "stopped, here is what I tried" to LOG.md and is never marked done. Run progress is saved in `state/run.json` after every step.
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/gate/{BoundedFix,StageOutcome,StageResult,ProjectSnapshot,ProjectScan}.java`, `harness/src/main/java/com/algebra/lusql/harness/runtime/{AgentLoop,PromptBuilder}.java` (both gained an optional "instructions for this run" text), test `GateBoundedFixTest`, `GateDisputeAndSnapshotTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Gate*" --no-daemon` - pass (27 + 15 tests)
+- Attempts: 1
+- Decisions or deviations: a rejected (same) attempt still counts, otherwise a model could loop forever. A hopeless model failure during a fix attempt stops the Stage without counting an attempt. A fix loop that ends by its own limit (rounds, tokens, time) but changed the code still gets its code checked by the gate.
+
+### 2026-12-30 | P1.S3.T3 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the human-decision record `state/approvals.json` (`ApprovalStore`) and the start rules `StartGuard`: nothing starts while something waits for the human; a Stage of Phase N+1 is refused until Phase N is approved; every Stage in `dependsOn` must be approved; an approved Stage is not run again. Created `state/approvals.json` with the approvals the human already gave in the chat (P0.S1, P0.S2, P0.S3, P0, P1.S1, P1.S2), each marked source `manual-record`. Added `PlanFile.stageIds()`.
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/approval/{ApprovalStore,ApprovalException,StartGuard,StartRefusedException}.java`, `harness/src/main/java/com/algebra/lusql/harness/plan/PlanFile.java`, `state/approvals.json`, `.gitignore`, test `GatePhaseOrderTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Gate*" --no-daemon` - pass (28 tests, including a test of the real `state/approvals.json`)
+- Attempts: 1
+- Decisions or deviations: DECISION (open item from the plan): `state/approvals.json` is tracked by git because it records human decisions; `state/run.json`, `state/dispute.json` and `state/log.checkpoint.json` change on every run and are git-ignored. `traces/` is still undecided (P1.S4). The seeded approvals are a retroactive record of approvals given in chat; they are labelled `manual-record` so they cannot be mistaken for harness output.
+
+### 2026-12-30 | P1.S3.T4 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the test lock: `TestLock` (SHA-256 of every file matching `src/test/**`, `harness/src/test/**`, `**/build.gradle`, `settings.gradle`, `**/junit-platform.properties`), `TestLockGuard` (checks before every test run; an edited or deleted locked file throws `StopRunException` and the run ends as TEST_LOCK_VIOLATED, never as an attempt; newly added files are accepted and locked) and `LockedTestRunner`. Deleting a `@Test`, adding `@Disabled` or a build script that skips tests all change the bytes, so all are caught. The loop (`AgentLoop`) now ends cleanly on `StopRunException`.
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/gate/{TestLock,TestLockGuard,LockedTestRunner}.java`, `harness/src/main/java/com/algebra/lusql/harness/runtime/{StopRunException,RunOutcome,GlobMatcher}.java`, test `GateTestLockTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Gate*" --no-daemon` - pass (18 tests for T4, plus the lock scenarios in `GateBoundedFixTest`)
+- Attempts: 1
+- Decisions or deviations: LIMITATION, to be told to the human: the lock works per file. A new test inside an existing locked file counts as an edit and stops the run, so new tests must go in new files (the write-phase prompt says so). Build scripts are locked too, so a Stage whose attempts need a build-script change must make it in the write phase.
+
+### 2026-12-30 | P1.S3.T5 | Claude Code (Sonnet 5.5), by hand
+- Action: Added `ApprovalDesk` (approve and reject) and `HarnessCli` / `HarnessMain`: `.\gradlew.bat :harness:run --args="--approve P1.S3"` and `--reject P1.S3 --note "..."` (plan answer Q12). A Stage or Phase can be decided only while it is the one waiting for the human. Approving the last Stage of a Phase makes the Phase wait for its own approval. Each decision is logged in LOG.md and saved in `state/`. Added the `application` plugin to `harness/build.gradle` (the `run` task works in the project folder).
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/approval/{ApprovalDesk,HarnessCli}.java`, `harness/src/main/java/com/algebra/lusql/harness/HarnessMain.java`, `harness/build.gradle`, tests `GateApprovalDeskTest`, `GateCliTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Gate*" --no-daemon` - pass (16 + 12 tests). Real run: `.\gradlew.bat :harness:run --args="--stage P1.S3" -q` printed the "not available yet" message and exited with code 2 as designed.
+- Attempts: 1
+- Decisions or deviations: `--stage` is deliberately not wired yet; running a whole Stage through the harness (model, files, trace) is the P1.S4 dry run. The agent has no way to call the desk.
+
+### 2026-12-30 | P1.S3.T6 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the test dispute flow. A new model answer `{"action":"dispute_test","test":"...","reason":"..."}` ends the run as TEST_DISPUTE without changing the test and without using an attempt; `BoundedFix` writes `state/dispute.json` and waits for the human. The human decides with `--accept-dispute ID --note "..."` (the lock is renewed from the files as they are now) or `--keep-test ID --note "..."` (the agent must fix the code). Both are logged. While a dispute is open nothing can be approved or rejected.
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/gate/{DisputeNote,DisputeStore,GateException}.java`, `harness/src/main/java/com/algebra/lusql/harness/runtime/{Action,ActionParser,LoopResult,AgentLoop,PromptBuilder}.java`, tests in `GateBoundedFixTest`, `GateDisputeAndSnapshotTest`, `GateApprovalDeskTest`, `GateCliTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Gate*" --no-daemon` - pass
+- Attempts: 1
+- Decisions or deviations: after a dispute is decided the Stage is run again from its write phase (resuming in the middle of a Stage is P2.S4).
+
+### 2026-12-30 | P1.S3 (Stage) | Claude Code (Sonnet 5.5), by hand
+- Action: Stage P1.S3 complete. Ran the Stage test, seven mutation checks and the full regression build.
+- Files changed: see Tasks T1 to T6; `PLAN.md` (T1 to T6 set to done)
+- Test run: `.\gradlew.bat :harness:test --tests "*Gate*" --no-daemon` - 128 passed, 0 failed, 0 skipped. Mutation checks (each made tests fail, then the file was restored and its hash compared): attempt limit +1 -> 3 failed; same fix twice accepted -> 3 failed; edited tests not a violation -> 17 failed; lock not checked before test runs -> 2 failed; phase order not enforced -> 4 failed; approve without waiting state -> 1 failed; all-tests step skipped in the gate -> 5 failed. Regression `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL: 44 engine tests + 395 harness tests (131 State + 136 Runtime + 128 Gate), 0 failed, 0 skipped.
+- Attempts: 1
+- Decisions or deviations: no test was changed, skipped or weakened; the existing Runtime tests pass unchanged after the loop was extended. Waiting for human approval before commit.

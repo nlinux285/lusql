@@ -25,12 +25,20 @@ public final class ActionParser {
             case "read_file" -> action = new Action.ReadFile(fields.string("path"));
             case "write_file" -> action = new Action.WriteFile(fields.string("path"), fields.string("content"));
             case "run_test" -> action = new Action.RunTest();
+            case "dispute_test" -> action = new Action.DisputeTest(nonBlank(fields.string("test"), "test"), nonBlank(fields.string("reason"), "reason"));
             case "done" -> action = new Action.Done(fields.string("summary"));
             default -> throw new ActionException("unknown action '" + kind
-                    + "' (allowed: read_file, write_file, run_test, done)");
+                    + "' (allowed: read_file, write_file, run_test, dispute_test, done)");
         }
         fields.finish();
         return action;
+    }
+
+    private static String nonBlank(String value, String field) {
+        if (value.isBlank()) {
+            throw new ActionException("model answer: '" + field + "' must not be empty");
+        }
+        return value;
     }
 
     private static String stripFence(String text) {

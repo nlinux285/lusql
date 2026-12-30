@@ -15,6 +15,10 @@ public sealed interface Action {
     record RunTest() implements Action {
     }
 
+    /** The model thinks a locked test is wrong. It must not change it, so it files a dispute and the run stops. */
+    record DisputeTest(String test, String reason) implements Action {
+    }
+
     /** The model says it is finished. The controller checks for itself. */
     record Done(String summary) implements Action {
     }
@@ -25,6 +29,7 @@ public sealed interface Action {
             case ReadFile a -> "read_file " + a.path();
             case WriteFile a -> "write_file " + a.path() + " (" + a.content().length() + " characters)";
             case RunTest a -> "run_test";
+            case DisputeTest a -> "dispute_test " + a.test() + ": " + a.reason();
             case Done a -> "done: " + a.summary();
         };
     }

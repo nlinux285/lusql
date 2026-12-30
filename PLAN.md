@@ -530,12 +530,12 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P1.S3.T1 | Green gate: build compiles + this Stage's test + all earlier tests + goal check | gradle | todo |
-| P1.S3.T2 | Bounded fix: max 3 different **code** attempts (counted only after the lock), then a "stopped, here is what I tried" entry in `LOG.md`. Time limit counts from the start of the write phase | — | todo |
-| P1.S3.T3 | Phase order: Phase N+1 is refused until Phase N is approved | `state/` | todo |
-| P1.S3.T4 | Test lock: after the write phase, save a fingerprint of every test file; before each run, recompare. Any edited, deleted or disabled locked test stops the run at once (not counted as an attempt). Added tests are allowed and get locked | `src/test/**`, `state/` | todo |
-| P1.S3.T5 | Stop for human approval at the end of every Stage and Phase | — | todo |
-| P1.S3.T6 | Test dispute flow: the agent writes a dispute note and stops; the controller asks you; if you approve a test fix it is logged and the lock is renewed | — | todo |
+| P1.S3.T1 | Green gate: build compiles + this Stage's test + all earlier tests + goal check | gradle | done |
+| P1.S3.T2 | Bounded fix: max 3 different **code** attempts (counted only after the lock), then a "stopped, here is what I tried" entry in `LOG.md`. Time limit counts from the start of the write phase | — | done |
+| P1.S3.T3 | Phase order: Phase N+1 is refused until Phase N is approved | `state/` | done |
+| P1.S3.T4 | Test lock: after the write phase, save a fingerprint of every test file; before each run, recompare. Any edited, deleted or disabled locked test stops the run at once (not counted as an attempt). Added tests are allowed and get locked | `src/test/**`, `state/` | done |
+| P1.S3.T5 | Stop for human approval at the end of every Stage and Phase | — | done |
+| P1.S3.T6 | Test dispute flow: the agent writes a dispute note and stops; the controller asks you; if you approve a test fix it is logged and the lock is renewed | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Gate*"` → pass. The tests check: a Stage that is always red stops at attempt 3 and is **not** marked done; the same fix twice is rejected; editing a locked test stops the run at once and is **not** counted as an attempt; deleting a `@Test` or adding `@Disabled` does the same; adding a new test is allowed and gets locked; the write phase does not use up an attempt; a dispute note stops the run and asks you; starting the next Phase early is refused.
 **Out of scope:** permission classes (P2.S3).
