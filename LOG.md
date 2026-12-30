@@ -163,3 +163,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat cleanTest build` -> BUILD SUCCESSFUL, 44 passed, 0 failed. `"hello`n.exit`n" | .\gradlew.bat -q run` -> banner, `echo: hello`, exit code 0. `.\gradlew.bat -q run --args="src/test/sql/echo.sql"` -> 4 `echo:` lines, exit code 0. `java -cp build\classes\java\main com.algebra.lusql.cli.Main nofile.sql` -> `error: cannot read file 'nofile.sql'`, exit code 1.
 - Attempts: 1 (the first two `build` runs reported "up to date" and executed no tests, because nothing had changed since the last green run; I forced a real run with `cleanTest` to get fresh results)
 - Decisions or deviations: Phase 0 is finished. Stopped at the Phase gate: Phase 1 may only start after the human approves this Phase report and the Phase 1 Stage list is re-confirmed (CLAUDE.md section 5).
+
+### 2026-12-30 | PROGRESS.md (plan change, human request) | Claude Code (Sonnet 5.5), by hand
+- Action: At the human's request, created `PROGRESS.md` with the Phase 0 entry (summary, how to test, current state, issues). Changed `PLAN.md`: section 0 bullet, new rule 8 in section 3, the P0.S3.T8 row, and the project structure now list `PROGRESS.md`. From now on every Phase end appends one entry and pushes it to GitHub.
+- Files changed: `PROGRESS.md`, `PLAN.md`, `LOG.md`
+- Test run: not applicable (documentation); facts in the entry were taken from the results already recorded in this log
+- Attempts: 1
+- Decisions or deviations: the file is plain ASCII, like the rest of the repository.

@@ -1,0 +1,114 @@
+# PROGRESS.md - what has been done, Phase by Phase
+
+This file is the easy-to-read look back at the project. At the end of every Phase, one entry is added at the bottom with four parts:
+
+1. Summary of the Phase
+2. How to test the whole Phase
+3. Current state of the project
+4. Issues that arose
+
+Older entries are never rewritten. For the detail behind an entry, see `LOG.md` (every task, command and result) and `PLAN.md` (the approved plan).
+
+| Phase | Name | Status | Finished |
+|-------|------|--------|----------|
+| P0 | Project setup | done, approved | 2026-12-30 |
+| P1 | Harness core | not started | - |
+
+---
+
+## Phase 0: Project setup (finished 2026-12-30)
+
+### 1. Summary of the Phase
+
+**Goal:** a Java 21 project that builds, has tests, and has a basic shell, so every later Phase has a working base.
+
+Before the first Stage, the plan was approved (2026-12-29) and the open questions were answered:
+
+| Question | Answer |
+|----------|--------|
+| Q1 How does the harness reach a model? | `claude -p` (Claude Code, existing login, no API key). Tested: it replied `pong` in about 3 seconds. Still to confirm with the lecturer that this is accepted. |
+| Q2 Downloads | Dependency downloads are allowed. Java 21 and Git were not installed and were installed with winget. |
+| Q3 MCP | The official Java SDK is allowed if it is the simplest way. Decided at P2.S2. |
+| Q4 Grade-5 track | Track A (persistence), console only, no graphical interface. Track B stays in the plan but is skipped. |
+| Q5 Harness language | Java, a `harness/` subproject in the same Gradle build. |
+| Q6 Models | strong = Opus 5.5, mid = Sonnet 5.5, light = Haiku 5.5. |
+| Q7 Deadline | 25 January 2027. |
+| Q9 GitHub | Public repo `https://github.com/nlinux285/lusql.git`. One commit per approved Stage, pushed after approval. |
+| Q10 Installs | Allowed and done (Java 21.0.13 Temurin, Git 2.56.1). Gradle 9.9.4 was downloaded from services.gradle.org with its checksum verified, only to create the wrapper. |
+
+**What each Stage built:**
+
+| Stage | What it built |
+|-------|---------------|
+| P0.S1 Build skeleton | `build.gradle`, `settings.gradle`, the Gradle wrapper, JUnit 5.14.5, 10 empty packages under `com.algebra.lusql` (catalog, storage, index, lexer, parser, analyzer, planner, executor, engine, cli), one smoke test, and `LOG.md`. |
+| P0.S2 REPL banner and echo | The interactive shell `cli/Repl`: prints a banner, shows the prompt `lusql> `, echoes each line as `echo: <line>`, skips blank lines, stops at `.exit` or at the end of the input. `cli/Main` starts it. `.\gradlew.bat run` works. |
+| P0.S3 Script-mode skeleton | One shared `LineHandler` decides what a line means (print, skip or stop). The shell and the new `ScriptRunner` only feed lines to it, so they behave the same. `Main` picks the mode: no argument is the shell, one argument is a script file, more than one is an error. A golden test runs `src/test/sql/echo.sql` and compares the output with `echo.out` exactly. |
+
+### 2. How to test the whole Phase
+
+Run these in `C:\Users\ninaf\Desktop\AAIA` in PowerShell.
+
+| Step | Command | Expected result |
+|------|---------|-----------------|
+| 1 | `.\gradlew.bat build` | `BUILD SUCCESSFUL`. To force every test to run again, use `.\gradlew.bat cleanTest build`: 44 tests passed, 0 failed. |
+| 2 | `.\gradlew.bat run`, type `hello`, then `.exit` | The banner, `echo: hello`, then a clean exit. |
+| 3 | `.\gradlew.bat -q run --args="src/test/sql/echo.sql"` | Exactly four lines: `echo: hello`, `echo: second line`, `echo:    spaced   line`, `echo: final line`. |
+| 4 | `.\gradlew.bat -q run --args="nofile.sql"` | `error: cannot read file 'nofile.sql'` and exit code 1 (check with `echo $LASTEXITCODE`). Gradle adds its own "build failed" text around it. To see only our message: `java -cp build\classes\java\main com.algebra.lusql.cli.Main nofile.sql`. |
+
+**Results on 2026-12-30:** all four steps behaved as expected. 44 tests passed, 0 failed. The saved output of step 3 has the same SHA-256 hash as `echo.out`.
+
+### 3. Current state of the project
+
+**What works:** the project compiles, the shell and script mode work, and 44 tests pass. There is no database logic yet. The shell only echoes.
+
+**Tests (44):** SmokeTest 1, EchoLineHandlerTest 8, GoldenEchoTest 1, MainTest 1, ReplTest 13, SameHandlerTest 2, ScriptModeTest 18.
+
+**Files:**
+
+```
+AAIA/
+  PLAN.md, LOG.md, PROGRESS.md, lusql.html (the spec), lusql.md (empty)
+  CLAUDE.md (working rules, kept local only, ignored by git)
+  build.gradle, settings.gradle, gradlew, gradlew.bat, gradle/wrapper/
+  .gitignore, .gitattributes
+  src/main/java/com/algebra/lusql/
+    cli/        Main, Repl, ScriptRunner, LineHandler, LineResult, EchoLineHandler
+    catalog/ storage/ index/ lexer/ parser/ analyzer/ planner/ executor/ engine/   (empty, package-info only)
+  src/test/java/com/algebra/lusql/ ... (SmokeTest and the cli tests)
+  src/test/sql/echo.sql, echo.out
+```
+
+**Tools installed:** Java 21.0.13 (Temurin), Git 2.56.1, Gradle 9.9.4 wrapper.
+
+**GitHub:** `https://github.com/nlinux285/lusql`, branch `main`. Commits so far (newest last):
+`c7bb79c` plan and spec, `d8d64db` stop tracking CLAUDE.md, `13f3b8d` build skeleton, `3556e7f` docs for P0.S1, `f1dfe7f` shell, `074d35a` ignore rules, `2339ad0` gradlew executable, `ffa347d` docs for P0.S2, `2c97de5` script mode, `e7c8f21` line endings, `5470fac` docs for P0.S3.
+
+**Decisions made during the Phase (all in `LOG.md`):**
+- Blank or space-only lines are skipped; `.exit` is recognised with surrounding spaces; `.exitnow` is only echoed.
+- Output always uses `\n`, so golden files match on every platform.
+- Program-level errors go to stderr; the exit code is 1.
+- A UTF-8 byte-order mark at the start of a script is ignored.
+- The `ui` package was not created, because Track A was chosen.
+- Git commits use `nlinux285@users.noreply.github.com`, so no personal email is in the public history.
+- The project is English-only. Special characters are tested with Java escape codes.
+
+### 4. Issues that arose
+
+| Issue | What happened | Result |
+|-------|---------------|--------|
+| `CLAUDE.md` pushed to the public repo | It was in the first commit. | Untracked and ignored, and gone from the current files on GitHub. It is still in the history of commit `c7bb79c`. Removing it from history needs a force-push and was not done. It holds only general rules, no secrets. |
+| Letters like the Croatian `C` displayed wrongly | The Windows console showed UTF-8 text wrongly. The program's output was correct (the hashes matched). | Project made English-only. One UTF-8 test per area kept, written with escape codes. |
+| Gradle is not on winget | No package found. | Downloaded from the official site, checksum verified, used only once to create the wrapper. |
+| The first push failed | It needed the user's GitHub sign-in. | The user signed in and pushed. Later pushes worked. |
+| Git changes line endings on this machine | `core.autocrlf` would turn `\n` into `\r\n` and break byte-exact golden tests. | `.gitattributes` added for `*.sql`, `*.out`, `gradlew`, `*.bat`. |
+| `gradlew` lost its executable flag | Windows does not record it, and the spec runs `./gradlew`. | Marked executable in git. |
+| Two of my own mistakes during the "break it on purpose" checks | A wrong PowerShell rename command, and a hidden byte-order mark that stopped the code compiling. | No lasting effect. Files were restored byte for byte and the checks were redone correctly. |
+| Gradle skipped the tests as "up to date" | The Phase test showed 0 tests run. | A real run was forced with `cleanTest`: 44 passed. |
+| `gradlew run` shows "BUILD FAILED" when the script file is missing | Gradle's wording for "the program I started exited with code 1". | By design. The exit code 1 is the required behaviour. |
+
+**Open items and risks:**
+- **Deadline:** 25 January 2027. 49 Stages remain, which is about 2 approved Stages per day.
+- **Hand-built phases:** Phases 0 and 1 are built by hand, because the harness does not exist yet. The spec caps Part B at 29 for code "not built through the harness". Ask the lecturer whether this is acceptable, and whether `claude -p` (Q1) is accepted.
+- **Q8:** Claude Code brings its own tools and may bypass the gateway. To be proven in P2.S1.
+- **Phase 7 notes:** the shell and script runner read one line at a time, but SQL statements end with `;` and can span lines (P7.S5 changes this). The spec's sample banner mentions `.help`, which the plan does not have yet. Plain `gradlew run` without `-q` prints Gradle's own lines before the output.
+- **Before Phase 1 starts:** confirm the Phase 1 Stage list; decide whether P2 and P3 are built through the harness; decide how "approved" is typed; decide how change requests work after Phase 3.

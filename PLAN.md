@@ -10,7 +10,7 @@
 
 - **Phase** = big unit. **Stage** = smaller unit that finishes the Phase. **Task** = smallest piece of work. IDs: `P4.S2.T1`.
 - Every Stage ends with a **hard stop**: I run its test, report, and wait for your approval (CLAUDE.md §5).
-- Every Phase ends with a **Phase report** and a second hard stop.
+- Every Phase ends with a **Phase report** and a second hard stop. The same report is also appended to `PROGRESS.md` (section 3, rule 8).
 - The spec calls a Stage a "step" (`S-101`). Mapping: **spec phase → our Phase, spec step → our Stage.**
 - Each Stage names its **owner agent**, **model tier**, and **fix budget** (spec §6). The exact files and method signatures of a Stage are written at **Phase kickoff** and confirmed by you before work starts (CLAUDE.md §5: "re-confirm its Stage list").
 - Status values: `todo`, `in progress`, `done`, `blocked`. Everything below is `todo`.
@@ -224,7 +224,7 @@ Example: `SELECT name FROM users WHERE age > 30;`
 
 ```
 AAIA/
-├── CLAUDE.md, lusql.html, PLAN.md, LOG.md        # rules, spec, plan, history
+├── CLAUDE.md, lusql.html, PLAN.md, LOG.md, PROGRESS.md        # rules, spec, plan, history
 ├── src/main/java/com/algebra/lusql/
 │   ├── catalog/  storage/ (persist/)  index/  lexer/  parser/
 │   ├── analyzer/  planner/  executor/  engine/  cli/  ui/
@@ -248,6 +248,7 @@ AAIA/
 5. **Surface rule:** Phases before P7 are tested through the **Java API** (no SQL parser yet). SQL-based tests start in P7.
 6. **LOG.md** gets one entry per Task/Stage (CLAUDE.md §11 format, plus the spec's `agent/model` field). Append-only. Starts at P0.S1.
 7. **Separation of concerns:** CLI/UI hold no database logic; core logic knows nothing about display or storage format.
+8. **PROGRESS.md (your request):** at the end of every Phase, one entry is appended to `PROGRESS.md` with four parts: (1) summary of the Phase, (2) how to test the whole Phase, (3) current state of the project, (4) issues that arose. It is written at the same time as the Phase report, in plain English, and committed and pushed to GitHub with the Phase. Older entries are never rewritten. `LOG.md` keeps the detail; `PROGRESS.md` is the readable look back.
 
 ### Agents (CLAUDE.md §13)
 These are the specialist AI workers. They all use the same kind of model, but each has its own job description, its own folders it may edit and its own commands it may run. *Why split them:* the `parser-agent` physically cannot break the storage code. **Until Phase 1 is built, I (Claude Code) play all these roles by hand, following CLAUDE.md. From Phase 1 on, the harness plays them.**
@@ -397,7 +398,7 @@ echo: final line
 | P0.S3.T5 | Unit tests (JUnit), each using a temporary file: normal lines, blank lines, `.exit` in the middle, no trailing newline, CRLF, UTF-8 letters, empty file, missing file, two arguments | JUnit 5 | done |
 | P0.S3.T6 | Golden test: run `src/test/sql/echo.sql` and assert the output equals `src/test/sql/echo.out` exactly | test files | done |
 | P0.S3.T7 | Same-handler test: feed the same lines through the shell and through the script runner; outputs (apart from the shell's banner) must be identical | JUnit 5 | done |
-| P0.S3.T8 | Phase 0 close-out: run the whole Phase test (below) and write the Phase report | — | done |
+| P0.S3.T8 | Phase 0 close-out: run the whole Phase test (below) and write the Phase report (also appended to `PROGRESS.md`) | — | done |
 
 **How to test this Stage:**
 1. `.\gradlew.bat test` → all tests pass (P0.S1 smoke test, P0.S2 shell tests, the new P0.S3 tests). Expected: `BUILD SUCCESSFUL`.
