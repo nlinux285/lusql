@@ -25,6 +25,15 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// Manual check of the real model adapter (P1.S2.T5). Not part of "test": it needs the Claude Code login.
+tasks.register('realModelCheck', JavaExec) {
+    group = 'verification'
+    description = 'Sends one harmless question to the real model through claude -p and prints the answer'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.algebra.lusql.harness.agents.RealModelCheck'
+    args = project.hasProperty('tier') ? [project.property('tier')] : []
+}
+
 tasks.named('test') {
     useJUnitPlatform()
     testLogging {

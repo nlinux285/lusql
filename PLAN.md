@@ -502,11 +502,11 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P1.S2.T1 | `ModelAdapter`: a plug-shaped interface "text in, answer out", plus a scripted **fake** model that plays back pre-written answers | `harness/agents/` | todo |
-| P1.S2.T2 | The loop with three limits: max rounds, max time, max tokens | — | todo |
-| P1.S2.T3 | Failure classes: retriable (retry up to N times) and fatal (stop at once) | — | todo |
-| P1.S2.T4 | Stop conditions and the final-state check | — | todo |
-| P1.S2.T5 | **Real** adapter behind the same plug: runs `claude -p "<task>"` with your existing Claude Code login. Needs your OK to test it (Q1). Tests never depend on it | Claude Code CLI | todo |
+| P1.S2.T1 | `ModelAdapter`: a plug-shaped interface "text in, answer out", plus a scripted **fake** model that plays back pre-written answers | `harness/agents/` | done |
+| P1.S2.T2 | The loop with three limits: max rounds, max time, max tokens | — | done |
+| P1.S2.T3 | Failure classes: retriable (retry up to N times) and fatal (stop at once) | — | done |
+| P1.S2.T4 | Stop conditions and the final-state check | — | done |
+| P1.S2.T5 | **Real** adapter behind the same plug: runs `claude -p "<task>"` with your existing Claude Code login. Needs your OK to test it (Q1). Tests never depend on it | Claude Code CLI | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Runtime*"` → pass. The tests check: the loop stops at the round limit; a temporary error is retried up to its limit; a fatal error stops at once; a failed final-state check marks the run **failed**. The real adapter gets one manual check, run by you after approval: it sends a harmless question and prints the answer.
 **Out of scope:** the details of tools (P2), gates (P1.S3).

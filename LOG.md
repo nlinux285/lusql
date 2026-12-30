@@ -212,3 +212,45 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*State*" --no-daemon` - 131 passed, 0 failed, 0 skipped. Mutation checks (each made tests fail, then the file was restored byte for byte): fence handling removed in `PlanFile` -> 1 test failed; hash check disabled in `LogWriter` -> 3 tests failed; attempt limit raised to 4 -> 1 test failed. Regression `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL: 44 engine tests + 131 harness tests, 0 failed.
 - Attempts: 1
 - Decisions or deviations: no test was changed, skipped or weakened. Waiting for human approval before commit.
+
+### 2026-12-30 | P1.S2.T1 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the model plug `ModelAdapter` (text in, answer out), `ModelReply` (text, tokens, cost), `ModelFailureException` (retriable or fatal) and the scripted `FakeModel` (plays a script in order, can fail, can repeat an answer forever, records every prompt and tier; a used-up script fails fatally so a test cannot loop forever).
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/agents/{ModelAdapter,ModelReply,ModelFailureException,FakeModel}.java`, test `RuntimeModelAdaptersTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Runtime*" --no-daemon` - pass
+- Attempts: 1
+- Decisions or deviations: The model's answer format is one JSON object with an "action" (read_file, write_file, run_test, done). The model cannot choose the test command (extra fields are rejected), so it cannot run arbitrary commands.
+
+### 2026-12-30 | P1.S2.T2 | Claude Code (Sonnet 5.5), by hand
+- Action: Added `AgentLoop` with three limits (max rounds, max time, max tokens) in `LoopLimits` (defaults: 20 rounds, the Stage's time budget, 500,000 tokens, 2 retries; one test run at most 10 minutes). Added the controller's hands: `ProjectFiles` (read anywhere in the project except secrets and `.git`; write only to the Stage's allowed patterns; paths that leave the project, including through folder links, are forbidden), `GlobMatcher`, `Action`, `ActionParser`, `PromptBuilder` (the prompt holds the goal, interface, allowed files, out-of-scope and the whole history; it holds no harness rules and not the test command).
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/runtime/{AgentLoop,LoopLimits,LoopResult,StepRecord,RunOutcome,Action,ActionParser,ActionException,ProjectFiles,GlobMatcher,PromptBuilder}.java`, tests `RuntimeAgentLoopTest`, `RuntimeActionParserTest`, `RuntimeProjectFilesTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Runtime*" --no-daemon` - pass
+- Attempts: 1
+- Decisions or deviations: Token count adds input, cache-creation, cache-read and output tokens. The limit is checked at the start of each round, so one round can overshoot it. Controller actions that fail normally (missing file) are told to the model as text; forbidden actions are fatal.
+
+### 2026-12-30 | P1.S2.T3 | Claude Code (Sonnet 5.5), by hand
+- Action: Failure classes in the loop. Retriable (a temporary model failure) is retried up to the retry limit within the same round and does not use up a round; the retry counter starts over every round; after the limit the run ends as RETRIES_EXHAUSTED. Fatal (model error that retrying cannot fix, an answer that is not one of the four actions, or a forbidden request) stops at once as FATAL_FAILURE.
+- Files changed: `AgentLoop.java`, `ActionParser.java` (same package as T2)
+- Test run: `.\gradlew.bat :harness:test --tests "*Runtime*" --no-daemon` - pass (includes the fake model answering "banana": stops after 1 call)
+- Attempts: 1
+- Decisions or deviations: none
+
+### 2026-12-30 | P1.S2.T4 | Claude Code (Sonnet 5.5), by hand
+- Action: Stop conditions (`RunOutcome`: COMPLETED, FINAL_CHECK_FAILED, STOPPED_MAX_ROUNDS/TIME/TOKENS, FATAL_FAILURE, RETRIES_EXHAUSTED; only COMPLETED is success) and the final-state check `StandardFinalCheck`: after "done" the controller checks that every file the model wrote exists and that the Stage test command passes. A failed check marks the run failed. Added `TestRunner` and `CommandTestRunner` (runs a command through PowerShell, or sh elsewhere) and `SystemProcessRunner` (reads output on separate threads, caps it at 1 MiB, kills a program and its child programs after the time limit).
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/runtime/{FinalStateCheck,StandardFinalCheck,TestRunner,CommandTestRunner}.java`, `harness/src/main/java/com/algebra/lusql/harness/agents/{ProcessRunner,SystemProcessRunner}.java`, tests `RuntimeFinalCheckTest`, `RuntimeProcessRunnerTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*Runtime*" --no-daemon` - pass
+- Attempts: 1
+- Decisions or deviations: The full green gate (compiles, this Stage's test and all earlier tests) is P1.S3; this check runs only the Stage's own test command, as planned.
+
+### 2026-12-30 | P1.S2.T5 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the real adapter `ClaudeCliModel` behind the same plug. It runs `claude -p --model <model> --output-format json --tools "" --no-session-persistence`, sends the prompt through standard input, switches Claude Code's own tools off, and reads text, tokens and cost from the JSON. Model mapping from Q6: strong = claude-opus-5-5, mid = claude-sonnet-5-5, light = claude-haiku-5-5. A timeout or a "busy / rate limit / connection" error is retriable; other errors are fatal. Added `RealModelCheck` and the Gradle task `:harness:realModelCheck` for the manual check.
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/agents/{ClaudeCliModel,RealModelCheck}.java`, `harness/build.gradle`
+- Test run: logic tested with a stub in `RuntimeModelAdaptersTest` (pass). Real check: `.\gradlew.bat :harness:realModelCheck -q --no-daemon` - answer "pong", 3993 tokens in, 4 out, cost 0.00068 USD, exit 0. Before writing the adapter I made two tiny `claude -p` calls from a scratch folder to read the real JSON shape (the first, in PowerShell 5.1, lost the empty `--tools` argument and returned plain text; the second returned JSON).
+- Attempts: 1
+- Decisions or deviations: DEVIATION: the plan says the real check is run by the human after approval. I ran it once myself, under the earlier approval to test `claude -p` (Q1); the human can run it again. Tests never depend on the real model. The check runs in an empty temporary folder so Claude Code reads no project files; the same should be used for real runs. Whether Claude Code also loads the user-level memory in that folder was not examined.
+
+### 2026-12-30 | P1.S2 (Stage) | Claude Code (Sonnet 5.5), by hand
+- Action: Stage P1.S2 complete. Ran the Stage test, five mutation checks and the full regression build.
+- Files changed: see Tasks T1 to T5; `PLAN.md` (T1 to T5 set to done)
+- Test run: `.\gradlew.bat :harness:test --tests "*Runtime*" --no-daemon` - 136 passed, 0 failed, 0 skipped. Mutation checks (each made tests fail, then the file was restored): retry limit removed -> 1 failed; final check skipped -> 4 failed; write-permission check removed -> 7 failed; round limit off by one -> 2 failed; unknown answer fields accepted -> 1 failed. Regression `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL: 44 engine tests + 267 harness tests (131 State + 136 Runtime), 0 failed, 0 skipped.
+- Attempts: 1
+- Decisions or deviations: no test was changed, skipped or weakened. Waiting for human approval before commit.

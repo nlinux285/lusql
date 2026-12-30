@@ -1,0 +1,57 @@
+package com.algebra.lusql.harness.runtime;
+
+import com.algebra.lusql.harness.contract.StageContract;
+import java.util.List;
+
+/**
+ * Builds the text sent to the model in every round. The model keeps no memory between calls, so
+ * each prompt holds the whole story so far. It contains only what the model needs: the goal, the
+ * interface, the allowed files, what is out of scope, the answer format and the history. Harness
+ * rules such as the attempt limit and the test command are not included.
+ */
+public final class PromptBuilder {
+
+    static final int MAX_OBSERVATION_CHARS = 8_000;
+
+    private PromptBuilder() {
+    }
+
+    public static String build(StageContract contract, List<StepRecord> history) {
+        StringBuilder text = new StringBuilder();
+        text.append("You are the agent '").append(contract.agent()).append("' working on Stage ")
+                .append(contract.id()).append(" of a project.\n\n");
+        text.append("GOAL: ").append(contract.goal()).append("\n\n");
+        text.append("INTERFACE TO BUILD: ").append(contract.interfaceSpec()).append("\n\n");
+        text.append("OUT OF SCOPE (do not touch): ").append(contract.outOfScope()).append("\n\n");
+        text.append("You may WRITE only files that match these patterns:\n");
+        for (String pattern : contract.allowedFiles()) {
+            text.append("- ").append(pattern).append('\n');
+        }
+        text.append("You may READ any project file except secrets.\n\n");
+        text.append("Answer with exactly ONE JSON object and nothing else. The allowed answers are:\n");
+        text.append("{\"action\":\"read_file\",\"path\":\"relative/path\"}\n");
+        text.append("{\"action\":\"write_file\",\"path\":\"relative/path\",\"content\":\"the complete new file content\"}\n");
+        text.append("{\"action\":\"run_test\"}   (runs this Stage's test; you cannot choose the command)\n");
+        text.append("{\"action\":\"done\",\"summary\":\"what you did\"}\n");
+        text.append("Paths are relative, use '/' and never contain '..'. After 'done' the controller checks the result itself. ");
+        text.append("Any other answer stops the run.\n\n");
+        if (history.isEmpty()) {
+            text.append("HISTORY: nothing yet. Choose your first action.\n");
+        } else {
+            text.append("HISTORY SO FAR:\n");
+            for (StepRecord step : history) {
+                text.append("Round ").append(step.round()).append(": you asked: ").append(step.action()).append('\n');
+                text.append("Result: ").append(clip(step.observation())).append("\n\n");
+            }
+            text.append("Choose your next action.\n");
+        }
+        return text.toString();
+    }
+
+    private static String clip(String observation) {
+        if (observation.length() <= MAX_OBSERVATION_CHARS) {
+            return observation;
+        }
+        return observation.substring(0, MAX_OBSERVATION_CHARS) + "\n[cut off in the history]";
+    }
+}
