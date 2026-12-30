@@ -19,7 +19,7 @@ class MainTest {
         PrintStream originalOut = System.out;
         ByteArrayOutputStream captured = new ByteArrayOutputStream();
         try {
-            System.setIn(new ByteArrayInputStream("Čakovec\n.exit\n".getBytes(StandardCharsets.UTF_8)));
+            System.setIn(new ByteArrayInputStream("caf\u00e9\n.exit\n".getBytes(StandardCharsets.UTF_8)));
             System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
             Main.main(new String[0]);
         } finally {
@@ -27,7 +27,7 @@ class MainTest {
             System.setOut(originalOut);
         }
         assertEquals(
-                "lusql - a small SQL database\nType .exit to quit.\nlusql> echo: Čakovec\nlusql> ",
+                "lusql - a small SQL database\nType .exit to quit.\nlusql> echo: caf\u00e9\nlusql> ",
                 captured.toString(StandardCharsets.UTF_8));
     }
 }

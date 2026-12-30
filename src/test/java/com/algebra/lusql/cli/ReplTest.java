@@ -71,8 +71,10 @@ class ReplTest {
     }
 
     @Test
-    void nonEnglishLettersAreEchoedUnchanged() throws IOException {
-        assertEquals(BANNER + PROMPT + "echo: Čakovec šđčćž\n" + PROMPT, run("Čakovec šđčćž\n.exit\n"));
+    void nonAsciiCharactersAreEchoedUnchanged() throws IOException {
+        // Escape codes keep this source file plain ASCII: \u00e9 = e with acute accent, \u00fc = u with umlaut.
+        String text = "caf\u00e9 na\u00efve \u00fcber";
+        assertEquals(BANNER + PROMPT + "echo: " + text + "\n" + PROMPT, run(text + "\n.exit\n"));
     }
 
     @Test

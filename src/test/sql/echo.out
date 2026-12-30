@@ -1,0 +1,4 @@
+echo: hello
+echo: second line
+echo:    spaced   line
+echo: final line
