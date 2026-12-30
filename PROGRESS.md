@@ -134,8 +134,8 @@ AAIA/
 |------|---------|-----------------|
 | 1 | `.\gradlew.bat cleanTest build --no-daemon` | `BUILD SUCCESSFUL`: 495 tests (44 engine + 451 harness), 0 failed, 0 skipped. |
 | 2 | `.\gradlew.bat :harness:run --args="--dry-run" --no-daemon` | A Stage report, `Outcome: GREEN`, 1 fix attempt, and a trace file where every child line points at its parent. |
-| 3 | `.\gradlew.bat :harness:run --args="--approve P9.S9" --no-daemon` | A plain error (nothing is waiting) and exit code 1: the harness will not approve what it did not run. |
-| 4 | `.\gradlew.bat :harness:run --args="--stage" --no-daemon` | `error: --stage needs exactly one ID` and exit code 2. |
+| 3 | `.\gradlew.bat :harness:run --args="--approve P9.S9" --no-daemon` | `error: nothing is waiting for approval`. The harness will not approve what it did not run. (The program exits with 1; Gradle adds its own "build failed" text and its own failure code around it.) |
+| 4 | `.\gradlew.bat :harness:run --args="--stage" --no-daemon` | `error: --stage needs exactly one ID, for example --stage P2.S1`. (The program exits with 2; Gradle adds its own "build failed" text around it.) |
 
 ### 3. Current state of the project
 
