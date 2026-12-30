@@ -15,6 +15,14 @@ out/
 # Working rules for the AI: kept local, never pushed
 CLAUDE.md
 
+# Safety net for a public repo: logs, crash dumps, secrets
+*.log
+hs_err_pid*
+.env
+.env.*
+*.pem
+*.key
+
 # OS files
 Thumbs.db
 .DS_Store
