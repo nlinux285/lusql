@@ -350,3 +350,9 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL, 495 tests (44 engine + 451 harness), 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: Phase 1 is not approved yet; `P1` is not in `state/approvals.json` and Phase 2 cannot start until the human approves it with a recorded approval.
+### 2026-12-31 | P2.S1 (contract) | Claude Code (Sonnet 5.5), by hand
+- Action: Recorded the human's approval of Phase 1 in `state/approvals.json` (`manual-record`). Wrote the Stage form `contracts/P2.S1.json` from the P2.S1 row of `PLAN.md`: writer `harness-agent` on the strong model (Opus 5.5), reviewer on mid (Sonnet 5.5), may write only the new `tools` package and its tests, Stage test `.\gradlew.bat :harness:cleanTest :harness:test --tests "*Tool*" --no-daemon`, 3 attempts, 25 minutes. The human answered: build the gateway standalone and leave the old loop unplugged (plugging it in becomes a new Stage row), use the strong model, and approved the contract and the cost estimate (realistic $1 to $5, hard ceiling about $10).
+- Files changed: `contracts/P2.S1.json`, `state/approvals.json`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --no-daemon` - 2 passed (every contract file is valid). The installed harness (`harness\build\install\harness\bin\harness.bat`) ran `--dry-run` to GREEN and `--stage` without an ID exited with code 2.
+- Attempts: 1
+- Decisions or deviations: the run uses the installed program, not `gradlew run`, so the Gradle build inside the gate cannot overwrite the running harness. From here the Stage code is written only by the harness; I do not edit it by hand.

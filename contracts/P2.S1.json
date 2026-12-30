@@ -1,0 +1,16 @@
+{
+  "id": "P2.S1",
+  "goal": "Agents can only call registered tools with valid arguments: a tool gateway with a tool registry, argument schemas, structured results, a path guard and per-agent allow-lists. There is no tool that runs an arbitrary command.",
+  "agent": "harness-agent",
+  "model": "strong",
+  "allowedFiles": [
+    "harness/src/main/java/com/algebra/lusql/harness/tools/**",
+    "harness/src/test/java/com/algebra/lusql/harness/tools/**"
+  ],
+  "interface": "New standalone package com.algebra.lusql.harness.tools. It must not use, change or depend on any existing harness class (only the Java standard library and Gson). ToolResult: ok flag, an error class (UNKNOWN_TOOL, INVALID_ARGS, DENIED, FAILED; none when ok) and an output text. ToolSpec: the tool name and its argument schema (argument name, type STRING or INTEGER or BOOLEAN, required or not). ToolRegistry: register a tool; call(agentName, toolName, arguments) returns a ToolResult and never throws for bad input. Checks run in this order: the tool is registered (else UNKNOWN_TOOL), the agent may use it (else DENIED), the arguments match the schema with no missing, extra or wrongly typed argument (else INVALID_ARGS), then the tool runs. PathGuard: turns a relative path into a path inside the project root and refuses absolute paths, '..' escapes and anything that ends up outside the root. Standard tools: read_file(path); write_file(path, content), inside the project only; run_gradle_test(filter), which runs only the project's Gradle test command with that filter; run_script(name), which runs only a script from a fixed list of allowed script names. There is NO run-anything tool. AgentPolicy: per-agent allow-lists of tool names and of writable path patterns, with a standard set that includes at least docs-agent (may write markdown and docs/, never src/) and parser-agent (may write the parser package and its tests, never the storage package). Running processes goes through a small interface that tests replace with a fake, so tests start no real process.",
+  "dependsOn": ["P1.S4"],
+  "testCommand": ".\\gradlew.bat :harness:cleanTest :harness:test --tests \"*Tool*\" --no-daemon",
+  "outOfScope": "MCP transport and the MCP server (P2.S2), approvals and policy decisions (P2.S3), checkpoints and resume (P2.S4), plugging the gateway into the existing agent loop, and any change to existing classes, tests or build scripts. Test classes must have 'Tool' in their class name so the Stage test command finds them.",
+  "maxAttempts": 3,
+  "timeLimitMinutes": 25
+}
