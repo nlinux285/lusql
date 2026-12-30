@@ -1,0 +1,7 @@
+# Golden test files are compared byte for byte, so git must never change their line endings.
+*.sql text eol=lf
+*.out text eol=lf
+
+# Gradle wrapper scripts: the Unix one needs LF, the Windows one needs CRLF.
+gradlew text eol=lf
+*.bat text eol=crlf
