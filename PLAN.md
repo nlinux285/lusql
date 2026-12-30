@@ -549,10 +549,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P1.S4.T1 | Trace writer: one JSON line per action (run id, parent id, agent, model, tool, result, cost, time) | `traces/` | todo |
-| P1.S4.T2 | Reviewer step: a separate agent context judges the work against the Stage goal and test | reviewer-agent | todo |
-| P1.S4.T3 | Automatic Stage report in the CLAUDE.md format | — | todo |
-| P1.S4.T4 | End-to-end dry run on a toy Stage with the fake model | — | todo |
+| P1.S4.T1 | Trace writer: one JSON line per action (run id, parent id, agent, model, tool, result, cost, time) | `traces/` | done |
+| P1.S4.T2 | Reviewer step: a separate agent context judges the work against the Stage goal and test | reviewer-agent | done |
+| P1.S4.T3 | Automatic Stage report in the CLAUDE.md format | — | done |
+| P1.S4.T4 | End-to-end dry run on a toy Stage with the fake model | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test`. The dry run produces a trace file in which child actions point at their parent, plus a Stage report. A reviewer saying "no" blocks "done".
 **Out of scope:** real database Stages.

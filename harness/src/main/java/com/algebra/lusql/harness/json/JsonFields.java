@@ -87,6 +87,15 @@ public final class JsonFields {
         }
     }
 
+    /** A number that may have decimals, such as a cost in dollars. */
+    public double decimal(String key) {
+        JsonElement element = required(key);
+        if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
+            throw wrongType(key, "a number");
+        }
+        return element.getAsDouble();
+    }
+
     public List<String> stringList(String key) {
         JsonElement element = required(key);
         if (!element.isJsonArray()) {

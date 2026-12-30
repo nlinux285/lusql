@@ -42,6 +42,12 @@
       "source": "manual-record",
       "recordedAt": "2026-12-30T00:00:00Z",
       "note": "approved by the human in the chat before the harness could run Stages; recorded here by hand"
+    },
+    {
+      "id": "P1.S4",
+      "source": "manual-record",
+      "recordedAt": "2026-12-30T00:00:00Z",
+      "note": "approved by the human in the chat (yes, replace the old test, then commit); recorded here by hand"
     }
   ]
 }

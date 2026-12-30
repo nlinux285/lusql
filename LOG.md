@@ -303,3 +303,44 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*Gate*" --no-daemon` - 128 passed, 0 failed, 0 skipped. Mutation checks (each made tests fail, then the file was restored and its hash compared): attempt limit +1 -> 3 failed; same fix twice accepted -> 3 failed; edited tests not a violation -> 17 failed; lock not checked before test runs -> 2 failed; phase order not enforced -> 4 failed; approve without waiting state -> 1 failed; all-tests step skipped in the gate -> 5 failed. Regression `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL: 44 engine tests + 395 harness tests (131 State + 136 Runtime + 128 Gate), 0 failed, 0 skipped.
 - Attempts: 1
 - Decisions or deviations: no test was changed, skipped or weakened; the existing Runtime tests pass unchanged after the loop was extended. Waiting for human approval before commit.
+
+### 2026-12-30 | P1.S4.T1 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the trace. `TraceWriter` appends one JSON line per action to `traces/<run id>.jsonl` (run id, event id, parent id, tool, agent, model, result, tokens, cost, duration, start time). Work is nested with spans: the Stage, the write phase and each fix attempt are spans, and every action inside points at its span as its parent; a closing span carries the tokens and cost of everything inside it, so the single root line holds the run total. `TraceReader.requireValid` refuses a trace with no root, two roots, a missing parent, a duplicate id, mixed runs or a cycle. `AgentLoop` now records tokens, cost and time per round (`StepRecord` gained `costUsd` and `millis`).
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/trace/{TraceWriter,TraceReader,TraceEvent,TraceException}.java`, `runtime/{StepRecord,AgentLoop}.java`, `json/JsonFields.java` (added `decimal`), test `trace/TraceWriterReaderTest.java`
+- Test run: `.\gradlew.bat :harness:test --tests "*Trace*" --no-daemon` - pass (after one fix to my own new test, see T4)
+- Attempts: 1
+- Decisions or deviations: results are cut to 300 characters so a trace never holds whole files.
+
+### 2026-12-30 | P1.S4.T2 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the independent reviewer. After a green gate, `Reviewer` asks a second model (fresh context) for `{"verdict":"yes|no","reason":"..."}`. It is shown only the goal, interface, out-of-scope list, the test command, the gate result and the files the agent wrote; never the writer's summary or history. It fails closed: an unreadable answer, a missing reason, an extra field, a model failure or exhausted retries all count as "no". `BoundedFix` has a second constructor taking the review and the trace (the old constructor still works, so the Gate tests are unchanged); a "no" ends the run as new outcome `STOPPED_REVIEW_REJECTED`, the Stage is not marked waiting for approval and the reason is logged. `StageResult` gained `review` and `filesWritten`.
+- Files changed: `gate/{BoundedFix,StageOutcome,StageResult,ReviewVerdict,FinalReview}.java`, `review/Reviewer.java`, tests `review/ReviewReviewerTest.java`, `gate/ReviewGateTest.java`
+- Test run: `.\gradlew.bat :harness:test --tests "*Review*" --no-daemon` - pass
+- Attempts: 1
+- Decisions or deviations: default reviewer tier is `mid`.
+
+### 2026-12-30 | P1.S4.T3 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the automatic Stage report. `StageReport.render` is a pure function that writes the CLAUDE.md format (What I did, How to test it, Test results, How it fits, Problems or deviations, Next, plus a Cost and time line) from the run result and the trace root; a stopped run ends with "Waiting for your decision. This Stage is NOT done." instead of the approval line.
+- Files changed: `report/StageReport.java`, test `report/ReportStageReportTest.java`
+- Test run: `.\gradlew.bat :harness:test --tests "*Report*" --no-daemon` - pass
+- Attempts: 1
+- Decisions or deviations: none.
+
+### 2026-12-30 | P1.S4.T4 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the orchestrator (`StageRunner`: read the Stage form, start guard, traced gated run with reviewer, validate the trace, write `reports/<ID>-<run id>.md`, append an evidence entry to LOG.md) and the practice run (`DryRun`: a toy Stage in a temp folder with a fake model and the real shell and gate; the first answer is wrong, the gate goes red, one fix attempt turns it green, the reviewer says yes). New command `--dry-run` runs it and prints the report and the paths.
+- Files changed: `orchestrator/{HarnessServices,StageRunner,DryRun}.java`, `approval/HarnessCli.java` (`--dry-run` only), tests `orchestrator/ReportDryRunTest.java`, `approval/ReportDryRunCliTest.java`
+- Test run: `.\gradlew.bat :harness:run --args="--dry-run" --no-daemon` - Outcome GREEN, 1 fix attempt, valid trace tree, Stage report printed.
+- Attempts: 1 (plus two corrections to my own brand-new tests: a wrong expected wording for a missing file in `ReviewReviewerTest`, and a test helper in `TraceWriterReaderTest` that wrote a blank line instead of an empty file; no code and no older test was changed)
+- Decisions or deviations: `--stage ID` is NOT wired yet. The older test `GateCliTest.stageIsNotAvailableYetAndSaysSo` expects `--stage` to print "not available yet ... added in P1.S4". Wiring `--stage` would make that test fail, and CLAUDE.md forbids changing a test to make it pass, so I stopped and left it for the human to decide. `StageRunner` itself is complete and tested, so wiring is a few lines once decided.
+
+### 2026-12-30 | P1.S4 (Stage) | Claude Code (Sonnet 5.5), by hand
+- Action: Stage P1.S4 built. Ran the Stage tests, five mutation checks and the full regression build.
+- Files changed: see Tasks T1 to T4; `PLAN.md` (T1 to T4 set to done)
+- Test run: `.\gradlew.bat :harness:test --tests "*Trace*" --tests "*Review*" --tests "*Report*" --no-daemon` - 53 new tests passed, 0 failed. Mutation checks (each made tests fail, then the file was restored and its hash compared): reviewer "no" does not block -> 3 failed; unreadable reviewer answer approves -> 3 failed; child tokens not added to the parent -> 5 failed; reader no longer checks for exactly one root -> 3 failed; Stage report loses its Next section -> 6 failed. Regression `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL: 44 engine tests + 448 harness tests, 0 failed, 0 skipped.
+- Attempts: 1
+- Decisions or deviations: no existing test was changed, skipped or weakened. Open question for the human: the `--stage` test conflict described in T4. Waiting for human approval before commit.
+### 2026-12-30 | P1.S4 (Stage, follow-up) | Claude Code (Sonnet 5.5), by hand
+- Action: The human answered the open question ("yes replace the old test and then commit"). Wired `--stage ID` in `HarnessCli` (it runs `StageRunner` with the real services, prints the Stage report, the trace and report paths and the outcome; exit 0 if green, 1 if stopped or refused, 2 if the arguments are wrong; it never approves). `HarnessCli.run` has a second form that takes a services factory so tests can use fakes. Replaced the old placeholder test `GateCliTest.stageIsNotAvailableYetAndSaysSo` (it checked the text "not available yet ... added in P1.S4") with `stageNeedsExactlyOneIdAndIsNoLongerAPlaceholder`, with the human's explicit approval. Added three `--stage` tests with the toy project in `ReportDryRunCliTest`. Recorded the P1.S4 approval in `state/approvals.json` as `manual-record`.
+- Files changed: `approval/HarnessCli.java`, `orchestrator/DryRun.java` (split into `prepare` and `run`), tests `approval/GateCliTest.java` (one test replaced), `approval/ReportDryRunCliTest.java`, `state/approvals.json`
+- Test run: `.\gradlew.bat :harness:test --tests "*Cli*" --no-daemon` - pass; full regression in the next entry
+- Attempts: 1
+- Decisions or deviations: this is the only existing test that was changed in P1.S4, and only because the human approved it; it guarded a temporary placeholder.

@@ -59,6 +59,7 @@ public final class AgentLoop {
         double cost = 0;
 
         for (int round = 1; round <= limits.maxRounds(); round++) {
+            Instant roundStart = clock.instant();
             if (timeIsUp(start, limits)) {
                 return end(RunOutcome.STOPPED_MAX_TIME, "the time limit of " + minutes(limits) + " was reached",
                         steps, tokens, cost, start, written, null);
@@ -97,14 +98,14 @@ public final class AgentLoop {
             try {
                 action = ActionParser.parse(reply.text());
             } catch (ActionException e) {
-                steps.add(new StepRecord(round, "(answer not understood)", e.getMessage(), reply.totalTokens(), retries));
+                steps.add(new StepRecord(round, "(answer not understood)", e.getMessage(), reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
                 return end(RunOutcome.FATAL_FAILURE, "the model's answer cannot be used: " + e.getMessage(),
                         steps, tokens, cost, start, written, null);
             }
 
             if (action instanceof Action.DisputeTest dispute) {
                 steps.add(new StepRecord(round, action.describe(), "test dispute filed; the run stops and waits for the human",
-                        reply.totalTokens(), retries));
+                        reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
                 return end(RunOutcome.TEST_DISPUTE, "the model disputes the test '" + dispute.test() + "': "
                         + dispute.reason(), steps, tokens, cost, start, written, dispute);
             }
@@ -114,12 +115,12 @@ public final class AgentLoop {
                 try {
                     problem = finalCheck.problem(Set.copyOf(written));
                 } catch (StopRunException e) {
-                    steps.add(new StepRecord(round, action.describe(), "stopped: " + e.getMessage(), reply.totalTokens(), retries));
+                    steps.add(new StepRecord(round, action.describe(), "stopped: " + e.getMessage(), reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
                     return end(e.outcome(), e.getMessage(), steps, tokens, cost, start, written, null);
                 }
                 steps.add(new StepRecord(round, action.describe(),
                         problem.map(p -> "controller check FAILED: " + p).orElse("controller check passed"),
-                        reply.totalTokens(), retries));
+                        reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
                 if (problem.isPresent()) {
                     return end(RunOutcome.FINAL_CHECK_FAILED, "the model said done, but " + problem.get(),
                             steps, tokens, cost, start, written, null);
@@ -133,14 +134,14 @@ public final class AgentLoop {
                 observation = execute(action, contract, limits, written);
             } catch (ActionException e) {
                 steps.add(new StepRecord(round, action.describe(), "forbidden: " + e.getMessage(),
-                        reply.totalTokens(), retries));
+                        reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
                 return end(RunOutcome.FATAL_FAILURE, "the model asked for something forbidden: " + e.getMessage(),
                         steps, tokens, cost, start, written, null);
             } catch (StopRunException e) {
-                steps.add(new StepRecord(round, action.describe(), "stopped: " + e.getMessage(), reply.totalTokens(), retries));
+                steps.add(new StepRecord(round, action.describe(), "stopped: " + e.getMessage(), reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
                 return end(e.outcome(), e.getMessage(), steps, tokens, cost, start, written, null);
             }
-            steps.add(new StepRecord(round, action.describe(), observation, reply.totalTokens(), retries));
+            steps.add(new StepRecord(round, action.describe(), observation, reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
         }
         return end(RunOutcome.STOPPED_MAX_ROUNDS, "no 'done' after " + limits.maxRounds() + " rounds",
                 steps, tokens, cost, start, written, null);
@@ -174,6 +175,10 @@ public final class AgentLoop {
                 ? "the test command timed out after " + limits.testTimeout().toSeconds() + " seconds"
                 : "test " + (result.passed() ? "PASSED" : "FAILED") + " (exit code " + result.exitCode() + ")";
         return head + "\n" + output;
+    }
+
+    private long took(Instant roundStart) {
+        return Duration.between(roundStart, clock.instant()).toMillis();
     }
 
     private boolean timeIsUp(Instant start, LoopLimits limits) {

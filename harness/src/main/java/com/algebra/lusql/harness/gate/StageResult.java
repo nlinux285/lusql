@@ -14,6 +14,8 @@ import java.util.List;
  * @param writePhase   the model loop of the write phase (null if it never started)
  * @param elapsed      time from the start of the write phase
  * @param dispute      the test dispute, if the run ended with one, otherwise null
+ * @param review       the independent reviewer's verdict, if the gate was green and a review ran, otherwise null
+ * @param filesWritten every file the agent wrote, in the write phase and in fix attempts
  */
 public record StageResult(
         StageOutcome outcome,
@@ -22,10 +24,13 @@ public record StageResult(
         List<AttemptRecord> attempts,
         LoopResult writePhase,
         Duration elapsed,
-        DisputeNote dispute) {
+        DisputeNote dispute,
+        ReviewVerdict review,
+        java.util.Set<String> filesWritten) {
 
     public StageResult {
         attempts = List.copyOf(attempts);
+        filesWritten = java.util.Collections.unmodifiableSet(new java.util.TreeSet<>(filesWritten));
     }
 
     /** What happened in one counted fix attempt. */

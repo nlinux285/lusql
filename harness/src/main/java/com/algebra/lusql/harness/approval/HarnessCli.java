@@ -10,12 +10,16 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Path;
 import java.time.Clock;
+import com.algebra.lusql.harness.orchestrator.DryRun;
+import com.algebra.lusql.harness.orchestrator.HarnessServices;
+import com.algebra.lusql.harness.orchestrator.StageRunner;
 
 /**
  * The human's commands. This class only reads the command line, calls the {@link ApprovalDesk} and
  * prints the answer; it holds no rules of its own.
  *
  * <pre>
+ *   --stage ID                        run a Stage (its form is contracts/ID.json); never approves it
  *   --approve ID                      approve the Stage or Phase that is waiting
  *   --reject ID --note "text"         reject it and say what must change
  *   --accept-dispute ID --note "text" the test was wrong and you fixed it: renew the lock
@@ -28,23 +32,38 @@ public final class HarnessCli {
 
     static final String USAGE = String.join("\n",
             "Usage:",
+            "  --stage ID                         run the Stage with the agents, the green gate, the reviewer and a trace",
             "  --approve ID                       approve the Stage or Phase that is waiting for you",
             "  --reject ID --note \"text\"          reject it and say what must change",
             "  --accept-dispute ID --note \"text\"  the disputed test was wrong and you fixed it: renew the test lock",
-            "  --keep-test ID --note \"text\"       the disputed test is right: the agent must fix the code");
+            "  --keep-test ID --note \"text\"       the disputed test is right: the agent must fix the code",
+            "  --dry-run                          practice run of a toy Stage with a fake model in a temp folder");
 
     private HarnessCli() {
     }
 
+    /** Makes the models, shell and clock for a real run. Tests hand in a fake one. */
+    @FunctionalInterface
+    public interface ServicesFactory {
+        HarnessServices create(Path root) throws IOException;
+    }
+
     public static int run(String[] args, Path root, PrintStream out, PrintStream err, Clock clock) {
+        return run(args, root, out, err, clock, HarnessServices::real);
+    }
+
+    public static int run(String[] args, Path root, PrintStream out, PrintStream err, Clock clock,
+            ServicesFactory services) {
         if (args.length == 0) {
             err.println(USAGE);
             return 2;
         }
         String command = args[0];
         if (command.equals("--stage")) {
-            err.println("error: --stage is not available yet; running a Stage through the harness is added in P1.S4.");
-            return 2;
+            return stage(args, root, out, err, services);
+        }
+        if (command.equals("--dry-run")) {
+            return dryRun(args, out, err);
         }
         boolean needsNote = command.equals("--reject") || command.equals("--accept-dispute") || command.equals("--keep-test");
         if (!needsNote && !command.equals("--approve")) {
@@ -88,4 +107,43 @@ public final class HarnessCli {
             return 1;
         }
     }
-}
+
+    /** Runs the toy Stage with the fake model in a throw-away folder and shows what it produced. */
+    private static int dryRun(String[] args, PrintStream out, PrintStream err) {
+        if (args.length != 1) {
+            err.println("error: --dry-run takes no other arguments");
+            return 2;
+        }
+        try {
+            Path dir = java.nio.file.Files.createTempDirectory("lusql-dry-run-");
+            StageRunner.Summary summary = DryRun.run(dir);
+            out.println(summary.report());
+            out.println("Dry run folder: " + dir);
+            out.println("Trace: " + summary.tracePath());
+            out.println("Stage report file: " + summary.reportPath());
+            out.println("Outcome: " + summary.result().outcome());
+            return summary.result().outcome().isGreen() ? 0 : 1;
+        } catch (HarnessException | IOException e) {
+            err.println("error: " + e.getMessage());
+            return 1;
+        }
+    }
+
+    /** Runs one Stage through the orchestrator and prints its Stage report. Never approves. */
+    private static int stage(String[] args, Path root, PrintStream out, PrintStream err, ServicesFactory services) {
+        if (args.length != 2 || args[1].startsWith("--")) {
+            err.println("error: --stage needs exactly one ID, for example --stage P2.S1");
+            return 2;
+        }
+        try {
+            StageRunner.Summary summary = new StageRunner(root, services.create(root)).run(args[1]);
+            out.println(summary.report());
+            out.println("Trace: " + root.relativize(summary.tracePath()).toString().replace('\\', '/'));
+            out.println("Stage report file: " + root.relativize(summary.reportPath()).toString().replace('\\', '/'));
+            out.println("Outcome: " + summary.result().outcome());
+            return summary.result().outcome().isGreen() ? 0 : 1;
+        } catch (HarnessException | IOException e) {
+            err.println("error: " + e.getMessage());
+            return 1;
+        }
+    }}

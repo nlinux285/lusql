@@ -13,11 +13,14 @@ import com.algebra.lusql.harness.runtime.LoopLimits;
 import com.algebra.lusql.harness.runtime.LoopResult;
 import com.algebra.lusql.harness.runtime.ProjectFiles;
 import com.algebra.lusql.harness.runtime.RunOutcome;
+import com.algebra.lusql.harness.runtime.StepRecord;
 import com.algebra.lusql.harness.runtime.StopRunException;
 import com.algebra.lusql.harness.runtime.TestRunner;
 import com.algebra.lusql.harness.state.RunState;
 import com.algebra.lusql.harness.state.RunStateStore;
 import com.algebra.lusql.harness.state.RunStatus;
+import com.algebra.lusql.harness.trace.TraceWriter;
+import com.algebra.lusql.harness.trace.TraceWriter.Span;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -42,9 +45,13 @@ import java.util.Set;
  *       and rejected without running the gate. The lock is checked before every test run; a broken lock stops
  *       the run at once and is not an attempt. The Stage's time limit counts from the start of the write
  *       phase; whichever limit comes first ends the Stage.</li>
- *   <li><b>Stop.</b> A green Stage waits for the human's approval. Anything else is written to LOG.md as
- *       "stopped, here is what I tried" and is never marked done.</li>
+ *   <li><b>Review.</b> When the gate is green, an independent reviewer judges the work. A "no" blocks done.</li>
+ *   <li><b>Stop.</b> A green and approved Stage waits for the human's approval. Anything else is written to
+ *       LOG.md as "stopped, here is what I tried" and is never marked done.</li>
  * </ol>
+ *
+ * <p>Everything that happens is also written to the trace (one line per action, children pointing at
+ * their parent) when a trace writer is given.
  */
 public final class BoundedFix {
 
@@ -61,9 +68,18 @@ public final class BoundedFix {
     private final LogWriter log;
     private final DisputeStore disputes;
     private final Clock clock;
+    private final FinalReview review;
+    private final TraceWriter trace;
 
     public BoundedFix(Path root, ModelAdapter model, TestRunner shell, GateCommands commands, TestLock lock,
             RunStateStore stateStore, LogWriter log, DisputeStore disputes, Clock clock) {
+        this(root, model, shell, commands, lock, stateStore, log, disputes, clock, FinalReview.NONE,
+                TraceWriter.disabled());
+    }
+
+    public BoundedFix(Path root, ModelAdapter model, TestRunner shell, GateCommands commands, TestLock lock,
+            RunStateStore stateStore, LogWriter log, DisputeStore disputes, Clock clock, FinalReview review,
+            TraceWriter trace) {
         this.root = root;
         this.model = model;
         this.shell = shell;
@@ -73,10 +89,19 @@ public final class BoundedFix {
         this.log = log;
         this.disputes = disputes;
         this.clock = clock;
+        this.review = review;
+        this.trace = trace;
     }
 
     public StageResult run(StageContract contract, LoopLimits limits) throws IOException {
-        return new Run(contract, limits).execute();
+        return run(contract, limits, null);
+    }
+
+    /**
+     * @param parent the span that contains this run in the trace, or null to make this run the root
+     */
+    public StageResult run(StageContract contract, LoopLimits limits, Span parent) throws IOException {
+        return new Run(contract, limits, parent).execute();
     }
 
     /** The state of one run, so that the steps do not need long parameter lists. */
@@ -90,25 +115,33 @@ public final class BoundedFix {
         private final FinalStateCheck filesExist;
         private final List<AttemptRecord> attempts = new ArrayList<>();
         private final Set<String> written = new LinkedHashSet<>();
+        private final Span top;
+        private final boolean ownsTop;
+        private Span current;
         private Map<String, String> fingerprints = Map.of();
         private int attemptsUsed;
         private LoopResult writeResult;
+        private ReviewVerdict verdict;
         private String lastGateLine = "the gate was not run";
 
-        Run(StageContract c, LoopLimits limits) throws IOException {
+        Run(StageContract c, LoopLimits limits, Span parent) throws IOException {
             this.c = c;
             this.limits = limits;
             this.phase = c.id().substring(0, c.id().indexOf('.'));
             this.budget = Duration.ofMinutes(c.timeLimitMinutes());
             this.files = new ProjectFiles(root, c.allowedFiles());
             this.filesExist = new FilesExistCheck(files);
+            this.ownsTop = parent == null;
+            this.top = parent != null ? parent : trace.open(null, "stage", c.agent(), c.model().label());
         }
 
         StageResult execute() throws IOException {
             save(RunStatus.RUNNING);
 
             // 1. Write phase (not an attempt).
+            current = trace.open(top, "write_phase", c.agent(), c.model().label());
             writeResult = new AgentLoop(model, files, shell, filesExist, clock).run(c, capped(), WRITE_NOTE);
+            traceSteps(current, writeResult);
             written.addAll(writeResult.filesWritten());
             if (writeResult.outcome() == RunOutcome.TEST_DISPUTE) {
                 return disputed(writeResult.dispute());
@@ -117,12 +150,14 @@ public final class BoundedFix {
                 return end(StageOutcome.STOPPED_WRITE_PHASE, "the write phase did not finish: " + writeResult.message(),
                         RunStatus.STOPPED);
             }
+            closeCurrent("write phase finished: " + writeResult.message());
             Set<String> seen = new HashSet<>();
             seen.add(ProjectSnapshot.hash(root, c.allowedFiles()));
 
             // 2. Lock the tests.
             fingerprints = lock.fingerprints(root);
             save(RunStatus.RUNNING);
+            trace.event(top, "lock", "controller", "none", fingerprints.size() + " test files locked", 0, 0, 0);
             TestLockGuard guard = new TestLockGuard(lock, root, fingerprints, locked -> {
                 fingerprints = locked;
                 save(RunStatus.RUNNING);
@@ -131,11 +166,10 @@ public final class BoundedFix {
 
             try {
                 // 3. First gate run.
-                GateResult first = gate.run(c, written);
+                GateResult first = gateRun(gate, top);
                 lastGateLine = first.summary();
                 if (first.green()) {
-                    return end(StageOutcome.GREEN, "the gate was green on the first run, so no fix attempt was used",
-                            RunStatus.WAITING_FOR_APPROVAL);
+                    return green("the gate was green on the first run, so no fix attempt was used", first);
                 }
 
                 // 4. Fix attempts.
@@ -145,8 +179,10 @@ public final class BoundedFix {
                                 + " minutes ran out", RunStatus.STOPPED);
                     }
                     guard.verify();
+                    current = trace.open(top, "attempt", c.agent(), c.model().label());
                     LoopResult fix = new AgentLoop(model, files, new LockedTestRunner(shell, guard), filesExist, clock)
                             .run(c, capped(), fixNote(k));
+                    traceSteps(current, fix);
                     written.addAll(fix.filesWritten());
                     switch (fix.outcome()) {
                         case TEST_LOCK_VIOLATED -> {
@@ -166,8 +202,10 @@ public final class BoundedFix {
                     save(RunStatus.RUNNING);
 
                     if (!seen.add(ProjectSnapshot.hash(root, c.allowedFiles()))) {
-                        attempts.add(new AttemptRecord(k, "not different: the code is word for word the same as an earlier "
-                                + "state, so this attempt was rejected and the gate was not run"));
+                        String verdictText = "not different: the code is word for word the same as an earlier "
+                                + "state, so this attempt was rejected and the gate was not run";
+                        attempts.add(new AttemptRecord(k, verdictText));
+                        closeCurrent("attempt " + k + ": " + verdictText);
                         continue;
                     }
                     if (timeIsUp()) {
@@ -175,18 +213,59 @@ public final class BoundedFix {
                         return end(StageOutcome.STOPPED_TIME, "the Stage's time limit of " + c.timeLimitMinutes()
                                 + " minutes ran out", RunStatus.STOPPED);
                     }
-                    GateResult result = gate.run(c, written);
+                    GateResult result = gateRun(gate, current);
                     lastGateLine = result.summary();
                     attempts.add(new AttemptRecord(k, result.summary()));
+                    closeCurrent("attempt " + k + ": " + result.summary());
                     if (result.green()) {
-                        return end(StageOutcome.GREEN, "the gate turned green in fix attempt " + k,
-                                RunStatus.WAITING_FOR_APPROVAL);
+                        return green("the gate turned green in fix attempt " + k, result);
                     }
                 }
                 return end(StageOutcome.STOPPED_ATTEMPTS_USED, c.maxAttempts() + " different fix attempts were used and the gate "
                         + "is still red. " + lastGateLine, RunStatus.STOPPED);
             } catch (StopRunException e) {
                 return end(StageOutcome.STOPPED_TEST_LOCK, e.getMessage(), RunStatus.STOPPED);
+            }
+        }
+
+        /** The gate is green: an independent reviewer judges the work, and a "no" blocks done. */
+        private StageResult green(String message, GateResult gate) throws IOException {
+            Instant began = clock.instant();
+            verdict = review.review(c, written, gate);
+            trace.event(top, "review", "reviewer", review.modelLabel(),
+                    (verdict.approved() ? "yes: " : "no: ") + verdict.reason(), verdict.tokens(), verdict.costUsd(),
+                    Duration.between(began, clock.instant()).toMillis());
+            if (!verdict.approved()) {
+                return end(StageOutcome.STOPPED_REVIEW_REJECTED, "the independent reviewer said NO: " + verdict.reason(),
+                        RunStatus.STOPPED);
+            }
+            return end(StageOutcome.GREEN, message + ". The independent reviewer said yes: " + verdict.reason(),
+                    RunStatus.WAITING_FOR_APPROVAL);
+        }
+
+        private GateResult gateRun(GreenGate gate, Span parent) throws IOException {
+            Instant began = clock.instant();
+            GateResult result = gate.run(c, written);
+            trace.event(parent, "gate", "controller", "none", result.summary(), 0, 0,
+                    Duration.between(began, clock.instant()).toMillis());
+            return result;
+        }
+
+        private void traceSteps(Span parent, LoopResult loop) {
+            for (StepRecord step : loop.steps()) {
+                String tool = step.action().split("[ :(]")[0];
+                if (tool.isEmpty()) {
+                    tool = "answer";
+                }
+                trace.event(parent, tool, c.agent(), c.model().label(), step.observation(), step.tokens(), step.costUsd(),
+                        step.millis());
+            }
+        }
+
+        private void closeCurrent(String result) {
+            if (current != null) {
+                current.close(result);
+                current = null;
             }
         }
 
@@ -203,9 +282,13 @@ public final class BoundedFix {
 
         private StageResult end(StageOutcome outcome, String message, RunStatus status, DisputeNote note)
                 throws IOException {
+            closeCurrent(outcome + ": " + message);
+            if (ownsTop) {
+                top.close(outcome + ": " + message);
+            }
             save(status);
             StageResult result = new StageResult(outcome, message, attemptsUsed, attempts, writeResult,
-                    Duration.between(start, clock.instant()), note);
+                    Duration.between(start, clock.instant()), note, verdict, written);
             log.append(logEntry(result));
             return result;
         }

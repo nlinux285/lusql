@@ -15,7 +15,9 @@ public enum StageOutcome {
     /** The write phase did not finish. */
     STOPPED_WRITE_PHASE,
     /** The model failed in a way that trying again cannot fix. Not counted as an attempt. */
-    STOPPED_MODEL_FAILURE;
+    STOPPED_MODEL_FAILURE,
+    /** The gate was green but the independent reviewer said no. A reviewer's no blocks done. */
+    STOPPED_REVIEW_REJECTED;
 
     public boolean isGreen() {
         return this == GREEN;

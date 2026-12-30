@@ -114,9 +114,13 @@ class GateCliTest {
     }
 
     @Test
-    void stageIsNotAvailableYetAndSaysSo() {
-        assertEquals(2, run("--stage", "P1.S1"));
-        assertTrue(stderr().contains("added in P1.S4"));
+    void stageNeedsExactlyOneIdAndIsNoLongerAPlaceholder() {
+        // Replaced in P1.S4 with the human's approval: --stage used to print "not available yet".
+        assertEquals(2, run("--stage"));
+        assertTrue(stderr().contains("--stage needs exactly one ID"));
+        assertEquals(2, run("--stage", "--note"));
+        assertEquals(2, run("--stage", "P1.S1", "extra"));
+        assertFalse(stderr().contains("not available yet"));
     }
 
     @Test
