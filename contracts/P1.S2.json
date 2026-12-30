@@ -1,0 +1,17 @@
+{
+  "id": "P1.S2",
+  "goal": "A limited loop: ask the AI what to do, do it, record the result, then repeat or stop.",
+  "agent": "harness-agent",
+  "model": "strong",
+  "allowedFiles": [
+    "harness/build.gradle",
+    "harness/src/main/java/com/algebra/lusql/harness/**",
+    "harness/src/test/java/com/algebra/lusql/harness/**"
+  ],
+  "interface": "ModelAdapter (text in, answer out); FakeModel; ClaudeCliModel (claude -p); AgentLoop with limits on rounds, time and tokens; retriable and fatal failures; final-state check; the controller's read, write and run-test actions",
+  "dependsOn": ["P1.S1"],
+  "testCommand": ".\\gradlew.bat :harness:test --tests \"*Runtime*\"",
+  "outOfScope": "The details of tools (Phase 2) and the gates (P1.S3).",
+  "maxAttempts": 3,
+  "timeLimitMinutes": 25
+}

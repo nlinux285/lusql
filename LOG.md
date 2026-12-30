@@ -177,3 +177,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: not applicable (documentation)
 - Attempts: 1
 - Decisions or deviations: The orchestrator is plain code in Phase 1 (no AI call), and Stage forms are written per Phase at kickoff. Both were announced to the human, who raised no objection.
+
+### 2026-12-30 | P1.S1.T1 | Claude Code (Sonnet 5.5), by hand
+- Action: Added the harness subproject (`harness/`, Java 21) and the Stage form `StageContract` (with `ModelTier`, `ContractException`) plus a strict JSON reader `JsonFields`. A form with a missing, unknown, blank or wrongly typed field is rejected; allowed files must be relative and inside the project; attempt limit must be 1 to 3. Wrote the four Phase 1 Stage forms `contracts/P1.S1.json` to `P1.S4.json`.
+- Files changed: `settings.gradle`, `harness/build.gradle`, `harness/src/main/java/com/algebra/lusql/harness/{contract,json}/*`, `contracts/P1.S1.json`, `contracts/P1.S2.json`, `contracts/P1.S3.json`, `contracts/P1.S4.json`, tests `StateStageContractTest`, `StateContractFilesTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*State*" --no-daemon` - pass (54 tests for T1)
+- Attempts: 1
+- Decisions or deviations: NEW DEPENDENCY: Gson 2.15.0 (`com.google.code.gson:gson`), harness only, one jar, no other dependencies. Forms are stored as JSON files in `contracts/`. Attempt limit is capped at 3 in code (CLAUDE.md rule 9). Test classes are named `State*` so the plan's literal command `--tests "*State*"` finds them.
+
+### 2026-12-30 | P1.S1.T2 | Claude Code (Sonnet 5.5), by hand
+- Action: Added `PlanFile` and `Status`: reads the Task status tables in `PLAN.md`, derives a Stage status from its Tasks, and changes one Task status by rewriting only that row's last cell (other bytes, line endings and non-ASCII text stay identical; no write if the status is unchanged; rows inside code fences are ignored).
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/plan/*`, `harness/src/main/java/com/algebra/lusql/harness/io/AtomicFile.java`, test `StatePlanFileTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*State*" --no-daemon` - pass (28 tests for T2, including the real `PLAN.md`)
+- Attempts: 1
+- Decisions or deviations: A Stage has no status cell in PLAN.md, so its status is derived from its Tasks (all done = done, any blocked = blocked, all todo = todo, else in progress).
+
+### 2026-12-30 | P1.S1.T3 | Claude Code (Sonnet 5.5), by hand
+- Action: Added `LogWriter` and `LogEntry`. The writer only appends. After every append it saves a checkpoint (length and SHA-256 of the file). Before the next append it checks the old part against the checkpoint; if an old entry was edited, shortened or deleted it throws `LogTamperedException` and writes nothing. Text added at the end by hand is accepted. Entry text is indented so it cannot fake another entry header.
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/log/*`, `harness/src/main/java/com/algebra/lusql/harness/io/Sha256.java`, test `StateLogWriterTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*State*" --no-daemon` - pass (19 tests for T3)
+- Attempts: 1
+- Decisions or deviations: Tamper detection uses a checkpoint file whose path the caller chooses (planned: `state/log.checkpoint.json`). Without a checkpoint, the current file is taken as the starting point.
+
+### 2026-12-30 | P1.S1.T4 | Claude Code (Sonnet 5.5), by hand
+- Action: Added `RunState`, `RunStatus` and `RunStateStore` for `state/run.json` (phase, stage, attempt, status, test fingerprints, time). Reading is strict (missing or unknown field, bad value or other format version is an error). Writing is atomic (temp file then rename).
+- Files changed: `harness/src/main/java/com/algebra/lusql/harness/state/*`, test `StateRunStoreTest`
+- Test run: `.\gradlew.bat :harness:test --tests "*State*" --no-daemon` - pass (30 tests for T4)
+- Attempts: 1
+- Decisions or deviations: none. Whether `state/` and `traces/` are tracked by git is still open (decide in this Phase).
+
+### 2026-12-30 | P1.S1 (Stage) | Claude Code (Sonnet 5.5), by hand
+- Action: Stage P1.S1 complete. Ran the Stage test, three mutation checks and the full regression build.
+- Files changed: see Tasks T1 to T4; `PLAN.md` (T1 to T4 set to done)
+- Test run: `.\gradlew.bat :harness:test --tests "*State*" --no-daemon` - 131 passed, 0 failed, 0 skipped. Mutation checks (each made tests fail, then the file was restored byte for byte): fence handling removed in `PlanFile` -> 1 test failed; hash check disabled in `LogWriter` -> 3 tests failed; attempt limit raised to 4 -> 1 test failed. Regression `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL: 44 engine tests + 131 harness tests, 0 failed.
+- Attempts: 1
+- Decisions or deviations: no test was changed, skipped or weakened. Waiting for human approval before commit.

@@ -1,0 +1,19 @@
+{
+  "id": "P1.S1",
+  "goal": "The controller can read a Stage form and update PLAN.md and LOG.md without damaging them, and keeps its progress in state/run.json.",
+  "agent": "harness-agent",
+  "model": "strong",
+  "allowedFiles": [
+    "settings.gradle",
+    "harness/build.gradle",
+    "harness/src/main/java/com/algebra/lusql/harness/**",
+    "harness/src/test/java/com/algebra/lusql/harness/**",
+    "contracts/**"
+  ],
+  "interface": "StageContract.parse/load; PlanFile.taskStatus/stageStatus/setTaskStatus; LogWriter.append/verify; RunStateStore.load/save",
+  "dependsOn": ["P0.S3"],
+  "testCommand": ".\\gradlew.bat :harness:test --tests \"*State*\"",
+  "outOfScope": "Any AI call, any gate.",
+  "maxAttempts": 3,
+  "timeLimitMinutes": 20
+}

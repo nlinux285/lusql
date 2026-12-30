@@ -480,10 +480,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P1.S1.T1 | Define the Stage form (`StageContract`): id, goal, agent and model, allowed files, interface, depends-on, test command, out-of-scope, attempt limit. A form with a missing field is rejected | `harness/` | todo |
-| P1.S1.T2 | Reader for the Task/Stage status tables in `PLAN.md` (find a row, read its status) | `PLAN.md` | todo |
-| P1.S1.T3 | `LOG.md` writer that can only **add** to the end and refuses to change old entries | `LOG.md` | todo |
-| P1.S1.T4 | Progress file `state/run.json`: current phase, stage, attempt number, status, and the test-lock fingerprints (P1.S3) | `state/` | todo |
+| P1.S1.T1 | Define the Stage form (`StageContract`): id, goal, agent and model, allowed files, interface, depends-on, test command, out-of-scope, attempt limit. A form with a missing field is rejected | `harness/` | done |
+| P1.S1.T2 | Reader for the Task/Stage status tables in `PLAN.md` (find a row, read its status) | `PLAN.md` | done |
+| P1.S1.T3 | `LOG.md` writer that can only **add** to the end and refuses to change old entries | `LOG.md` | done |
+| P1.S1.T4 | Progress file `state/run.json`: current phase, stage, attempt number, status, and the test-lock fingerprints (P1.S3) | `state/` | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*State*"` → pass. The tests check: a form with a missing field is rejected; adding a log entry works; trying to edit an old log entry fails; changing one status in `PLAN.md` changes **only that row**.
 **Out of scope:** any AI call, any gate.

@@ -1,0 +1,17 @@
+{
+  "id": "P1.S3",
+  "goal": "Code enforces green or stop: the green gate, 3 different fix attempts, phase order, the test lock and the approval stop.",
+  "agent": "harness-agent",
+  "model": "strong",
+  "allowedFiles": [
+    "harness/build.gradle",
+    "harness/src/main/java/com/algebra/lusql/harness/**",
+    "harness/src/test/java/com/algebra/lusql/harness/**"
+  ],
+  "interface": "GreenGate; BoundedFix; PhaseOrder; TestLock; approval commands --approve and --reject; test dispute note",
+  "dependsOn": ["P1.S2"],
+  "testCommand": ".\\gradlew.bat :harness:test --tests \"*Gate*\"",
+  "outOfScope": "Permission classes (P2.S3).",
+  "maxAttempts": 3,
+  "timeLimitMinutes": 25
+}

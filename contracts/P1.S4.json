@@ -1,0 +1,17 @@
+{
+  "id": "P1.S4",
+  "goal": "Every run leaves a structured record, and a fresh AI double-checks the result.",
+  "agent": "harness-agent",
+  "model": "strong",
+  "allowedFiles": [
+    "harness/build.gradle",
+    "harness/src/main/java/com/algebra/lusql/harness/**",
+    "harness/src/test/java/com/algebra/lusql/harness/**"
+  ],
+  "interface": "TraceWriter (one JSON line per action); Reviewer; StageReport; dry run on a toy Stage with the fake model",
+  "dependsOn": ["P1.S3"],
+  "testCommand": ".\\gradlew.bat :harness:test",
+  "outOfScope": "Real database Stages.",
+  "maxAttempts": 3,
+  "timeLimitMinutes": 20
+}
