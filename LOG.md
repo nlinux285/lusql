@@ -344,3 +344,9 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*Cli*" --no-daemon` - pass; full regression in the next entry
 - Attempts: 1
 - Decisions or deviations: this is the only existing test that was changed in P1.S4, and only because the human approved it; it guarded a temporary placeholder.
+### 2026-12-30 | P1 (Phase) | Claude Code (Sonnet 5.5), by hand
+- Action: Wrote the Phase 1 report and added the Phase 1 entry to `PROGRESS.md` (status table: P1 built, waiting for approval).
+- Files changed: `PROGRESS.md`, `LOG.md`
+- Test run: `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL, 495 tests (44 engine + 451 harness), 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: Phase 1 is not approved yet; `P1` is not in `state/approvals.json` and Phase 2 cannot start until the human approves it with a recorded approval.

@@ -12,7 +12,7 @@ Older entries are never rewritten. For the detail behind an entry, see `LOG.md` 
 | Phase | Name | Status | Finished |
 |-------|------|--------|----------|
 | P0 | Project setup | done, approved | 2026-12-30 |
-| P1 | Harness core | not started | - |
+| P1 | Harness core | built, waiting for approval | 2026-12-30 |
 
 ---
 
@@ -112,3 +112,54 @@ AAIA/
 - **Q8:** Claude Code brings its own tools and may bypass the gateway. To be proven in P2.S1.
 - **Phase 7 notes:** the shell and script runner read one line at a time, but SQL statements end with `;` and can span lines (P7.S5 changes this). The spec's sample banner mentions `.help`, which the plan does not have yet. Plain `gradlew run` without `-q` prints Gradle's own lines before the output.
 - **Before Phase 1 starts:** confirm the Phase 1 Stage list; decide whether P2 and P3 are built through the harness; decide how "approved" is typed; decide how change requests work after Phase 3.
+
+---
+
+## Phase 1: Harness core (built 2026-12-30, waiting for approval)
+
+### 1. Summary of the Phase
+
+**Goal:** a manager program (the harness) that can run one Stage safely: it reads a Stage form, talks to a model, forces "green or stop", records everything, and never approves anything itself. Phase 1 itself was built by hand with the human, because the harness did not exist yet. From Phase 2 on, Stages go through the harness.
+
+| Stage | What it built | Commit |
+|-------|---------------|--------|
+| P1.S1 Stage forms, plan reader, log, state | `contracts/*.json` Stage forms (goal, agent, model tier, allowed files, test command, max 3 attempts, time limit), a `PLAN.md` reader/updater, an append-only `LOG.md` writer that detects tampering, and a saved run state. | `cd1d300` |
+| P1.S2 Model loop and adapters | The ask-act-observe loop with hard limits (rounds, time, tokens, retries), a fake model for tests, and a real model adapter that calls `claude -p`. A real check returned "pong" for about $0.0007. | `d45f121` |
+| P1.S3 Green gate, bounded fix, test lock, order, approval desk | Compile + Stage test + all tests + goal check must pass; at most 3 different fix attempts; tests and build scripts are locked after the write phase; a Stage cannot start before the earlier Phase is approved; only the human approves (`--approve`, `--reject`, dispute commands). | `7a0ca00` |
+| P1.S4 Traces, independent review, report, dry run | One JSON line per action in `traces/` (children point at their parent, totals roll up to one root); a fresh second model reviews a green result and a "no" blocks done; the Stage report is written automatically in the CLAUDE.md format; `StageRunner`, the `--dry-run` practice Stage, and `--stage ID`. | `5fac6f9` |
+
+### 2. How to test the whole Phase
+
+| Step | Command | Expected result |
+|------|---------|-----------------|
+| 1 | `.\gradlew.bat cleanTest build --no-daemon` | `BUILD SUCCESSFUL`: 495 tests (44 engine + 451 harness), 0 failed, 0 skipped. |
+| 2 | `.\gradlew.bat :harness:run --args="--dry-run" --no-daemon` | A Stage report, `Outcome: GREEN`, 1 fix attempt, and a trace file where every child line points at its parent. |
+| 3 | `.\gradlew.bat :harness:run --args="--approve P9.S9" --no-daemon` | A plain error (nothing is waiting) and exit code 1: the harness will not approve what it did not run. |
+| 4 | `.\gradlew.bat :harness:run --args="--stage" --no-daemon` | `error: --stage needs exactly one ID` and exit code 2. |
+
+### 3. Current state of the project
+
+**What works:** the engine shell from Phase 0 (44 tests) and the harness core (451 tests): Stage forms, plan and log handling, model loop with limits, fake and real model adapters, green gate, bounded fix (max 3 different attempts), test lock, phase order, approval desk, dispute flow, trace, independent reviewer, Stage report, `StageRunner`, `--dry-run`, `--stage`. There is still no database logic.
+
+**Dependencies:** Gson 2.15.0 (harness only). Nothing else was added.
+
+**Checks made during the Phase:** every Stage was also tested by breaking the code on purpose and confirming the tests failed (P1.S1: 3 mutations, P1.S2: 5, P1.S3: 7, P1.S4: 5; all caught, every file restored byte for byte).
+
+**Not yet done in Phase 1:** `--stage` has only run with fake models. It has not yet been run with the real `claude -p` models on a real Stage; the first real run is P2.S1.
+
+### 4. Issues that arose
+
+| Issue | What happened | Result |
+|-------|---------------|--------|
+| PowerShell dropped an empty `--tools ""` argument | The first real `claude -p` call returned plain text instead of JSON. | Fixed by passing `'""'`; the real check now parses the JSON. |
+| Wrong mutation count written in a log entry (P1.S2) | I wrote 8 instead of 7. | Re-ran the check and corrected the entry before the commit. |
+| A brittle test of the real approvals file (P1.S3) | It would break after each approval. | Rewritten to use stable fake IDs. |
+| `--stage` placeholder test (P1.S4) | The old test required the "not available yet" message, so wiring `--stage` would fail it. | Stopped and asked; the human approved replacing it; logged. It is the only older test changed in the Phase. |
+| A commit message with quote marks (P1.S4) | PowerShell split it and the first commit failed with nothing committed. | Committed again using a message file. |
+| Two wrong expectations in my own new P1.S4 tests | A message wording and an empty-file helper. | Corrected in the same Stage; no code and no older test was changed. |
+
+**Open items and risks:**
+- Hand-built Phases 0 and 1 are labelled as such everywhere (approvals are `manual-record`). Ask the lecturer whether this is accepted, and whether `claude -p` is accepted (Q1).
+- Q8: Claude Code may bring its own tools and bypass the gateway. To be proven in P2.S1.
+- The test lock is per file: new tests must go in new files, and adding a method to an existing locked test file counts as an edit.
+- `traces/` and `reports/` are written into the project folder by real runs; I plan to keep them in git as evidence (run state, dispute and log checkpoint files stay ignored).
