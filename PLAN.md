@@ -77,6 +77,7 @@ This project has two halves. **Part A** is the database. **Part B** is the *agen
 | The pass mark pinned on the wall: a dish scoring below it is flagged | Regression thresholds | P3.S3.T4 |
 | Trying the same 3–5 test dishes with a junior, a mid and a head chef and noting taste, time, cost | The routing comparison (`docs/routing.md`) | P3.S1.T4 |
 | The assignment board: "pastry → junior chef, tricky sauce → head chef" | The routing table (config file) | P3.S1.T1 |
+| Salt deliberately put in the sugar jar to check that the taste test notices | The negative check: break the code on purpose and expect the tests to fail | each Stage |
 | The front counter where customers order | The shell (REPL) | P0.S2 |
 | The order-ticket rail: a pile of orders handed in at once | Script mode | P0.S3 |
 | The order-taker who turns words into a kitchen order | The line handler (later `engine.execute`) | P0.S3, P7.S5 |
@@ -364,7 +365,7 @@ This is the CLAUDE.md rule "presentation code has no logic" in practice. Both fe
 | Empty file | Prints nothing, exit code 0 (success). |
 | Last line has no newline at the end | Still processed. |
 | Windows line endings (`CRLF`) | Handled. The invisible `\r` is not echoed. |
-| Non-English letters (`š`, `č`, `ž`) | Read and written as UTF-8 and echoed unchanged. |
+| Non-ASCII characters (for example an accented `é`) | Read and written as UTF-8 and echoed unchanged. The tests write them as escape codes, so the repository files stay plain English. |
 | Two or more arguments | Prints `error: expected at most one file argument`, non-zero exit code. |
 
 **Example.** Test file `src/test/sql/echo.sql`:
@@ -373,7 +374,7 @@ hello
 second line
 
    spaced   line
-Čakovec
+final line
 .exit
 this line is never reached
 ```
@@ -382,21 +383,21 @@ Expected output (saved as `src/test/sql/echo.out`):
 echo: hello
 echo: second line
 echo:    spaced   line
-echo: Čakovec
+echo: final line
 ```
 (The blank line is skipped. Leading spaces are kept. Everything after `.exit` is ignored.)
 
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P0.S3.T1 | Pull the "line in → text out" logic out of `Repl` into a small `LineHandler` that both the shell and the script runner call. Shell tests from P0.S2 must still pass unchanged. | `cli/` | todo |
-| P0.S3.T2 | `ScriptRunner`: open the file as UTF-8, read line by line, strip `\r`, skip blank lines, call the handler, stop at `.exit` | `cli/` | todo |
-| P0.S3.T3 | `Main`: no argument → shell, one argument → script mode, more → error message | `cli/` | todo |
-| P0.S3.T4 | Error path: missing or unreadable file → message + non-zero exit code. Empty file → no output, exit code 0 | `cli/` | todo |
-| P0.S3.T5 | Unit tests (JUnit), each using a temporary file: normal lines, blank lines, `.exit` in the middle, no trailing newline, CRLF, UTF-8 letters, empty file, missing file, two arguments | JUnit 5 | todo |
-| P0.S3.T6 | Golden test: run `src/test/sql/echo.sql` and assert the output equals `src/test/sql/echo.out` exactly | test files | todo |
-| P0.S3.T7 | Same-handler test: feed the same lines through the shell and through the script runner; outputs (apart from the shell's banner) must be identical | JUnit 5 | todo |
-| P0.S3.T8 | Phase 0 close-out: run the whole Phase test (below) and write the Phase report | — | todo |
+| P0.S3.T1 | Pull the "line in → text out" logic out of `Repl` into a small `LineHandler` that both the shell and the script runner call. Shell tests from P0.S2 must still pass unchanged. | `cli/` | done |
+| P0.S3.T2 | `ScriptRunner`: open the file as UTF-8, read line by line, strip `\r`, skip blank lines, call the handler, stop at `.exit` | `cli/` | done |
+| P0.S3.T3 | `Main`: no argument → shell, one argument → script mode, more → error message | `cli/` | done |
+| P0.S3.T4 | Error path: missing or unreadable file → message + non-zero exit code. Empty file → no output, exit code 0 | `cli/` | done |
+| P0.S3.T5 | Unit tests (JUnit), each using a temporary file: normal lines, blank lines, `.exit` in the middle, no trailing newline, CRLF, UTF-8 letters, empty file, missing file, two arguments | JUnit 5 | done |
+| P0.S3.T6 | Golden test: run `src/test/sql/echo.sql` and assert the output equals `src/test/sql/echo.out` exactly | test files | done |
+| P0.S3.T7 | Same-handler test: feed the same lines through the shell and through the script runner; outputs (apart from the shell's banner) must be identical | JUnit 5 | done |
+| P0.S3.T8 | Phase 0 close-out: run the whole Phase test (below) and write the Phase report | — | done |
 
 **How to test this Stage:**
 1. `.\gradlew.bat test` → all tests pass (P0.S1 smoke test, P0.S2 shell tests, the new P0.S3 tests). Expected: `BUILD SUCCESSFUL`.

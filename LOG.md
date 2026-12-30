@@ -93,3 +93,73 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `git status --short --ignored` before and after
 - Attempts: 1
 - Decisions or deviations: Not yet ignored, because they do not exist yet: `state/` and `traces/` (Phase 1, to be decided then: they may be large and may hold prompts) and the data files of Phase 10.
+
+### 2026-12-30 | P0.S3.T1 | Claude Code (Sonnet 5.5), by hand
+- Action: Pulled the "line in -> what to do" logic out of `Repl` into a `LineHandler` interface (`LineResult` = PRINT / SKIP / EXIT plus text) with the placeholder implementation `EchoLineHandler`. `Repl` now only prints the banner and prompt, reads lines and obeys the handler.
+- Files changed: `LineHandler.java`, `LineResult.java`, `EchoLineHandler.java`, `Repl.java` (all in `cli/`)
+- Test run: the 13 `ReplTest` and 1 `MainTest` tests from P0.S2 were NOT edited and still pass
+- Attempts: 1
+- Decisions or deviations: `LineHandler` is an interface plus one implementation, not a single class, so Phase 7 can swap in the engine-backed handler and the T7 test can record what each feeder sends. `Repl` keeps its 2-argument constructor so the P0.S2 tests run unchanged.
+
+### 2026-12-30 | P0.S3.T2 | Claude Code (Sonnet 5.5), by hand
+- Action: Wrote `ScriptRunner`: reads lines from a Reader, gives each to the handler, no banner and no prompt, stops at `.exit`.
+- Files changed: `src/main/java/com/algebra/lusql/cli/ScriptRunner.java`
+- Test run: see T5, T6, T7
+- Attempts: 1
+- Decisions or deviations: A UTF-8 byte-order mark at the start of a file is ignored. Not in the plan; added because Windows editors and PowerShell often add it, and it would otherwise end up inside the first line (and later break the first SQL statement). Tested.
+
+### 2026-12-30 | P0.S3.T3 | Claude Code (Sonnet 5.5), by hand
+- Action: `Main` now chooses the mode: no argument = shell, one argument = script file, more = error. Split into `main` (exits with the code) and a testable `run(args, stdin, stdout, stderr)`.
+- Files changed: `src/main/java/com/algebra/lusql/cli/Main.java`
+- Test run: see T5; manual run of all three modes through `.\gradlew.bat run`
+- Attempts: 1
+- Decisions or deviations: Program-level errors go to the error stream (stderr), not the normal output, so a golden test that compares the output only sees results. Exit code is 1 for both error kinds (plan said "non-zero"). `main` calls `System.exit` only when the code is not 0.
+
+### 2026-12-30 | P0.S3.T4 | Claude Code (Sonnet 5.5), by hand
+- Action: Error path: a missing file, a directory, an impossible file name, or a file that is not valid UTF-8 prints `error: cannot read file '<name>'` and exits with 1. Empty file: no output, exit code 0. Two or more arguments: `error: expected at most one file argument`, exit code 1.
+- Files changed: `Main.java`
+- Test run: `java -cp build\classes\java\main com.algebra.lusql.cli.Main nofile.sql` -> message, exit code 1; same with `a.sql b.sql`. Through Gradle, `.\gradlew.bat -q run --args="nofile.sql"` prints the message plus Gradle's own "Build failed" text, exit code 1.
+- Attempts: 1
+- Decisions or deviations: none beyond T3.
+
+### 2026-12-30 | P0.S3.T5 | Claude Code (Sonnet 5.5), by hand
+- Action: Wrote `EchoLineHandlerTest` (8 tests) and `ScriptModeTest` (18 tests, real temporary files: normal lines, no banner or prompt, blank lines, spaces kept, `.exit` in the middle, `.exitnow`, no trailing newline, CRLF, UTF-8 letters, BOM, empty file, blank-only file, missing file, directory, impossible name, invalid UTF-8, two arguments, no argument).
+- Files changed: `src/test/java/com/algebra/lusql/cli/EchoLineHandlerTest.java`, `ScriptModeTest.java`
+- Test run: `.\gradlew.bat build` -> all passed (see Stage entry)
+- Attempts: 1
+- Decisions or deviations: none
+
+### 2026-12-30 | P0.S3.T6 | Claude Code (Sonnet 5.5), by hand
+- Action: Added `src/test/sql/echo.sql` and `echo.out` (written by hand from the plan's example, not copied from program output) and `GoldenEchoTest`, which runs the script and demands exactly the saved output. Added `.gitattributes` so git never changes the line endings of `*.sql` and `*.out` (this machine has `core.autocrlf` on, which would turn `\n` into `\r\n` in a Windows checkout and break exact comparison).
+- Files changed: `src/test/sql/echo.sql`, `src/test/sql/echo.out`, `GoldenEchoTest.java`, `.gitattributes`
+- Test run: `GoldenEchoTest` PASSED. Also: output of `.\gradlew.bat -q run --args="src/test/sql/echo.sql"` saved byte for byte through cmd.exe has the same SHA-256 as `echo.out`.
+- Attempts: 1
+- Decisions or deviations: `.gitattributes` was not in the plan; it protects every future golden test.
+
+### 2026-12-30 | P0.S3.T7 | Claude Code (Sonnet 5.5), by hand
+- Action: Wrote `SameHandlerTest`: the same lines through the shell and the script runner give identical output once the banner and prompts are removed; and a recording handler shows both feeders send the same lines to the handler.
+- Files changed: `src/test/java/com/algebra/lusql/cli/SameHandlerTest.java`
+- Test run: 2 tests PASSED
+- Attempts: 1
+- Decisions or deviations: none
+
+### 2026-12-30 | P0.S3 (Stage) | Claude Code (Sonnet 5.5), by hand
+- Action: Stage test run: `.\gradlew.bat build` -> BUILD SUCCESSFUL, 44 tests passed, 0 failed (1 smoke + 14 from P0.S2, unchanged + 29 new). Manual runs through `.\gradlew.bat run`: script mode (4 echo lines, exit 0), missing file (message, exit 1), no argument (banner, echo, exit 0). Negative check: with the echo prefix deliberately broken, 21 tests failed (golden test included); the file was restored byte for byte and the build was green again. Tasks T1-T7 done; T8 (Phase 0 close-out) in progress: the Phase report is written after the human approves this Stage. Stage stopped; not yet committed.
+- Files changed: `PLAN.md` (task statuses), `LOG.md`
+- Test run: `.\gradlew.bat build` -> exit code 0, PASSED 44, FAILED 0
+- Attempts: 1 (my first negative check wrote a BOM into the Java file and failed to compile instead of failing the tests; I restored the file and redid it correctly)
+- Decisions or deviations: see T1, T2, T3, T6.
+
+### 2026-12-30 | P0.S3 (change request) | Claude Code (Sonnet 5.5), by hand
+- Action: At the human's request the project is English-only. Removed the Croatian letters ("Čakovec šđčćž") from `echo.sql`, `echo.out` (now the plain line `final line`), the five test classes, and the plan's example and table row. UTF-8 coverage is kept: the tests now use `"caf\u00e9 na\u00efve \u00fcber"` written as Java escape codes, so every file in the repository is plain ASCII. Added the negative check to the plan's Kitchen map. Earlier log entries are left unchanged (append-only); the P0.S2.T2 note about the letter `Č` refers to the old test data.
+- Files changed: `src/test/sql/echo.sql`, `src/test/sql/echo.out`, `EchoLineHandlerTest.java`, `MainTest.java`, `ReplTest.java`, `SameHandlerTest.java`, `ScriptModeTest.java`, `PLAN.md`
+- Test run: `.\gradlew.bat build` -> BUILD SUCCESSFUL, 44 passed, 0 failed. Byte scan of `src`, build files and golden files: 0 bytes above 127. `.\gradlew.bat -q run --args="src/test/sql/echo.sql"` -> 4 `echo:` lines, exit code 0. Negative check: with `Main` temporarily reading files as ISO-8859-1, 3 tests failed (`nonAsciiCharactersAreReadAndWrittenAsUtf8`, the BOM test, the invalid-UTF-8 test); the file was restored byte for byte.
+- Attempts: 1
+- Decisions or deviations: Test names changed from `nonEnglishLetters...` to `nonAsciiCharacters...`. Test count and coverage are unchanged (44). Not yet committed.
+
+### 2026-12-30 | P0.S3.T8 | Claude Code (Sonnet 5.5), by hand
+- Action: Human approved Stage P0.S3. Ran the whole Phase 0 test and wrote the Phase 0 report (in the chat, CLAUDE.md format). Committed P0.S3 with conventional commits and pushed to `origin/main`.
+- Files changed: `PLAN.md` (T8 done), `LOG.md`
+- Test run: `.\gradlew.bat cleanTest build` -> BUILD SUCCESSFUL, 44 passed, 0 failed. `"hello`n.exit`n" | .\gradlew.bat -q run` -> banner, `echo: hello`, exit code 0. `.\gradlew.bat -q run --args="src/test/sql/echo.sql"` -> 4 `echo:` lines, exit code 0. `java -cp build\classes\java\main com.algebra.lusql.cli.Main nofile.sql` -> `error: cannot read file 'nofile.sql'`, exit code 1.
+- Attempts: 1 (the first two `build` runs reported "up to date" and executed no tests, because nothing had changed since the last green run; I forced a real run with `cleanTest` to get fresh results)
+- Decisions or deviations: Phase 0 is finished. Stopped at the Phase gate: Phase 1 may only start after the human approves this Phase report and the Phase 1 Stage list is re-confirmed (CLAUDE.md section 5).
