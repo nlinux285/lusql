@@ -1,5 +1,15 @@
 plugins {
     id 'java'
+    id 'application'
+}
+
+application {
+    mainClass = 'com.algebra.lusql.cli.Main'
+}
+
+// Lets `.\gradlew.bat run` pass what you type to the shell.
+tasks.named('run') {
+    standardInput = System.in
 }
 
 group = 'com.algebra.lusql'
