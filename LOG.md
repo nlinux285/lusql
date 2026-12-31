@@ -1111,3 +1111,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (573 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2026-12-31 | P2.S6 (re-run contract; shelf restored) | Claude Code (Sonnet 5.5), by hand
+- Action: P2.S7 and P2.S8 are approved and committed (`f68744a`, `5572910`). Restored the parked P2.S6 run 1 files with `git stash pop` (7 files back: `ProjectFiles.java`, `AgentLoop.java`, `BoundedFix.java` changed; `FileAccess.java`, `connect/GatewayFiles.java`, 2 test classes new; the shelf entry was dropped, nothing lost). Checked with `--tests "*Connect*"`: 11 tests, 1 failed: `pathsThatLeaveTheProjectOrAreNotPlainAreForbidden` (the path `src\x.txt` with a backslash is not refused by `GatewayFiles`). The other 3 failures of run 1 are gone because of the P2.S7 error-class fix. I read `GatewayFiles.java` and the Connect test in full, then, with the human's approval, tightened `contracts/P2.S6.json` for the re-run: all 7 files exist; the writer's only job is to add a `checkPlainPath` check (same rule as `ProjectFiles.normalize`) to `GatewayFiles.java` and call it first in `read()` and `write()` (`exists()` returns false); read the file once, write it once, then `run_test`, then `done`; no other file or test is touched. `dependsOn` is now P2.S1, P2.S2, P2.S5, P2.S7, P2.S8. Updated the P2.S6 status note in `PLAN.md`.
+- Files changed: `contracts/P2.S6.json`, `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: Only the plan, the contract and the log are committed now; the P2.S6 code stays uncommitted until the Stage is approved. After the run I read the full diff, run `cleanTest build`, and do a real small-Stage run through the new route before asking for approval.
