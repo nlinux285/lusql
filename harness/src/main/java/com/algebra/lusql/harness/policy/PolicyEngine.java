@@ -7,7 +7,8 @@ import java.util.Locale;
  */
 public final class PolicyEngine {
 
-    private static final String[] SECRET_MARKERS = {".env", "id_rsa", ".pem", "credentials", "secret"};
+    private static final String[] SECRET_MARKERS = {".env", "id_rsa", ".pem", "credentials"};
+    private static final String[] SECRET_PARTS = {"secret", "secrets", ".secret", ".secrets"};
     private static final int MAX_TARGET_LENGTH = 260;
 
     public ActionClass classify(ProposedAction a) {
@@ -52,6 +53,12 @@ public final class PolicyEngine {
                 || kind == ProposedAction.Kind.EDIT_TEST;
     }
 
+    /**
+     * A target names a secret when it contains one of the fixed markers, when any path part is exactly
+     * 'secret', 'secrets', '.secret' or '.secrets', or when the file name starts with 'secret.' or
+     * 'secrets.' or ends with '.secret' or '.secrets'. Ordinary code files such as SecretRedactor.java
+     * are not secrets.
+     */
     private static boolean namesSecret(String target) {
         String lower = target.toLowerCase(Locale.ROOT);
         for (String marker : SECRET_MARKERS) {
@@ -59,7 +66,19 @@ public final class PolicyEngine {
                 return true;
             }
         }
-        return false;
+        String[] parts = lower.split("/");
+        for (String part : parts) {
+            for (String secretPart : SECRET_PARTS) {
+                if (part.equals(secretPart)) {
+                    return true;
+                }
+            }
+        }
+        String name = parts.length == 0 ? "" : parts[parts.length - 1];
+        return name.startsWith("secret.")
+                || name.startsWith("secrets.")
+                || name.endsWith(".secret")
+                || name.endsWith(".secrets");
     }
 
     private static boolean leavesProject(String target) {

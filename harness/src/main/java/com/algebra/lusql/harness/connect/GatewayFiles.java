@@ -4,6 +4,9 @@ import com.algebra.lusql.harness.contract.StageContract;
 import com.algebra.lusql.harness.mcp.InProcessTransport;
 import com.algebra.lusql.harness.mcp.McpClient;
 import com.algebra.lusql.harness.mcp.McpServer;
+import com.algebra.lusql.harness.policy.ApprovalFlow;
+import com.algebra.lusql.harness.policy.PolicyEngine;
+import com.algebra.lusql.harness.policy.ProposedAction;
 import com.algebra.lusql.harness.runtime.ActionException;
 import com.algebra.lusql.harness.runtime.FileAccess;
 import com.algebra.lusql.harness.tools.AgentPolicy;
@@ -22,13 +25,17 @@ import java.util.Set;
  * The loop's file hands routed through the gateway: McpClient -> McpServer -> ToolRegistry.
  * Only read_file and write_file are registered (least privilege). Denied or invalid requests throw
  * {@link ActionException}, exactly like {@code ProjectFiles}; a normal failure is reported as text.
+ * Every read and write is first checked by the policy layer; during an automatic run nobody can be
+ * asked, so anything that needs approval is refused (the safe default).
  */
 public final class GatewayFiles implements FileAccess {
 
     private final McpClient client;
+    private final ApprovalFlow flow;
 
     public GatewayFiles(McpClient client) {
         this.client = Objects.requireNonNull(client, "client");
+        this.flow = new ApprovalFlow(new PolicyEngine(), (action, actionClass) -> ApprovalFlow.Answer.DENIED, 1000);
     }
 
     /** Builds the whole route for a Stage contract. */
@@ -86,6 +93,10 @@ public final class GatewayFiles implements FileAccess {
     @Override
     public String read(String path) throws IOException {
         checkPlainPath(path);
+        var decision = flow.decide(new ProposedAction(ProposedAction.Kind.READ_FILE, path));
+        if (!decision.allowed()) {
+            throw new ActionException("the policy refuses to read '" + path + "': " + decision.reason());
+        }
         var result = client.callTool("read_file", Map.of("path", path == null ? "" : path));
         if (result.isOk()) {
             return result.output();
@@ -100,6 +111,10 @@ public final class GatewayFiles implements FileAccess {
     @Override
     public String write(String path, String content) throws IOException {
         checkPlainPath(path);
+        var decision = flow.decide(new ProposedAction(ProposedAction.Kind.WRITE_FILE, path));
+        if (!decision.allowed()) {
+            throw new ActionException("the policy refuses to write '" + path + "': " + decision.reason());
+        }
         var result = client.callTool("write_file", Map.of("path", path == null ? "" : path,
                 "content", content == null ? "" : content));
         if (result.isOk()) {
@@ -120,6 +135,9 @@ public final class GatewayFiles implements FileAccess {
             return false;
         }
         try {
+            if (!flow.decide(new ProposedAction(ProposedAction.Kind.READ_FILE, path)).allowed()) {
+                return false;
+            }
             var result = client.callTool("read_file", Map.of("path", path == null ? "" : path));
             return result.isOk();
         } catch (RuntimeException e) {

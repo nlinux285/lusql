@@ -1300,3 +1300,45 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon: BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: reason for the Stage: P2.S3 and P2.S4 were built but unused by a real run (my planning gap: build and plug were not separated). Resume check only reports by design; enforcing it is a later decision.
+
+### 2026-12-31 16:36 | P2 | human (via harness)
+- Action: Rejected P2. Note: new Stage P2.S10 added before the Phase report
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human rejected P2; it is not approved and must be reworked.
+
+### 2026-12-31 15:50 | P2.S10 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: The three changes match the spec: the narrower secret rule in PolicyEngine, the policy checks in GatewayFiles read, write and exists, and the report-only resume check plus checkpoint save in StageRunner. Both new test classes check the specified behaviours with real assertions, the gate passed, and no existing tests or other classes were touched.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/connect/GatewayFiles.java, harness/src/main/java/com/algebra/lusql/harness/policy/PolicyEngine.java, harness/src/main/java/com/algebra/lusql/harness/orchestrator/StageRunner.java, harness/src/test/java/com/algebra/lusql/harness/orchestrator/P2S10ResumePlugTest.java, harness/src/test/java/com/algebra/lusql/harness/connect/P2S10PolicyPlugTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S10).
+
+### 2026-12-31 15:50 | P2.S10 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-153701.jsonl, Stage report reports/P2.S10-run-20261231-153701.md. Totals from the trace: 250234 tokens, $1.8820.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S10 (my checks) | claude-code
+- Action: Phase 2 was rejected first with the note 'new Stage P2.S10 added before the Phase report' (the start guard refused the first start because Phase P2 was waiting; that refused start ran nothing and cost nothing). Read the full diff of PolicyEngine, GatewayFiles, StageRunner: exactly the contracted changes; full build.
+- Files changed: PLAN.md (T1-T4 done by hand), LOG.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon: BUILD SUCCESSFUL, 623 tests, 0 failed, 0 skipped; P2S10 tests 5 + 2. Harness run: gate green first try, reviewer yes, $1.8820 per its report (trace traces/run-20261231-153701.jsonl).
+- Attempts: 1
+- Decisions or deviations: none. This run itself used the OLD installed harness; installDist must be rebuilt after approval so later runs use the policy and write checkpoints. Awaiting the human's approval.
+
+### 2026-12-31 16:54 | P2.S10 | human (via harness)
+- Action: Approved P2.S10.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S10 with --approve.
+
+### 2026-12-31 | P2.S10 (approval and commit) | claude-code
+- Action: human approved P2.S10; recorded with --approve (source harness); rebuilt installDist so later runs use the policy and write checkpoints; committing code, trace, report, PLAN.md, LOG.md, approvals.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none new (623 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: none.

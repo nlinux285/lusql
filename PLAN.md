@@ -749,10 +749,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S10.T1 | Narrow the "secret" rule in PolicyEngine | `harness/policy/` | todo |
-| P2.S10.T2 | Check every file read and write with the policy in GatewayFiles | `harness/connect/` | todo |
-| P2.S10.T3 | Resume check and checkpoint in StageRunner | `harness/orchestrator/` | todo |
-| P2.S10.T4 | Tests for the policy plug and the resume plug | — | todo |
+| P2.S10.T1 | Narrow the "secret" rule in PolicyEngine | `harness/policy/` | done |
+| P2.S10.T2 | Check every file read and write with the policy in GatewayFiles | `harness/connect/` | done |
+| P2.S10.T3 | Resume check and checkpoint in StageRunner | `harness/orchestrator/` | done |
+| P2.S10.T4 | Tests for the policy plug and the resume plug | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P2S10*"`. Expected: reading `.env` is refused, `SecretRedactor.java` is allowed, the toy Stage leaves `state/checkpoints/P0.S1.T1.json`, a stale checkpoint is reported in the trace but does not stop the run.
 **Out of scope:** making a stale check stop a run; resuming a killed model call in the middle; per-attempt checkpoints; asking a human during a run.
