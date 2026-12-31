@@ -652,3 +652,128 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: The files written by the red P2.S6 run 1 (3 changed existing files, new `connect/` files, `FileAccess.java`) and the P2.S6 trace and report stay uncommitted in the working tree and are NOT part of this commit. The real run of P2.S7 starts after this commit.
+
+### 2026-12-31 13:08 | P2.S7 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_DISPUTE). the agent disputes the test 'harness/src/test/java/com/algebra/lusql/harness/connect/ConnectGatewayFilesTest.java': This failure is not caused by Stage P2.S7, and I cannot fix it within the Stage rules. The only failing test is ConnectGatewayFilesTest.pathsThatLeaveTheProjectOrAreNotPlainAreForbidden (ConnectGatewayFilesTest.java:57: path 'src\x.txt' should throw ActionException but nothing is thrown). It tests GatewayFiles in package com.algebra.lusql.harness.connect, which belongs to P2.S6. The Stage brief says GatewayFiles and the uncommitted files of the red P2.S6 run 1 are out of scope and must not be read, changed or fixed. My changes touch only McpServer.java and McpClient.java, which GatewayFiles does not use for path checks. All MCP tests pass: McpServerErrorClassTest 6/6, McpClientErrorClassTest 9/9, McpServerProtocolTest 12/12, McpServerGatewayTest 7/7, McpClientProtocolTest 9/9 and McpClientProtectionTest 7/7. The other 535 of 536 tests also pass. Fixing this would mean writing files outside my allowed write patterns. Please judge the 'all tests' gate for P2.S7 without the pre-existing P2.S6 failure, or exclude the uncommitted P2.S6 files from the run.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/mcp/McpClient.java, harness/src/main/java/com/algebra/lusql/harness/mcp/McpServer.java, harness/src/test/java/com/algebra/lusql/harness/mcp/McpServerErrorClassTest.java, harness/src/test/java/com/algebra/lusql/harness/mcp/McpClientErrorClassTest.java
+- Test run: red at 'all tests': exit code 1
+  [start cut off]
+  d(Path) PASSED
+  
+  StateRunStoreTest > aStateWithoutAStageComesBackIdentical(Path) PASSED
+  
+  StateRunStoreTest > theFingerprintsAreKeptInSortedOrder() PASSED
+  
+  StateRunStoreTest > anInvalidStateCannotBeCreated() PASSED
+  
+  StateRunStoreTest > saveCreatesMissingFoldersAndLeavesNoTemporaryFile(Path) PASSED
+  
+  StateRunStoreTest > aMissingFileMeansNothingSavedYet(Path) PASSED
+  
+  ToolGatewayToolTest > toolResultShape() PASSED
+  
+  ToolGatewayToolTest > runGradleTestRejectsInjection() PASSED
+  
+  ToolGatewayToolTest > parserAgentWritesParserButNotStorage() PASSED
+  
+  ToolGatewayToolTest > pathGuardRefusesEscapes() PASSED
+  
+  ToolGatewayToolTest > schemaTypes() PASSED
+  
+  ToolGatewayToolTest > invalidArgsMissingExtraOrWrongType() PASSED
+  
+  ToolGatewayToolTest > standardPolicyWriteRules() PASSED
+  
+  ToolGatewayToolTest > readFileInsideProject() PASSED
+  
+  ToolGatewayToolTest > unknownToolComesFirst() PASSED
+  
+  ToolGatewayToolTest > pathGuardResolvesInsideRoot() PASSED
+  
+  ToolGatewayToolTest > docsAgentWritesDocsButNotSrc() PASSED
+  
+  ToolGatewayToolTest > onlyTheFourStandardToolsAreRegistered() PASSED
+  
+  ToolGatewayToolTest > deniedBeforeArgumentCheck() PASSED
+  
+  ToolGatewayToolTest > failingProcessIsNotOk() PASSED
+  
+  ToolGatewayToolTest > runGradleTestRunsOnlyTheGradleCommandWithFilter() PASSED
+  
+  ToolGatewayToolTest > toolExceptionsAndNullResultsBecomeFailed() PASSED
+  
+  ToolGatewayToolTest > runScriptRunsOnlyAllowedScripts() PASSED
+  
+  TraceWriterReaderTest > twoRootsAreRefused() PASSED
+  
+  TraceWriterReaderTest > aCycleIsRefused() PASSED
+  
+  TraceWriterReaderTest > aDisabledWriterRecordsNothingAndNeverFails() PASSED
+  
+  TraceWriterReaderTest > tokensAndCostRollUpToTheRoot() PASSED
+  
+  TraceWriterReaderTest > aDuplicateIdIsRefused() PASSED
+  
+  TraceWriterReaderTest > aTraceHasExactlyOneRoot() PASSED
+  
+  TraceWriterReaderTest > twoRunsInOneFileAreRefused() PASSED
+  
+  TraceWriterReaderTest > aSpanCannotBeClosedTwice() PASSED
+  
+  TraceWriterReaderTest > childrenPointAtTheirParentAndFormOneTree() PASSED
+  
+  TraceWriterReaderTest > noRootIsRefused() PASSED
+  
+  TraceWriterReaderTest > aProperTreeIsAccepted() PASSED
+  
+  TraceWriterReaderTest > anEmptyTraceIsRefused() PASSED
+  
+  TraceWriterReaderTest > spanDurationComesFromTheClock() PASSED
+  
+  TraceWriterReaderTest > badLinesAreRefusedWithTheLineNumber() PASSED
+  
+  TraceWriterReaderTest > linesAreAppendedNeverRewritten() PASSED
+  
+  TraceWriterReaderTest > aParentThatDoesNotExistIsRefused() PASSED
+  
+  TraceWriterReaderTest > longResultsAreShortenedAndNewlinesFlattened() PASSED
+  
+  > Task :harness:test FAILED
+  6 actionable tasks: 1 executed, 5 up-to-date
+  
+  
+  536 tests completed, 1 failed
+  
+  FAILURE: Build failed with an exception.
+  
+  * What went wrong:
+  Execution failed for task ':harness:test'.
+  > There were failing tests. See the report at: file:///C:/Users/ninaf/Desktop/AAIA/harness/build/reports/tests/test/index.html
+  
+  * Try:
+  > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+  
+  BUILD FAILED in 2m 48s
+- Attempts: 0
+- Decisions or deviations: Waiting for the human to decide the test dispute (--accept-dispute or --keep-test P2.S7).
+
+### 2026-12-31 13:08 | P2.S7 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-130056.jsonl, Stage report reports/P2.S7-run-20261231-130056.md. Totals from the trace: 211669 tokens, $1.6714.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 14:10 | P2.S7 | human (via harness)
+- Action: Test dispute REJECTED: the test 'harness/src/test/java/com/algebra/lusql/harness/connect/ConnectGatewayFilesTest.java' stays as it is. Note: The disputed test ConnectGatewayFilesTest belongs to the red P2.S6 run, not to P2.S7, and it is correct (a path with a backslash must be refused). The human decided to keep it and re-run P2.S7 with the written files kept.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human kept the test. The agent must fix the code.
+
+### 2026-12-31 | P2.S7 (run 1 ended in a dispute; human decision) | Claude Code (Sonnet 5.5), by hand
+- Action: Run 1 of P2.S7 (run-20261231-130056, 468.6 s, 211,669 tokens, $1.6714) wrote the 2 changed files and 2 new test classes, then stopped with STOPPED_DISPUTE: the writer filed a dispute against `ConnectGatewayFilesTest` (the uncommitted test of the red P2.S6 run, one failing test about a path with a backslash). That test is not part of P2.S7 and is correct; the writer had no proper way to say "blocked by something outside my Stage" and misused `dispute_test` (same weakness as P1.S5). I did not write or fix any code. Read-only checks: the diff of `McpServer.java` and `McpClient.java` is 32 lines and exactly as contracted; `*McpServer*` and `*McpClient*` -> 50 tests (35 earlier unchanged + 15 new), 0 failed, 0 skipped. The human decided: keep the test and re-run P2.S7 with the files kept. Ran `harness.bat --keep-test P2.S7 --note "..."` ("Test kept and logged. The Stage can be run again.").
+- Files changed: `LOG.md`
+- Test run: `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpServer*" --tests "*McpClient*" --no-daemon` -> BUILD SUCCESSFUL (50 tests, 0 failed)
+- Attempts: 1 run so far
+- Decisions or deviations: Only LOG.md is committed now; the P2.S7 code, the P2.S6 files and the traces and reports stay uncommitted until the Stages are approved. A later Stage row should give the writer a proper "blocked" action instead of `dispute_test`.
