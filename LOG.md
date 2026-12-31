@@ -498,3 +498,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (documentation and approval record); the approval desk output is quoted above.
 - Attempts: 1
 - Decisions or deviations: the desk bug (approving the last Stage of an already approved Phase reopens the Phase and then refuses to approve it) is not fixed; it is a candidate for a later Stage row together with "done with nothing written is accepted" and "the writer cannot say it is stuck". This was a one-time manual step outside the harness.
+
+### 2026-12-31 01:07 | P2.S1 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: The existing tools-package files implement the requested interface (registry check order, PathGuard, per-agent policy with docs-agent and parser-agent, no run-anything tool, ProcessRunner fake seam), use only the JDK, and the gate reports compile, stage test, all tests and goal check green with no files changed outside scope. The test file was not shown, so test quality rests on the green gate and the stage test finding it by its 'Tool' class name.
+- Files changed: none
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S1).
+
+### 2026-12-31 01:07 | P2.S1 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-010156.jsonl, Stage report reports/P2.S1-run-20261231-010156.md. Totals from the trace: 26093 tokens, $0.1234.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S1 (independent check of the harness runs) | Claude Code (Sonnet 5.5), by hand
+- Action: Third real run of P2.S1 (`traces/run-20261231-010156.jsonl`) was GREEN on the first gate with a reviewer "yes": the writer ran run_test as its first action (the 9 files written by the harness in the first run, `traces/run-20261231-235832.jsonl`, passed), said done, the 41 test files were locked, the gate passed all four steps and the fixed reviewer saw all Stage files. Cost of this run $0.1234 (26,093 tokens, 338 s). Total cost of the three P2.S1 runs: $1.9143 + $0.0792 + $0.1234 = $2.1169. I checked the work myself without changing any generated file: read `PathGuard`, `StandardTools`, `ToolRegistry` and `AgentPolicy` in full and the key tests. Findings: the registry checks in the required order (unknown tool, denied, invalid arguments, then run) and never throws; `run_gradle_test` builds an argument list (no shell) and accepts only a filter of letters, digits and `_ . * $ #`; `run_script` runs only names from a fixed list; there is no run-anything tool (a test checks that exactly the four standard tools are registered); `PathGuard` refuses empty, NUL, absolute, drive, UNC, `~`, `..` and link escapes; `AgentPolicy` denies unknown agents and a matching deny pattern always wins (docs-agent cannot write `src/`, parser-agent cannot write `storage/`). Set P2.S1.T1 to T4 to done in `PLAN.md`.
+- Files changed: `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:cleanTest :harness:test --tests "*Tool*" --no-daemon` - 17 tests, 0 failed, 0 skipped. `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL, 519 tests, 0 failed, 0 skipped.
+- Attempts: 1 (this run); 0 fix attempts; the first run stopped in the write phase and the second at the reviewer, both before this one and both logged above
+- Decisions or deviations: the Stage report says "Files written: none" because the files were written in the first run; this run only validated them. The reviewer said "The test file was not shown" (the 30,000 character review budget ended before the test file, which is listed last) and still said yes; I read the tests myself. This is a weakness in the reviewer to fix later (raise the budget or show test files first). Plan question Q8 (Claude Code may bring its own tools and bypass the gateway) is not proven by this Stage: the gateway is standalone and not plugged into the agent loop. Waiting for the human's decision.
+
+### 2026-12-31 02:16 | P2.S1 | human (via harness)
+- Action: Approved P2.S1.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S1 with --approve.
+
+### 2026-12-31 | P2.S1 (approval and commit) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved P2.S1. Ran `harness.bat --approve P2.S1` ("Stage P2.S1 approved. The next Stage may start."), recorded in `state/approvals.json` with source `harness`. Committed the 9 `tools` files written by the harness, the test file, the plan, the log, and the traces and reports of the third run.
+- Files changed: `state/approvals.json`, `LOG.md`
+- Test run: none new (519 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: next is the P2.S2 contract, which needs the human's decision on the MCP dependency first (plan question Q3).

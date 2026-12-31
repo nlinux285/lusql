@@ -607,10 +607,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S1.T1 | Tool registry with JSON-style arg schemas and structured results (ok / error class) | `harness/tools/` | todo |
-| P2.S1.T2 | Tools: read file, write file (inside project only), run gradle test, run named script — **no run-anything tool** | — | todo |
-| P2.S1.T3 | Path guard: refuse anything outside the project directory | — | todo |
-| P2.S1.T4 | Per-agent allow-lists (least privilege: e.g. docs-agent cannot write `src/`) | — | todo |
+| P2.S1.T1 | Tool registry with JSON-style arg schemas and structured results (ok / error class) | `harness/tools/` | done |
+| P2.S1.T2 | Tools: read file, write file (inside project only), run gradle test, run named script — **no run-anything tool** | — | done |
+| P2.S1.T3 | Path guard: refuse anything outside the project directory | — | done |
+| P2.S1.T4 | Per-agent allow-lists (least privilege: e.g. docs-agent cannot write `src/`) | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Tool*"`. Tests: wrong arg type rejected; `..\..\file` rejected; parser-agent writing `storage/` rejected; unknown tool rejected.
 **Out of scope:** MCP transport, approvals.
