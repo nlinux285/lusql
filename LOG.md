@@ -617,3 +617,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (554 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: next is the P2.S6 contract (connect the agent loop to the gateway). I read the agent loop first, so the contract names the exact files; the human approves it before the run.
+
+### 2026-12-31 | P2.S6 (contract and plan edit) | Claude Code (Sonnet 5.5), by hand
+- Action: With the human's approval: wrote `contracts/P2.S6.json` (connect the agent loop to the gateway for file reading and writing; strong writer; 45 minutes, 3 attempts; the Stage test is the whole harness test set so nothing earlier can break) and rewrote the P2.S6 block in `PLAN.md`. I read `AgentLoop`, `Action`, `ProjectFiles`, `StandardTools` and the places that build the loop first. Findings: the model already runs with its own tools off (`--tools ""`, tested), and the loop already guards paths and allowed files itself, so P2.S6 makes the gateway the single rulebook with the same behavior. Scope fixed in the contract: new `runtime/FileAccess.java`; `ProjectFiles.java` (only `implements FileAccess`); `AgentLoop.java` (only the type of `files`); new `connect/GatewayFiles.java`; `gate/BoundedFix.java` (use the gateway hands for the two loop calls); 2 new test classes. The `run_test` action stays as it is (gateway test tool takes a filter, not a full command).
+- Files changed: `contracts/P2.S6.json`, `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: this Stage changes existing code, so after the run I rebuild the installed harness (`installDist`) and do a real small-Stage run through the new route before asking for approval. Task statuses stay todo until the run is checked.
