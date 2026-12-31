@@ -1,12 +1,14 @@
 package com.algebra.lusql.harness.gate;
 
 import com.algebra.lusql.harness.agents.ModelAdapter;
+import com.algebra.lusql.harness.connect.GatewayFiles;
 import com.algebra.lusql.harness.contract.StageContract;
 import com.algebra.lusql.harness.gate.StageResult.AttemptRecord;
 import com.algebra.lusql.harness.log.LogEntry;
 import com.algebra.lusql.harness.log.LogWriter;
 import com.algebra.lusql.harness.runtime.Action;
 import com.algebra.lusql.harness.runtime.AgentLoop;
+import com.algebra.lusql.harness.runtime.FileAccess;
 import com.algebra.lusql.harness.runtime.FilesExistCheck;
 import com.algebra.lusql.harness.runtime.FinalStateCheck;
 import com.algebra.lusql.harness.runtime.LoopLimits;
@@ -112,6 +114,7 @@ public final class BoundedFix {
         private final String phase;
         private final Duration budget;
         private final ProjectFiles files;
+        private final FileAccess gatewayFiles;
         private final FinalStateCheck filesExist;
         private final List<AttemptRecord> attempts = new ArrayList<>();
         private final Set<String> written = new LinkedHashSet<>();
@@ -130,6 +133,7 @@ public final class BoundedFix {
             this.phase = c.id().substring(0, c.id().indexOf('.'));
             this.budget = Duration.ofMinutes(c.timeLimitMinutes());
             this.files = new ProjectFiles(root, c.allowedFiles());
+            this.gatewayFiles = GatewayFiles.forContract(root, c);
             this.filesExist = new FilesExistCheck(files);
             this.ownsTop = parent == null;
             this.top = parent != null ? parent : trace.open(null, "stage", c.agent(), c.model().label());
@@ -140,7 +144,7 @@ public final class BoundedFix {
 
             // 1. Write phase (not an attempt).
             current = trace.open(top, "write_phase", c.agent(), c.model().label());
-            writeResult = new AgentLoop(model, files, shell, filesExist, clock).run(c, capped(), WRITE_NOTE);
+            writeResult = new AgentLoop(model, gatewayFiles, shell, filesExist, clock).run(c, capped(), WRITE_NOTE);
             traceSteps(current, writeResult);
             written.addAll(writeResult.filesWritten());
             if (writeResult.outcome() == RunOutcome.TEST_DISPUTE) {
@@ -180,7 +184,7 @@ public final class BoundedFix {
                     }
                     guard.verify();
                     current = trace.open(top, "attempt", c.agent(), c.model().label());
-                    LoopResult fix = new AgentLoop(model, files, new LockedTestRunner(shell, guard), filesExist, clock)
+                    LoopResult fix = new AgentLoop(model, gatewayFiles, new LockedTestRunner(shell, guard), filesExist, clock)
                             .run(c, capped(), fixNote(k));
                     traceSteps(current, fix);
                     written.addAll(fix.filesWritten());

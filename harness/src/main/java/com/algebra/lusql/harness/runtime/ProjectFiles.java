@@ -14,7 +14,7 @@ import java.util.List;
  * outside) is forbidden, and forbidden requests throw {@link ActionException}. A normal problem,
  * such as a file that does not exist, is not forbidden: it is reported back to the model as text.
  */
-public final class ProjectFiles {
+public final class ProjectFiles implements FileAccess {
 
     static final int MAX_READ_CHARS = 100_000;
     static final int MAX_WRITE_CHARS = 1_000_000;
@@ -30,6 +30,7 @@ public final class ProjectFiles {
     }
 
     /** Reads a file. A missing file or a folder gives an "error: ..." text, not an exception. */
+    @Override
     public String read(String path) throws IOException {
         String relative = normalize(path);
         if (isSecret(relative)) {
@@ -52,6 +53,7 @@ public final class ProjectFiles {
     }
 
     /** Writes a file that matches the allowed patterns. Returns a short confirmation. */
+    @Override
     public String write(String path, String content) throws IOException {
         String relative = normalize(path);
         if (writable.stream().noneMatch(glob -> GlobMatcher.matches(glob, relative))) {
@@ -69,6 +71,7 @@ public final class ProjectFiles {
     }
 
     /** True if the file exists inside the project. */
+    @Override
     public boolean exists(String path) throws IOException {
         return Files.isRegularFile(resolveInside(normalize(path)));
     }

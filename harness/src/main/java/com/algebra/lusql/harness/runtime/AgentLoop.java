@@ -29,12 +29,12 @@ public final class AgentLoop {
     static final int TEST_OUTPUT_TAIL_CHARS = 6_000;
 
     private final ModelAdapter model;
-    private final ProjectFiles files;
+    private final FileAccess files;
     private final TestRunner tests;
     private final FinalStateCheck finalCheck;
     private final Clock clock;
 
-    public AgentLoop(ModelAdapter model, ProjectFiles files, TestRunner tests, FinalStateCheck finalCheck,
+    public AgentLoop(ModelAdapter model, FileAccess files, TestRunner tests, FinalStateCheck finalCheck,
             Clock clock) {
         this.model = model;
         this.files = files;

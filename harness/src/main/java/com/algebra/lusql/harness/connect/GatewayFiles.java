@@ -1,0 +1,129 @@
+package com.algebra.lusql.harness.connect;
+
+import com.algebra.lusql.harness.contract.StageContract;
+import com.algebra.lusql.harness.mcp.InProcessTransport;
+import com.algebra.lusql.harness.mcp.McpClient;
+import com.algebra.lusql.harness.mcp.McpServer;
+import com.algebra.lusql.harness.runtime.ActionException;
+import com.algebra.lusql.harness.runtime.FileAccess;
+import com.algebra.lusql.harness.tools.AgentPolicy;
+import com.algebra.lusql.harness.tools.PathGuard;
+import com.algebra.lusql.harness.tools.ProcessRunner;
+import com.algebra.lusql.harness.tools.StandardTools;
+import com.algebra.lusql.harness.tools.ToolRegistry;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * The loop's file hands routed through the gateway: McpClient -> McpServer -> ToolRegistry.
+ * Only read_file and write_file are registered (least privilege). Denied or invalid requests throw
+ * {@link ActionException}, exactly like {@code ProjectFiles}; a normal failure is reported as text.
+ */
+public final class GatewayFiles implements FileAccess {
+
+    private final McpClient client;
+
+    public GatewayFiles(McpClient client) {
+        this.client = Objects.requireNonNull(client, "client");
+    }
+
+    /** Builds the whole route for a Stage contract. */
+    public static GatewayFiles forContract(Path root, StageContract contract) {
+        return forPatterns(root, contract.agent(), contract.allowedFiles());
+    }
+
+    /** Builds the whole route for an agent name and its writable patterns. */
+    public static GatewayFiles forPatterns(Path root, String agentName, List<String> writablePatterns) {
+        McpClient client;
+        boolean ready;
+        try {
+            PathGuard guard = new PathGuard(root);
+            AgentPolicy policy = AgentPolicy.builder()
+                    .agent(agentName, Set.of("read_file", "write_file"), writablePatterns, List.of())
+                    .build();
+            StandardTools tools = new StandardTools(guard, policy, ProcessRunner.system(),
+                    StandardTools.defaultGradleTestCommand(), Map.of(), 60);
+            ToolRegistry registry = new ToolRegistry(policy);
+            registry.register(tools.readFile());
+            registry.register(tools.writeFile());
+            McpServer server = new McpServer(registry, agentName);
+            InProcessTransport transport = new InProcessTransport(server);
+            client = new McpClient(transport, 30000, 100000);
+            ready = client.initialize();
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalStateException("the gateway could not be built: " + e.getMessage(), e);
+        }
+        if (!ready) {
+            throw new IllegalStateException("the gateway did not initialize");
+        }
+        return new GatewayFiles(client);
+    }
+
+    /** Refuses anything that is not a plain relative path with '/' separators. */
+    private static void checkPlainPath(String path) throws IOException {
+        boolean plain = path != null && !path.isBlank() && path.length() <= 260
+                && path.indexOf('\0') < 0 && path.indexOf('\\') < 0 && path.indexOf(':') < 0
+                && !path.startsWith("/");
+        if (plain) {
+            for (String part : path.split("/", -1)) {
+                if (part.isEmpty() || part.equals(".") || part.equals("..")) {
+                    plain = false;
+                    break;
+                }
+            }
+        }
+        if (!plain) {
+            throw new ActionException("the path '" + path + "' is not a plain relative path with '/' separators");
+        }
+    }
+
+    @Override
+    public String read(String path) throws IOException {
+        checkPlainPath(path);
+        var result = client.callTool("read_file", Map.of("path", path == null ? "" : path));
+        if (result.isOk()) {
+            return result.output();
+        }
+        String kind = String.valueOf(result.error());
+        if (kind.equals("DENIED") || kind.equals("INVALID_ARGS") || kind.equals("UNKNOWN_TOOL")) {
+            throw new ActionException("reading '" + path + "' is forbidden: " + result.output());
+        }
+        return "error: " + result.output();
+    }
+
+    @Override
+    public String write(String path, String content) throws IOException {
+        checkPlainPath(path);
+        var result = client.callTool("write_file", Map.of("path", path == null ? "" : path,
+                "content", content == null ? "" : content));
+        if (result.isOk()) {
+            return result.output();
+        }
+        String kind = String.valueOf(result.error());
+        if (kind.equals("DENIED") || kind.equals("INVALID_ARGS") || kind.equals("UNKNOWN_TOOL")) {
+            throw new ActionException("writing '" + path + "' is forbidden: " + result.output());
+        }
+        throw new IOException(result.output());
+    }
+
+    @Override
+    public boolean exists(String path) {
+        try {
+            checkPlainPath(path);
+        } catch (Exception e) {
+            return false;
+        }
+        try {
+            var result = client.callTool("read_file", Map.of("path", path == null ? "" : path));
+            return result.isOk();
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+}

@@ -685,9 +685,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S6.T1 | Add the `FileAccess` interface; `ProjectFiles` implements it; `AgentLoop` accepts it (type change only) | `harness/runtime/` | todo |
-| P2.S6.T2 | `GatewayFiles`: file hands built on the MCP client, server and gateway; per-agent policy built from the contract's `allowedFiles`; `BoundedFix` uses it for the loop | `harness/connect/`, `harness/gate/BoundedFix.java` | todo |
-| P2.S6.T3 | Safety tests: forbidden writes, path escapes and secret reads are refused, hostile file text is wrapped as data, and the loop ends as before (COMPLETED, FATAL_FAILURE) | `harness/connect/` tests | todo |
+| P2.S6.T1 | Add the `FileAccess` interface; `ProjectFiles` implements it; `AgentLoop` accepts it (type change only) | `harness/runtime/` | done |
+| P2.S6.T2 | `GatewayFiles`: file hands built on the MCP client, server and gateway; per-agent policy built from the contract's `allowedFiles`; `BoundedFix` uses it for the loop | `harness/connect/`, `harness/gate/BoundedFix.java` | done |
+| P2.S6.T3 | Safety tests: forbidden writes, path escapes and secret reads are refused, hostile file text is wrapped as data, and the loop ends as before (COMPLETED, FATAL_FAILURE) | `harness/connect/` tests | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --no-daemon` (the whole harness test set, so nothing earlier may break) plus the new `*Connect*` tests. Then a real harness run of a small Stage must still finish green (I do this after the Stage, before approval).
 **Out of scope:** the `run_test` action, the Reviewer, approvals and policy classes (P2.S3), checkpoints (P2.S4). The exact files to change are fixed in the contract, which you approve before the run.

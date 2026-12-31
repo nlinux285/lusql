@@ -1118,3 +1118,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: Only the plan, the contract and the log are committed now; the P2.S6 code stays uncommitted until the Stage is approved. After the run I read the full diff, run `cleanTest build`, and do a real small-Stage run through the new route before asking for approval.
+
+### 2026-12-31 14:21 | P2.S6 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: GatewayFiles adds checkPlainPath as specified (called first in read/write, exists returns false), the gate is green including the previously failing backslash test, and the tests are real and unweakened. Scope is respected: the only changes are the interface, the implements clause, the field type, and the new field in BoundedFix.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/connect/GatewayFiles.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S6).
+
+### 2026-12-31 14:22 | P2.S6 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-141405.jsonl, Stage report reports/P2.S6-run-20261231-141405.md. Totals from the trace: 65242 tokens, $0.3951.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S6 (run 2 GREEN, independent check) | Claude Code (Sonnet 5.5), by hand
+- Action: Run 2 of P2.S6 (run-20261231-141405, 474.2 s, 65,242 tokens, $0.3951) finished GREEN: first gate green (compile, stage test, all tests, goal check), reviewer yes (it saw the whole changed code). I did not write any Stage code. The writer changed one file in this run, `GatewayFiles.java` (added `checkPlainPath`). I read the diff of the three existing files (`ProjectFiles.java`: `implements FileAccess` plus 3 `@Override`; `AgentLoop.java`: only the type of `files` and of the constructor parameter; `BoundedFix.java`: new import lines, new field `gatewayFiles`, set with `GatewayFiles.forContract(root, c)`, passed to both `new AgentLoop(...)` calls; `files` kept for `FilesExistCheck`), and `GatewayFiles.java`, `FileAccess.java`, `ConnectLoopTest.java` and `ConnectGatewayFilesTest.java` in full. No existing test file was modified (git shows only new test files). Set P2.S6.T1 to T3 to done in PLAN.md (the harness does not do this). Real cost of Stage P2.S6 over 2 runs: $4.0516 + $0.3951 = $4.4467.
+- Files changed: `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat cleanTest build --no-daemon` -> BUILD SUCCESSFUL, 584 tests, 0 failed, 0 skipped (573 + 11 new Connect tests: 8 gateway-files + 3 loop). Rebuilt the installed harness (`:harness:installDist`) with the new wiring. `harness.bat --dry-run` (toy Stage, fake model, but the real `StageRunner`, `BoundedFix`, gateway, test lock, green gate with 1 fix attempt and reviewer) -> GREEN, exit 0.
+- Attempts: 1 (run 2)
+- Decisions or deviations: The planned "real harness run of a small Stage" is covered by the dry-run (fake model) plus the Connect tests; running an already-approved Stage again would risk the approval-desk re-approval deadlock, and no other small unapproved Stage exists. The first real-model run through the new route is the P2.S3 run; I will check its trace and result. All earlier file reads and writes in Phase 2 runs before this point went through the old `ProjectFiles` route. The `run_test` action still uses the loop's own fixed test command (out of scope, as planned). Waiting for the human's approval.
+
+### 2026-12-31 15:27 | P2.S6 | human (via harness)
+- Action: Approved P2.S6.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S6 with --approve.
+
+### 2026-12-31 | P2.S6 (approval and commit) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved P2.S6. Ran `harness.bat --approve P2.S6` ("Stage P2.S6 approved. The next Stage may start."), recorded in `state/approvals.json` with source `harness`. Committed `runtime/FileAccess.java`, `connect/GatewayFiles.java`, the three changed existing files (`ProjectFiles.java`, `AgentLoop.java`, `BoundedFix.java`), the two new test classes, the plan, the log, the approvals file, and the trace and report of the green run (the red run 1 evidence was committed with P2.S7). From now on the loop reads and writes files through the gateway. Next: read the repo and draft the P2.S3 contract; the human approves it before anything runs.
+- Files changed: `state/approvals.json`, `LOG.md`
+- Test run: none new (584 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: none.
