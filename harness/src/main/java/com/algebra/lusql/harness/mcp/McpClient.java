@@ -167,6 +167,13 @@ public final class McpClient {
             if (!isError) {
                 return ToolResult.ok(cleaned);
             }
+            String errorClass = metaErrorClass(result);
+            if ("DENIED".equals(errorClass)) {
+                return ToolResult.denied(cleaned);
+            }
+            if ("FAILED".equals(errorClass)) {
+                return ToolResult.failed(cleaned);
+            }
             if (saysDenied(text)) {
                 return ToolResult.denied(cleaned);
             }
@@ -178,6 +185,23 @@ public final class McpClient {
     }
 
     // ---------------------------------------------------------------- internals
+
+    /** Returns result._meta.errorClass when it is a string, otherwise null. Never throws. */
+    private static String metaErrorClass(JsonObject result) {
+        try {
+            JsonElement meta = result.get("_meta");
+            if (meta == null || !meta.isJsonObject()) {
+                return null;
+            }
+            JsonElement ec = meta.getAsJsonObject().get("errorClass");
+            if (ec == null || !ec.isJsonPrimitive() || !ec.getAsJsonPrimitive().isString()) {
+                return null;
+            }
+            return ec.getAsString();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
 
     private JsonObject request(String method, JsonObject params) throws ExchangeException {
         long id = nextId++;

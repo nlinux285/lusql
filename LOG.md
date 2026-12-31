@@ -1076,3 +1076,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (573 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2026-12-31 13:52 | P2.S7 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: McpServer adds _meta.errorClass only for DENIED/FAILED results (ok and -32602 paths unchanged), and McpClient reads it first with exact DENIED/FAILED matching and falls back to the old text rule for missing or odd values. Both new test classes cover every requested case with real assertions, including the end-to-end one, and the gate was green.
+- Files changed: none
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S7).
+
+### 2026-12-31 13:52 | P2.S7 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-134634.jsonl, Stage report reports/P2.S7-run-20261231-134634.md. Totals from the trace: 32675 tokens, $0.1595.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S7 (run 5 GREEN, independent check) | Claude Code (Sonnet 5.5), by hand
+- Action: Run 5 of P2.S7 (run-20261231-134634, 339.1 s, 32,675 tokens, $0.1595) finished GREEN: first gate green, and the independent reviewer, which now saw the changed code (P2.S8 limits), said yes with specific reasons. I did not write any Stage code. I read the diff of `McpServer.java` and `McpClient.java` (32 lines, as contracted) and both new test files in full, ran the Stage tests and the full build, and set P2.S7.T1 to T3 to done in PLAN.md (the harness does not do this). Real cost of the P2.S7 Stage over 5 runs: $1.6714 + $0.5417 + $0.4885 + $0.1406 + $0.1595 = $3.0017.
+- Files changed: `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpServer*" --tests "*McpClient*" --no-daemon` -> 50 tests (35 earlier unchanged + 15 new), 0 failed, 0 skipped. `.\gradlew.bat cleanTest build --no-daemon` -> BUILD SUCCESSFUL, 573 tests, 0 failed, 0 skipped. No existing test file was modified. The P2.S6 run 1 files are still parked in `stash@{0}`.
+- Attempts: 1 (run 5)
+- Decisions or deviations: none from the contract. Waiting for the human's approval. After approval: commit the P2.S7 code, the 2 new tests, the traces and reports of all P2.S7 runs and of the red P2.S6 run 1 (failed runs are evidence, never deleted), then `git stash pop` and draft the P2.S6 re-run contract.
+
+### 2026-12-31 14:57 | P2.S7 | human (via harness)
+- Action: Approved P2.S7.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S7 with --approve.
+
+### 2026-12-31 | P2.S7 (approval and commit) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved P2.S7. Ran `harness.bat --approve P2.S7` ("Stage P2.S7 approved. The next Stage may start."), recorded in `state/approvals.json` with source `harness`. Committed the changed `McpServer.java` and `McpClient.java`, the 2 new test files written by the harness, the plan, the log, the approvals file, and the traces and reports of all five P2.S7 runs and of the red P2.S6 run 1 (failed runs are evidence and are never deleted). Next: `git stash pop` to bring back the parked P2.S6 run 1 files, then draft the P2.S6 re-run contract (files already exist, plain-path rule, depends on P2.S7) and show it to the human before anything runs.
+- Files changed: `state/approvals.json`, `LOG.md`
+- Test run: none new (573 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: none.

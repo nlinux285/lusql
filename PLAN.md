@@ -656,9 +656,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S7.T1 | Server adds `_meta.errorClass` (`DENIED` or `FAILED`) to error results | `harness/mcp/McpServer.java` | todo |
-| P2.S7.T2 | Client trusts `errorClass` and falls back to the old text rule when it is missing | `harness/mcp/McpClient.java` | todo |
-| P2.S7.T3 | Tests: policy refusal, tool-made refusal, failure, throwing tool, missing or odd label, and one end-to-end case | new `*ErrorClass*` test classes | todo |
+| P2.S7.T1 | Server adds `_meta.errorClass` (`DENIED` or `FAILED`) to error results | `harness/mcp/McpServer.java` | done |
+| P2.S7.T2 | Client trusts `errorClass` and falls back to the old text rule when it is missing | `harness/mcp/McpClient.java` | done |
+| P2.S7.T3 | Tests: policy refusal, tool-made refusal, failure, throwing tool, missing or odd label, and one end-to-end case | new `*ErrorClass*` test classes | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpServer*" --tests "*McpClient*" --no-daemon`. All earlier MCP tests (35) must stay green unchanged, plus the new ones.
 **Out of scope:** the agent loop and `GatewayFiles` (P2.S6), the files left by the red P2.S6 run, docs.

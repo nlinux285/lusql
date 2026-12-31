@@ -187,9 +187,16 @@ public final class McpServer {
         }
         return switch (r.error()) {
             case UNKNOWN_TOOL, INVALID_ARGS -> error(id, INVALID_PARAMS, r.output());
-            case DENIED, FAILED -> result(id, callResult(r.output(), true));
+            case DENIED, FAILED -> result(id, withErrorClass(callResult(r.output(), true), r.error().name()));
             default -> error(id, INTERNAL_ERROR, "internal error: unexpected tool result");
         };
+    }
+
+    private static JsonObject withErrorClass(JsonObject result, String errorClass) {
+        JsonObject meta = new JsonObject();
+        meta.addProperty("errorClass", errorClass);
+        result.add("_meta", meta);
+        return result;
     }
 
     private static JsonObject callResult(String text, boolean isError) {
