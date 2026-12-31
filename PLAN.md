@@ -598,6 +598,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P2.S2 | MCP server | A narrow MCP server: the protocol (JSON-RPC) in front of the existing gateway; it has no tools of its own |
 | P2.S5 | MCP client and its protections | The controller uses the server through the gateway, with timeouts, size limits, hostile-result handling and a trust-boundary document (split from P2.S2, numbered S5 because IDs are never reused; it runs right after P2.S2) |
 | P2.S7 | MCP keeps the tool error class | The server tells the client whether a refused call was DENIED or FAILED, so the client stops guessing from the words in the message (added after P2.S6 run 1 failed; it must run before the P2.S6 re-run) |
+| P2.S8 | Reviewer sees the changed code | The independent reviewer is shown up to 24,000 characters per file (was 6,000) so it can judge changed lines deep in a file (added after P2.S7 run 4: gate green, reviewer NO because the code was cut off) |
 | P2.S6 | Connect the agent loop to the gateway | The agent loop sends every tool call through the MCP client and the gateway; prove it is the only door (Q8) |
 | P2.S3 | Policy and human approval | Auto/approve/deny/escalate; injection and cancellation tests |
 | P2.S4 | Durable memory and resume | Checkpoints, provenance, stale rejection |
@@ -648,6 +649,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 ### Stage P2.S7: MCP keeps the tool error class
 **In plain words.** When the security desk (gateway) says "no", the answer travels back through the order window (server) and the waiter (client). Today the server sends only the words of the message, and the waiter *guesses* "this was a refusal" if the words look like one. A refusal such as "agent X may not write file Y" has no such words, so the waiter treated it as an ordinary failure. In P2.S6 run 1 that made a forbidden write non-fatal: the model could just try again. This small Stage fixes it at the root: the server adds a label to the answer (`DENIED` or `FAILED`) and the waiter trusts the label. If a label is missing, the old guess still works as a fallback. It was added on 2026-12-31 with the human's approval (option A after the red P2.S6 run 1). It changes two existing files from Phase 2 (`McpServer.java`, `McpClient.java`) and nothing else.
 
+**Status note (2026-12-31).** Runs 1 to 3 stopped early (a misused dispute, an unreadable model answer, and a red unrelated test in the tree); the 4 P2.S6 files were parked with `git stash`. Run 4: the code was already written, the gate was green, but the reviewer said NO because it only saw the first 6,000 characters of each file. P2.S7 waits for P2.S8, then is re-run with its files kept. Its 50 MCP tests pass.
+
 **Goal:** A refused tool call keeps its DENIED or FAILED class from the gateway to the client.
 **Owner:** harness-agent (strong) · budget 3 / 25.
 **Tasks:**
@@ -659,6 +662,19 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpServer*" --tests "*McpClient*" --no-daemon`. All earlier MCP tests (35) must stay green unchanged, plus the new ones.
 **Out of scope:** the agent loop and `GatewayFiles` (P2.S6), the files left by the red P2.S6 run, docs.
+### Stage P2.S8: Reviewer sees the changed code
+**In plain words.** After the tests pass, a second, fresh AI (the reviewer, like a second chef tasting the dish) reads the code and says yes or no. It only gets a limited amount of text: 6,000 characters of each file. In P2.S7 run 4 the changed lines sat later in the files, so the reviewer saw only the cut-off top, could not judge, and (correctly, because it is built to refuse when unsure) said NO although the tests were green. The fix is tiny: show up to 24,000 characters of each file and 90,000 in total (about 20,000 more tokens for the reviewer, a few cents). We do **not** weaken the reviewer: it stays fail-closed and independent. Added on 2026-12-31 with the human's approval, the same kind of fix as P1.S5.
+
+**Goal:** The reviewer can see the whole of ordinary source files, so its verdict rests on the changed code.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P2.S8.T1 | Raise the two size limits in `Reviewer.java` (24,000 per file, 90,000 in total), nothing else | `harness/review/Reviewer.java` | todo |
+| P2.S8.T2 | One new test class: a 20,000-character file is shown whole, a 30,000-character file is cut with a marker, the total limit holds | `harness/review/` tests | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*Reviewer*" --no-daemon` (all earlier reviewer tests stay green, plus the new ones). After approval I rebuild the installed harness (`installDist`) and re-run P2.S7, which must then get a real verdict from the reviewer.
+**Out of scope:** how files are chosen, the reviewer's wording, any other class.
 ### Stage P2.S6: Connect the agent loop to the gateway
 **In plain words.** Until now the gateway (P2.S1), the MCP server (P2.S2) and the MCP client (P2.S5) are built and tested but not used: the agent loop still uses its own file class, `ProjectFiles`. This Stage changes the head chef's hands: file reading and file writing now go through the waiter (client), the order window (server) and the security desk (gateway). What I found when I read the loop (2026-12-31): the model already runs with its own tools switched off (`--tools ""`, tested in P1), so it can only *ask* in text, and the loop already guards paths and allowed files itself. So this Stage does not make an unsafe system safe; it makes the gateway the single rulebook, with the same behavior as before (a forbidden request still stops the run at once). It adds only a small interface (`FileAccess`) so the loop can use either hands, plus a new gateway-backed version. It is the only Phase 2 Stage that changes existing working code, so its full regression run is the gate: the whole harness test set must stay green. Added on 2026-12-31 with the human's approval. Not in this Stage: the `run_test` action keeps the loop's own fixed test command (the gateway test tool takes a filter, not a full command); we can route it later as its own Stage.
 

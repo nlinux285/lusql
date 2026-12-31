@@ -1019,3 +1019,25 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none by me after the stash; the P2.S7 re-run will run the full gate
 - Attempts: 1
 - Decisions or deviations: Lesson for later contracts: the gate is always the whole harness test set, so a Stage can only start from a green tree. Only LOG.md is committed now.
+
+### 2026-12-31 13:30 | P2.S7 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_REVIEW_REJECTED). the independent reviewer said NO: The shown source files are cut off before the changed code, so I cannot confirm McpServer adds _meta.errorClass or that McpClient reads it with the required fallback. The gate was green and the tests look real, but this does not show the implementation meets the goal or stayed in scope.
+- Files changed: none
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2026-12-31 13:30 | P2.S7 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-132509.jsonl, Stage report reports/P2.S7-run-20261231-132509.md. Totals from the trace: 27622 tokens, $0.1406.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S7 run 4 (reviewer NO) and P2.S8 (new Stage row and contract) | Claude Code (Sonnet 5.5), by hand
+- Action: Run 4 of P2.S7 (run-20261231-132509, 333.8 s, 27,622 tokens, $0.1406): with the P2.S6 files parked (git stash) the write phase was GREEN (`run_test` first, 50 MCP tests pass, `done`) and the final gate was GREEN (compile, stage test, all tests, goal check), but the independent reviewer said NO (STOPPED_REVIEW_REJECTED): the source files it was shown were cut off before the changed lines, so it could not confirm the change. Cause: `Reviewer` shows only `MAX_FILE_CHARS = 6_000` characters per file and `MAX_TOTAL_CHARS = 30_000` in total (known weakness), and the changed lines in `McpClient.java` and `McpServer.java` are past 6,000 characters. A re-run cannot change this, and I do not override the independent reviewer. I did not write or fix any code.
+- With the human's approval: added Stage P2.S8 "Reviewer sees the changed code" to `PLAN.md` (after P2.S7) with a status note in the P2.S7 block, and wrote `contracts/P2.S8.json`: change only the two constants in `Reviewer.java` (24,000 per file, 90,000 in total) plus one new test class `P2S8ReviewerTest.java` (strong writer, 25 minutes, 3 attempts, Stage test `*Reviewer*`). Existing reviewer tests use the constants by name, not by value (checked with a search), so they should stay green. The reviewer stays fail-closed and independent.
+- Files changed: `PLAN.md`, `contracts/P2.S8.json`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: After P2.S8 is approved and committed: rebuild the installed harness (`installDist`, harness code changed), re-run P2.S7 with its files kept, then `git stash pop` for the P2.S6 re-run. The P2.S7 code files, traces and reports of the failed runs stay uncommitted until their Stages are approved. Real cost of all runs so far is about $13.6.
