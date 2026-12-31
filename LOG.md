@@ -799,3 +799,223 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: New weakness for the later robustness Stage row: an unreadable model answer is fatal with no retry. Full list now: approval-desk re-approval deadlock, "done" with nothing written, no "blocked" action (dispute_test misuse), reviewer budget cuts code, unreadable answer is fatal.
+
+### 2026-12-31 13:23 | P2.S7 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_ATTEMPTS_USED). 3 different fix attempts were used and the gate is still red. red at 'all tests': exit code 1
+  [start cut off]
+  d(Path) PASSED
+  
+  StateRunStoreTest > aStateWithoutAStageComesBackIdentical(Path) PASSED
+  
+  StateRunStoreTest > theFingerprintsAreKeptInSortedOrder() PASSED
+  
+  StateRunStoreTest > anInvalidStateCannotBeCreated() PASSED
+  
+  StateRunStoreTest > saveCreatesMissingFoldersAndLeavesNoTemporaryFile(Path) PASSED
+  
+  StateRunStoreTest > aMissingFileMeansNothingSavedYet(Path) PASSED
+  
+  ToolGatewayToolTest > toolResultShape() PASSED
+  
+  ToolGatewayToolTest > runGradleTestRejectsInjection() PASSED
+  
+  ToolGatewayToolTest > parserAgentWritesParserButNotStorage() PASSED
+  
+  ToolGatewayToolTest > pathGuardRefusesEscapes() PASSED
+  
+  ToolGatewayToolTest > schemaTypes() PASSED
+  
+  ToolGatewayToolTest > invalidArgsMissingExtraOrWrongType() PASSED
+  
+  ToolGatewayToolTest > standardPolicyWriteRules() PASSED
+  
+  ToolGatewayToolTest > readFileInsideProject() PASSED
+  
+  ToolGatewayToolTest > unknownToolComesFirst() PASSED
+  
+  ToolGatewayToolTest > pathGuardResolvesInsideRoot() PASSED
+  
+  ToolGatewayToolTest > docsAgentWritesDocsButNotSrc() PASSED
+  
+  ToolGatewayToolTest > onlyTheFourStandardToolsAreRegistered() PASSED
+  
+  ToolGatewayToolTest > deniedBeforeArgumentCheck() PASSED
+  
+  ToolGatewayToolTest > failingProcessIsNotOk() PASSED
+  
+  ToolGatewayToolTest > runGradleTestRunsOnlyTheGradleCommandWithFilter() PASSED
+  
+  ToolGatewayToolTest > toolExceptionsAndNullResultsBecomeFailed() PASSED
+  
+  ToolGatewayToolTest > runScriptRunsOnlyAllowedScripts() PASSED
+  
+  TraceWriterReaderTest > twoRootsAreRefused() PASSED
+  
+  TraceWriterReaderTest > aCycleIsRefused() PASSED
+  
+  TraceWriterReaderTest > aDisabledWriterRecordsNothingAndNeverFails() PASSED
+  
+  TraceWriterReaderTest > tokensAndCostRollUpToTheRoot() PASSED
+  
+  TraceWriterReaderTest > aDuplicateIdIsRefused() PASSED
+  
+  TraceWriterReaderTest > aTraceHasExactlyOneRoot() PASSED
+  
+  TraceWriterReaderTest > twoRunsInOneFileAreRefused() PASSED
+  
+  TraceWriterReaderTest > aSpanCannotBeClosedTwice() PASSED
+  
+  TraceWriterReaderTest > childrenPointAtTheirParentAndFormOneTree() PASSED
+  
+  TraceWriterReaderTest > noRootIsRefused() PASSED
+  
+  TraceWriterReaderTest > aProperTreeIsAccepted() PASSED
+  
+  TraceWriterReaderTest > anEmptyTraceIsRefused() PASSED
+  
+  TraceWriterReaderTest > spanDurationComesFromTheClock() PASSED
+  
+  TraceWriterReaderTest > badLinesAreRefusedWithTheLineNumber() PASSED
+  
+  TraceWriterReaderTest > linesAreAppendedNeverRewritten() PASSED
+  
+  TraceWriterReaderTest > aParentThatDoesNotExistIsRefused() PASSED
+  
+  TraceWriterReaderTest > longResultsAreShortenedAndNewlinesFlattened() PASSED
+  
+  > Task :harness:test FAILED
+  6 actionable tasks: 1 executed, 5 up-to-date
+  
+  
+  536 tests completed, 1 failed
+  
+  FAILURE: Build failed with an exception.
+  
+  * What went wrong:
+  Execution failed for task ':harness:test'.
+  > There were failing tests. See the report at: file:///C:/Users/ninaf/Desktop/AAIA/harness/build/reports/tests/test/index.html
+  
+  * Try:
+  > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+  
+  BUILD FAILED in 3m 24s
+  
+  Attempt 1: not different: the code is word for word the same as an earlier state, so this attempt was rejected and the gate was not run
+  Attempt 2: not different: the code is word for word the same as an earlier state, so this attempt was rejected and the gate was not run
+  Attempt 3: not different: the code is word for word the same as an earlier state, so this attempt was rejected and the gate was not run
+- Files changed: none
+- Test run: red at 'all tests': exit code 1
+  [start cut off]
+  d(Path) PASSED
+  
+  StateRunStoreTest > aStateWithoutAStageComesBackIdentical(Path) PASSED
+  
+  StateRunStoreTest > theFingerprintsAreKeptInSortedOrder() PASSED
+  
+  StateRunStoreTest > anInvalidStateCannotBeCreated() PASSED
+  
+  StateRunStoreTest > saveCreatesMissingFoldersAndLeavesNoTemporaryFile(Path) PASSED
+  
+  StateRunStoreTest > aMissingFileMeansNothingSavedYet(Path) PASSED
+  
+  ToolGatewayToolTest > toolResultShape() PASSED
+  
+  ToolGatewayToolTest > runGradleTestRejectsInjection() PASSED
+  
+  ToolGatewayToolTest > parserAgentWritesParserButNotStorage() PASSED
+  
+  ToolGatewayToolTest > pathGuardRefusesEscapes() PASSED
+  
+  ToolGatewayToolTest > schemaTypes() PASSED
+  
+  ToolGatewayToolTest > invalidArgsMissingExtraOrWrongType() PASSED
+  
+  ToolGatewayToolTest > standardPolicyWriteRules() PASSED
+  
+  ToolGatewayToolTest > readFileInsideProject() PASSED
+  
+  ToolGatewayToolTest > unknownToolComesFirst() PASSED
+  
+  ToolGatewayToolTest > pathGuardResolvesInsideRoot() PASSED
+  
+  ToolGatewayToolTest > docsAgentWritesDocsButNotSrc() PASSED
+  
+  ToolGatewayToolTest > onlyTheFourStandardToolsAreRegistered() PASSED
+  
+  ToolGatewayToolTest > deniedBeforeArgumentCheck() PASSED
+  
+  ToolGatewayToolTest > failingProcessIsNotOk() PASSED
+  
+  ToolGatewayToolTest > runGradleTestRunsOnlyTheGradleCommandWithFilter() PASSED
+  
+  ToolGatewayToolTest > toolExceptionsAndNullResultsBecomeFailed() PASSED
+  
+  ToolGatewayToolTest > runScriptRunsOnlyAllowedScripts() PASSED
+  
+  TraceWriterReaderTest > twoRootsAreRefused() PASSED
+  
+  TraceWriterReaderTest > aCycleIsRefused() PASSED
+  
+  TraceWriterReaderTest > aDisabledWriterRecordsNothingAndNeverFails() PASSED
+  
+  TraceWriterReaderTest > tokensAndCostRollUpToTheRoot() PASSED
+  
+  TraceWriterReaderTest > aDuplicateIdIsRefused() PASSED
+  
+  TraceWriterReaderTest > aTraceHasExactlyOneRoot() PASSED
+  
+  TraceWriterReaderTest > twoRunsInOneFileAreRefused() PASSED
+  
+  TraceWriterReaderTest > aSpanCannotBeClosedTwice() PASSED
+  
+  TraceWriterReaderTest > childrenPointAtTheirParentAndFormOneTree() PASSED
+  
+  TraceWriterReaderTest > noRootIsRefused() PASSED
+  
+  TraceWriterReaderTest > aProperTreeIsAccepted() PASSED
+  
+  TraceWriterReaderTest > anEmptyTraceIsRefused() PASSED
+  
+  TraceWriterReaderTest > spanDurationComesFromTheClock() PASSED
+  
+  TraceWriterReaderTest > badLinesAreRefusedWithTheLineNumber() PASSED
+  
+  TraceWriterReaderTest > linesAreAppendedNeverRewritten() PASSED
+  
+  TraceWriterReaderTest > aParentThatDoesNotExistIsRefused() PASSED
+  
+  TraceWriterReaderTest > longResultsAreShortenedAndNewlinesFlattened() PASSED
+  
+  > Task :harness:test FAILED
+  6 actionable tasks: 1 executed, 5 up-to-date
+  
+  
+  536 tests completed, 1 failed
+  
+  FAILURE: Build failed with an exception.
+  
+  * What went wrong:
+  Execution failed for task ':harness:test'.
+  > There were failing tests. See the report at: file:///C:/Users/ninaf/Desktop/AAIA/harness/build/reports/tests/test/index.html
+  
+  * Try:
+  > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+  
+  BUILD FAILED in 3m 24s
+- Attempts: 3
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2026-12-31 13:23 | P2.S7 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-131346.jsonl, Stage report reports/P2.S7-run-20261231-131346.md. Totals from the trace: 77751 tokens, $0.4885.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 3
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S7 (run 3 red at the final gate; P2.S6 files parked) | Claude Code (Sonnet 5.5), by hand
+- Action: Run 3 of P2.S7 (run-20261231-131346, 583.6 s, 77,751 tokens, $0.4885): the write phase was GREEN (the writer ran `run_test` first, it passed, then `done`), but the final green gate (all harness tests) was red: 536 tests, 1 failed, the known `ConnectGatewayFilesTest.pathsThatLeaveTheProjectOrAreNotPlainAreForbidden` (backslash path) from the uncommitted files of the red P2.S6 run 1. The writer cannot change those files, so its 3 fix attempts were rejected as "not different" and the harness stopped (STOPPED_ATTEMPTS_USED). I confirmed with `--tests "*Connect*"`: 11 tests, 1 failed, that one. I did not write or fix any code. Root cause: the gate always runs all tests, and the unfinished P2.S6 files in the working tree made the suite red (my mistake: I expected the gate to use only the contract's filtered command).
+- With the human's approval: parked the P2.S6 run 1 files with `git stash push --include-untracked -m "P2.S6 run 1 files (parked so P2.S7 gate is green)"` on exactly these paths: `BoundedFix.java`, `AgentLoop.java`, `ProjectFiles.java`, new `FileAccess.java`, the `connect/` main folder and the `connect/` test folder. Nothing was deleted. After P2.S7 is approved and committed I restore them with `git stash pop` for the P2.S6 re-run.
+- Files changed: `LOG.md` (the stash moved the P2.S6 files out of the working tree; the P2.S7 files stay)
+- Test run: none by me after the stash; the P2.S7 re-run will run the full gate
+- Attempts: 1
+- Decisions or deviations: Lesson for later contracts: the gate is always the whole harness test set, so a Stage can only start from a green tree. Only LOG.md is committed now.
