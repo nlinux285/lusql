@@ -638,9 +638,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S5.T1 | MCP client with an in-memory transport: initialize, list tools, call a tool, check ids, map server answers to the gateway's result class | `harness/mcp/` | todo |
-| P2.S5.T2 | Timeout with cancellation, size limits, hostile-result handling (results are data, wrapper cannot be faked) | `harness/mcp/` | todo |
-| P2.S5.T3 | Document the trust boundary in `docs/mcp-trust-boundary.md` | `docs/` | todo |
+| P2.S5.T1 | MCP client with an in-memory transport: initialize, list tools, call a tool, check ids, map server answers to the gateway's result class | `harness/mcp/` | done |
+| P2.S5.T2 | Timeout with cancellation, size limits, hostile-result handling (results are data, wrapper cannot be faked) | `harness/mcp/` | done |
+| P2.S5.T3 | Document the trust boundary in `docs/mcp-trust-boundary.md` | `docs/` | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpClient*" --no-daemon`. Tests: round trip works; a slow server is cancelled at the timeout and the next call still works; an oversized result is cut; a hostile result is handed on as wrapped data and cannot close the wrapper early; broken answers and wrong ids never crash the client.
 **Out of scope:** connecting the agent loop (P2.S6), a separate server process, third-party MCP servers (needs approval, Q3).

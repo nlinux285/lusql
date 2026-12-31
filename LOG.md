@@ -582,3 +582,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: none. The real run of P2.S5 starts after this entry is committed. Task statuses stay todo until the harness run is checked.
+
+### 2026-12-31 12:34 | P2.S5 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: The visible files match the requested interface and scope. The guard escapes the end marker, strips control characters and truncates, and the tests are real and cover every listed case, including timeout with recovery, wrong id, oversized text and hostile text. The gate was green. McpClient.java is cut off in the display, so I could not read the timeout implementation itself, only that the test for it passed.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/mcp/McpClient.java, harness/src/main/java/com/algebra/lusql/harness/mcp/McpTransport.java, harness/src/test/java/com/algebra/lusql/harness/mcp/McpClientProtocolTest.java, harness/src/test/java/com/algebra/lusql/harness/mcp/McpClientProtectionTest.java, harness/src/main/java/com/algebra/lusql/harness/mcp/InProcessTransport.java, harness/src/main/java/com/algebra/lusql/harness/mcp/McpResultGuard.java, docs/mcp-trust-boundary.md
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S5).
+
+### 2026-12-31 12:34 | P2.S5 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-122542.jsonl, Stage report reports/P2.S5-run-20261231-122542.md. Totals from the trace: 244677 tokens, $1.8230.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S5 (independent check) | Claude Code (Sonnet 5.5), by hand
+- Action: The harness run of P2.S5 finished GREEN (run-20261231-122542, 522.5 s, 244,677 tokens, $1.8230, first gate green, reviewer yes). I did not write any Stage code. I read all 4 main files' key parts (McpClient, McpResultGuard in full; the two small transport files by size and use), both test files and `docs/mcp-trust-boundary.md` in full, ran the Stage tests and the full build, and set P2.S5.T1 to T3 to done in PLAN.md (the harness does not do this).
+- Files changed: `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpClient*" --no-daemon` -> 16 tests (9 protocol, 7 protection), 0 failed, 0 skipped. `.\gradlew.bat cleanTest build --no-daemon` -> BUILD SUCCESSFUL, 554 tests, 0 failed, 0 skipped (538 before + 16 new). No existing file was modified (git shows only new files plus LOG.md).
+- Attempts: 1
+- Decisions or deviations: none from the contract. Notes: the reviewer could not see McpClient.java (its 30,000-character budget), so my own full read covered the timeout code; the denied/failed split in the client uses a text match on the server message ("may not use", "denied", ...), which is a simple rule and could mislabel a failed tool whose message contains such a word; a worker thread that ignores interruption is a daemon thread and is only asked to stop. Both are acceptable now and can be tightened later. Waiting for the human's approval.
+
+### 2026-12-31 13:42 | P2.S5 | human (via harness)
+- Action: Approved P2.S5.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S5 with --approve.
+
+### 2026-12-31 | P2.S5 (approval and commit) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved P2.S5. Ran `harness.bat --approve P2.S5` ("Stage P2.S5 approved. The next Stage may start."), recorded in `state/approvals.json` with source `harness`. Committed the 4 main files, 2 test files and `docs/mcp-trust-boundary.md` written by the harness, the plan, the log, the approvals file, and the trace and report of the green run.
+- Files changed: `state/approvals.json`, `LOG.md`
+- Test run: none new (554 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: next is the P2.S6 contract (connect the agent loop to the gateway). I read the agent loop first, so the contract names the exact files; the human approves it before the run.
