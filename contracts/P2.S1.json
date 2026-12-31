@@ -1,6 +1,6 @@
 {
   "id": "P2.S1",
-  "goal": "Agents can only call registered tools with valid arguments: a tool gateway with a tool registry, argument schemas, structured results, a path guard and per-agent allow-lists. There is no tool that runs an arbitrary command.",
+  "goal": "Agents can only call registered tools with valid arguments: a tool gateway with a tool registry, argument schemas, structured results, a path guard and per-agent allow-lists. There is no tool that runs an arbitrary command. WORKING RULES (you have only 20 rounds in total, so be economical): files from an earlier run already exist in the tools package and its test folder (ToolResult, ToolSpec, Tool, PathGuard, AgentPolicy, ProcessRunner, ToolRegistry, StandardTools and ToolGatewayToolTest). They were never compiled or tested. Your first action must be run_test, which compiles and runs the Stage test, to see where things stand. Then fix only what fails, or rewrite a file if it is wrong. Write each file once and never read back a file you just wrote. Do not read a file unless run_test shows a problem in it. Say done as soon as run_test passes.",
   "agent": "harness-agent",
   "model": "strong",
   "allowedFiles": [

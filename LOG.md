@@ -356,3 +356,24 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --no-daemon` - 2 passed (every contract file is valid). The installed harness (`harness\build\install\harness\bin\harness.bat`) ran `--dry-run` to GREEN and `--stage` without an ID exited with code 2.
 - Attempts: 1
 - Decisions or deviations: the run uses the installed program, not `gradlew run`, so the Gradle build inside the gate cannot overwrite the running harness. From here the Stage code is written only by the harness; I do not edit it by hand.
+
+### 2026-12-31 00:02 | P2.S1 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_WRITE_PHASE). the write phase did not finish: no 'done' after 20 rounds
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/tools/ToolResult.java, harness/src/main/java/com/algebra/lusql/harness/tools/ToolRegistry.java, harness/src/main/java/com/algebra/lusql/harness/tools/ToolSpec.java, harness/src/main/java/com/algebra/lusql/harness/tools/StandardTools.java, harness/src/main/java/com/algebra/lusql/harness/tools/AgentPolicy.java, harness/src/test/java/com/algebra/lusql/harness/tools/ToolGatewayToolTest.java, harness/src/main/java/com/algebra/lusql/harness/tools/PathGuard.java, harness/src/main/java/com/algebra/lusql/harness/tools/ProcessRunner.java, harness/src/main/java/com/algebra/lusql/harness/tools/Tool.java
+- Test run: the gate was not run
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2026-12-31 00:02 | P2.S1 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261230-235832.jsonl, Stage report reports/P2.S1-run-20261230-235832.md. Totals from the trace: 244834 tokens, $1.9143.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S1 (contract change after the first run stopped) | Claude Code (Sonnet 5.5), by hand
+- Action: The first real run (`traces/run-20261230-235832.jsonl`) stopped with STOPPED_WRITE_PHASE: the writer did not say done within 20 rounds. It wrote 9 files and spent half its rounds reading each file back after writing it, so it never ran the Stage test (cost $1.91, 244,834 tokens, 252 s; no fix attempt was used, no gate or review ran). The human chose to run again with a tighter contract and to keep the 9 files. I added a WORKING RULES paragraph to the `goal` of `contracts/P2.S1.json`: files from an earlier run exist, first action must be run_test, fix only what fails, write each file once, never read a file back, say done when run_test passes.
+- Files changed: `contracts/P2.S1.json`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --no-daemon` - 2 passed
+- Attempts: 0 (a stop in the write phase is not a counted attempt)
+- Decisions or deviations: no harness code was changed; the 9 generated files were not touched by hand; the round limit of 20 stays. The reviewer also sees the working rules because they are in the goal; that is harmless.
