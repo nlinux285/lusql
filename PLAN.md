@@ -738,7 +738,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P2.S4.T5 | Kill-and-resume test | — | todo |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Resume*"`. Tests: kill mid-Stage then resume continues at the right Task; stale checkpoint refused with message; conflicting memory entries flagged.
-**Out of scope:** long-term memory across projects.
+**Out of scope:** long-term memory across projects; plugging the memory into StageRunner and the CLI (a later Stage); the caller computes the plan and file hashes.
 
 ---
 

@@ -1251,3 +1251,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (606 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2026-12-31 | P2.S4 (contract) | claude-code (hand-written planning, not Stage code)
+- Action: wrote contracts/P2.S4.json (new package harness/memory: Checkpoint, CheckpointStore, ResumePlanner + test; all new files, nothing read). Added to the plan's out-of-scope text: plugging the memory into StageRunner/CLI is a later Stage; caller computes hashes. Human approved; committing and starting the run.
+- Files changed: contracts/P2.S4.json, PLAN.md, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon: BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: kill-and-resume is simulated (new objects on same folder plus broken leftover files), not a real process kill. Proposed (not yet approved) a later Stage P2.S10 to plug policy and memory into the real run.
