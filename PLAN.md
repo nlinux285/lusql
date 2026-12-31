@@ -731,11 +731,11 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S4.T1 | Checkpoint after every Task (state, files touched, test result, time, source) | `state/` | todo |
-| P2.S4.T2 | Selective retrieval: load only what the current Stage needs | — | todo |
-| P2.S4.T3 | Stale/conflict rejection (e.g. checkpoint older than `PLAN.md`/code hash) | — | todo |
-| P2.S4.T4 | Exclusion rules: no secrets or irrelevant data in memory | — | todo |
-| P2.S4.T5 | Kill-and-resume test | — | todo |
+| P2.S4.T1 | Checkpoint after every Task (state, files touched, test result, time, source) | `state/` | done |
+| P2.S4.T2 | Selective retrieval: load only what the current Stage needs | — | done |
+| P2.S4.T3 | Stale/conflict rejection (e.g. checkpoint older than `PLAN.md`/code hash) | — | done |
+| P2.S4.T4 | Exclusion rules: no secrets or irrelevant data in memory | — | done |
+| P2.S4.T5 | Kill-and-resume test | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Resume*"`. Tests: kill mid-Stage then resume continues at the right Task; stale checkpoint refused with message; conflicting memory entries flagged.
 **Out of scope:** long-term memory across projects; plugging the memory into StageRunner and the CLI (a later Stage); the caller computes the plan and file hashes.

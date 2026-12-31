@@ -1258,3 +1258,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon: BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: kill-and-resume is simulated (new objects on same folder plus broken leftover files), not a real process kill. Proposed (not yet approved) a later Stage P2.S10 to plug policy and memory into the real run.
+
+### 2026-12-31 15:19 | P2.S4 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All three classes and the test class are new files in the requested package, and they follow the interface: validation, exclusion and redaction, atomic tmp-then-move save, selective stage loading, and the (a)-(e) resume rules in order. The test covers every scenario listed in the request with real assertions, none weakened or disabled, and the gate was green.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/memory/CheckpointStore.java, harness/src/test/java/com/algebra/lusql/harness/memory/P2S4ResumeTest.java, harness/src/main/java/com/algebra/lusql/harness/memory/Checkpoint.java, harness/src/main/java/com/algebra/lusql/harness/memory/ResumePlanner.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S4).
+
+### 2026-12-31 15:19 | P2.S4 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-151141.jsonl, Stage report reports/P2.S4-run-20261231-151141.md. Totals from the trace: 81279 tokens, $0.7444.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S4 (my checks) | claude-code
+- Action: read CheckpointStore and ResumePlanner fully (rules a-e in the contracted order, atomic tmp-then-move save, exclusion and redaction, selective loading); full build.
+- Files changed: PLAN.md (T1-T5 done by hand), LOG.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon: BUILD SUCCESSFUL, 616 tests, 0 failed, 0 skipped; P2S4ResumeTest 10 tests. Harness run: gate green first try, reviewer yes, $0.7444 per its report (trace traces/run-20261231-151141.jsonl).
+- Attempts: 1
+- Decisions or deviations: none. The kill is simulated, and the memory is not yet plugged into StageRunner (stated as out of scope). Awaiting the human's approval.
+
+### 2026-12-31 16:25 | P2.S4 | human (via harness)
+- Action: Approved P2.S4.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S4 with --approve.
+
+### 2026-12-31 | P2.S4 (approval and commit) | claude-code
+- Action: human approved P2.S4; recorded with --approve (source harness); committing code, trace, report, PLAN.md, LOG.md, approvals. Human asked to draft nothing further now; the session will be continued (next open items: optional Stage P2.S10 to plug policy and memory into the run, then the Phase 2 report, PROGRESS.md entry and --approve P2).
+- Files changed: state/approvals.json, LOG.md
+- Test run: none new (616 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: none.
