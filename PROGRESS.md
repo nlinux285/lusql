@@ -258,3 +258,10 @@ The harness can run a Stage end to end with real models: contract, start guard, 
 - MCP runs in-process (no separate server process); the model's own tools are switched off with `--tools ""`.
 - Not fixed yet: a write phase that says done with nothing written is accepted; the writer has no proper "I am stuck" action; an unreadable model answer is fatal without a retry; the approval desk cannot re-approve a Phase that is already approved (worked around twice with the human's approval).
 - `CLAUDE.md` is still in git history (commit `c7bb79c`); history was not rewritten (question for the lecturer).
+
+### Correction to the Phase 2 report (added 2026-12-31)
+
+- **Cost mismatch was my own mistake, not a harness bug.** A trace is nested: every span line already contains the totals of its children, so adding up all lines counts the same money about three times. For the runs of P2.S3, P2.S9 and P2.S10 the root line equals the sum of the leaf lines exactly, and both equal the total in the Stage report. The cost numbers of the harness are correct.
+- The first run of P2.S3 (green gate, reviewer NO, then crashed at the final log write) cost about $0.51 (sum of its leaf lines), not "about $1".
+- Corrected totals: Phase 2 runs about $17.5, the whole project so far about $19.2 (sum of the root lines of all traces, plus the $0.51 run that has no root line).
+- The row "Trace cost sums differ from the Stage report" in the issues table above is therefore closed.

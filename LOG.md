@@ -1363,3 +1363,17 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (623 tests passed earlier)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2026-12-31 | P2 (cost correction) | claude-code
+- Action: investigated the cost mismatch between trace files and Stage reports (read only). Cause: I summed every line of a nested trace, which counts children several times. Root line = sum of leaf lines = report total for P2.S3, P2.S9, P2.S10. The first P2.S3 run cost about $0.51 (leaf sum), not about $1. Project total about $19.2. Appended a correction to PROGRESS.md.
+- Files changed: PROGRESS.md, LOG.md
+- Test run: none (PowerShell sums over traces/*.jsonl)
+- Attempts: 1
+- Decisions or deviations: no cost-fix Stage is needed.
+
+### 2026-12-31 | P3 (Stage list confirmed) | claude-code
+- Action: the human confirmed the Phase 3 Stage list with five new fix Stages at the top: P3.S4 (every loop action passes the policy), P3.S5 (real kill-and-resume test), P3.S6 (writer honesty: blocked action, refuse empty done), P3.S7 (bad answers retried), P3.S8 (approval desk can re-approve); plus the original P3.S1 to P3.S3. Committing the plan change and the cost correction. No contract is written yet. Human then asked for a read-only size review of Phases 4 to 9 before Phase 4.
+- Files changed: PLAN.md, PROGRESS.md, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests "*StatePlanFile*" --tests "*StateContractFiles*" --no-daemon: BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: a stale checkpoint is ignored, not enforced, in P3.S5 (reason in the plan). No cost-fix Stage (the mismatch was my summing error).

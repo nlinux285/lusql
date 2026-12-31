@@ -777,10 +777,87 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Stages:**
 | ID | Stage | Goal |
 |----|-------|------|
+| P3.S4 | Every loop action passes the policy | `run_test` is checked by the policy and can run only the contract's fixed command (fix group, runs first) |
+| P3.S5 | Real kill-and-resume test | A child process is really killed while saving checkpoints; the restart resumes correctly (fix group) |
+| P3.S6 | Writer honesty | A `blocked` action (instead of misusing the dispute) and "done" with nothing written is refused (fix group) |
+| P3.S7 | Bad answers are retried | An unreadable model answer is retried up to 2 times before the run stops (fix group) |
+| P3.S8 | Approval desk can re-approve | After a rejection a Phase or Stage can be approved again without editing files by hand (fix group) |
 | P3.S1 | Model routing | Policy + small controlled comparison + fallback/escalation |
 | P3.S2 | Reusable skill and trigger | Package the "run stage gate and log" workflow |
 | P3.S3 | Evaluation set and observability | Frozen set v1, scoring rules, metrics |
 
+### Stage P3.S4: Every loop action passes the policy
+**In plain words.** The security desk checks file reads and writes, but the action "run the tests" uses its own fixed command outside it. This Stage sends that action through the policy too and makes sure the command is always the one in the approved contract, never one chosen by the AI.
+
+**Goal:** All actions of the agent loop are checked by the policy.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S4.T1 | Check the `run_test` action with the policy (kind RUN_TEST) and refuse it if the policy says no | `harness/runtime/` | todo |
+| P3.S4.T2 | The test command is taken only from the contract; add a record of it in the trace | `harness/runtime/`, `harness/gate/` | todo |
+| P3.S4.T3 | Tests: a run_test with another command is refused; the normal run still works | — | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S4*"`. Expected: all green.
+**Out of scope:** human prompts during a run; other tools.
+
+### Stage P3.S5: Real kill-and-resume test
+**In plain words.** The kill in the P2.S4 test was pretended. This Stage starts a real second program that saves checkpoints, kills it in the middle, and checks that the restart continues correctly and finds no broken file.
+
+**Goal:** Resume is proven with a real process kill.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S5.T1 | A small helper program (test sources) that saves checkpoints T1..T4 slowly | `harness/src/test/` | todo |
+| P3.S5.T2 | A test that starts it as a child process, kills it mid-way, then resumes with the planner | `harness/memory/` | todo |
+| P3.S5.T3 | A stale checkpoint after a killed run is refused with a message | — | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S5*"`. Expected: all green; the child process really ends by being killed.
+**Out of scope:** resuming a killed model call; blocking a run on a stale checkpoint (a stale checkpoint is ignored and the run starts fresh, because nothing is skipped yet).
+
+### Stage P3.S6: Writer honesty
+**In plain words.** Today the AI has no honest way to say "I am stuck", so it misuses the test dispute, and it can say "done" without having written anything. This Stage adds a `blocked` action (the run stops and the reason is reported) and refuses "done" when nothing was written.
+
+**Goal:** The writer can say it is stuck, and cannot fake being finished.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S6.T1 | New action `blocked` with a reason; the run stops with that reason in the report | `harness/runtime/` | todo |
+| P3.S6.T2 | "done" with no file written is refused (the writer is told and may continue) | `harness/runtime/` | todo |
+| P3.S6.T3 | Prompt text explains the `blocked` action; tests for both | `harness/runtime/` | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S6*"`. Expected: all green.
+**Out of scope:** the test dispute flow itself.
+
+### Stage P3.S7: Bad answers are retried
+**In plain words.** If the model answers with plain text instead of one JSON action, the run stops at once (this cost a run in P2.S7). This Stage asks again, up to 2 times, and only then stops.
+
+**Goal:** One garbled answer no longer ends a run.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S7.T1 | Retry an unreadable answer up to 2 times with a short reminder, counted in the run limits | `harness/runtime/` | todo |
+| P3.S7.T2 | Tests: one bad answer then a good one works; three bad answers stop the run with a clear message | — | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S7*"`. Expected: all green.
+**Out of scope:** changing the model or the prompt wording.
+
+### Stage P3.S8: Approval desk can re-approve
+**In plain words.** After a Phase or Stage is rejected, or a new Stage is added, the desk sometimes answers "already approved" and a file had to be edited by hand once. This Stage makes a second approval after a rejection work through the desk.
+
+**Goal:** No hand edit of `state/approvals.json` is ever needed.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S8.T1 | After a rejection (or a new Stage in an approved Phase) the Phase can be approved again; the old approval stays in the history | `harness/approval/` | todo |
+| P3.S8.T2 | Tests: reject then approve works; approving twice without a reason is still refused | — | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S8*"`. Expected: all green.
+**Out of scope:** the start guard rules.
 ### Stage P3.S1: Model routing
 **In plain words.** AI models come in sizes: **strong** (smart, slower, costs more), **mid**, **light** (fast, cheap). **Routing** = choosing the size per job: a light model writes documentation; a strong one handles the tricky precedence rules in the parser. **Escalation** = a job failed on a mid model, so retry it on a strong one (and log that). **Fallback** = the chosen model is unavailable, so use the next best. We also run the same 3 to 5 toy tasks on different models and record "correct? how long? how much?" in `docs/routing.md`. Whether Claude Code lets us pick a model per call is something I will verify first, not assume.
 
