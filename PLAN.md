@@ -597,6 +597,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P2.S1 | Tool gateway | Schema-validated, least-privilege tools |
 | P2.S2 | MCP server | A narrow MCP server: the protocol (JSON-RPC) in front of the existing gateway; it has no tools of its own |
 | P2.S5 | MCP client and its protections | The controller uses the server through the gateway, with timeouts, size limits, hostile-result handling and a trust-boundary document (split from P2.S2, numbered S5 because IDs are never reused; it runs right after P2.S2) |
+| P2.S7 | MCP keeps the tool error class | The server tells the client whether a refused call was DENIED or FAILED, so the client stops guessing from the words in the message (added after P2.S6 run 1 failed; it must run before the P2.S6 re-run) |
 | P2.S6 | Connect the agent loop to the gateway | The agent loop sends every tool call through the MCP client and the gateway; prove it is the only door (Q8) |
 | P2.S3 | Policy and human approval | Auto/approve/deny/escalate; injection and cancellation tests |
 | P2.S4 | Durable memory and resume | Checkpoints, provenance, stale rejection |
@@ -644,8 +645,24 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpClient*" --no-daemon`. Tests: round trip works; a slow server is cancelled at the timeout and the next call still works; an oversized result is cut; a hostile result is handed on as wrapped data and cannot close the wrapper early; broken answers and wrong ids never crash the client.
 **Out of scope:** connecting the agent loop (P2.S6), a separate server process, third-party MCP servers (needs approval, Q3).
+### Stage P2.S7: MCP keeps the tool error class
+**In plain words.** When the security desk (gateway) says "no", the answer travels back through the order window (server) and the waiter (client). Today the server sends only the words of the message, and the waiter *guesses* "this was a refusal" if the words look like one. A refusal such as "agent X may not write file Y" has no such words, so the waiter treated it as an ordinary failure. In P2.S6 run 1 that made a forbidden write non-fatal: the model could just try again. This small Stage fixes it at the root: the server adds a label to the answer (`DENIED` or `FAILED`) and the waiter trusts the label. If a label is missing, the old guess still works as a fallback. It was added on 2026-12-31 with the human's approval (option A after the red P2.S6 run 1). It changes two existing files from Phase 2 (`McpServer.java`, `McpClient.java`) and nothing else.
+
+**Goal:** A refused tool call keeps its DENIED or FAILED class from the gateway to the client.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P2.S7.T1 | Server adds `_meta.errorClass` (`DENIED` or `FAILED`) to error results | `harness/mcp/McpServer.java` | todo |
+| P2.S7.T2 | Client trusts `errorClass` and falls back to the old text rule when it is missing | `harness/mcp/McpClient.java` | todo |
+| P2.S7.T3 | Tests: policy refusal, tool-made refusal, failure, throwing tool, missing or odd label, and one end-to-end case | new `*ErrorClass*` test classes | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpServer*" --tests "*McpClient*" --no-daemon`. All earlier MCP tests (35) must stay green unchanged, plus the new ones.
+**Out of scope:** the agent loop and `GatewayFiles` (P2.S6), the files left by the red P2.S6 run, docs.
 ### Stage P2.S6: Connect the agent loop to the gateway
 **In plain words.** Until now the gateway (P2.S1), the MCP server (P2.S2) and the MCP client (P2.S5) are built and tested but not used: the agent loop still uses its own file class, `ProjectFiles`. This Stage changes the head chef's hands: file reading and file writing now go through the waiter (client), the order window (server) and the security desk (gateway). What I found when I read the loop (2026-12-31): the model already runs with its own tools switched off (`--tools ""`, tested in P1), so it can only *ask* in text, and the loop already guards paths and allowed files itself. So this Stage does not make an unsafe system safe; it makes the gateway the single rulebook, with the same behavior as before (a forbidden request still stops the run at once). It adds only a small interface (`FileAccess`) so the loop can use either hands, plus a new gateway-backed version. It is the only Phase 2 Stage that changes existing working code, so its full regression run is the gate: the whole harness test set must stay green. Added on 2026-12-31 with the human's approval. Not in this Stage: the `run_test` action keeps the loop's own fixed test command (the gateway test tool takes a filter, not a full command); we can route it later as its own Stage.
+
+**Status note (2026-12-31).** Run 1 stopped red at the token limit; the 4 failing new tests exposed two gaps: a gateway refusal was not recognised as DENIED (fixed first by P2.S7) and a path with a backslash was accepted by the gateway but refused by `ProjectFiles` (the re-run contract will copy the old plain-path rule into `GatewayFiles`). The files written by run 1 stay in the working tree for the re-run. P2.S6 now depends on P2.S7.
 
 **Goal:** The loop's file reads and writes go through the gateway, behave as before, and a test shows forbidden requests are refused.
 **Owner:** harness-agent (strong) · budget 3 / 45.

@@ -624,3 +624,31 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: this Stage changes existing code, so after the run I rebuild the installed harness (`installDist`) and do a real small-Stage run through the new route before asking for approval. Task statuses stay todo until the run is checked.
+
+### 2026-12-31 12:56 | P2.S6 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_WRITE_PHASE). the write phase did not finish: the token limit of 500000 was reached
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/runtime/AgentLoop.java, harness/src/main/java/com/algebra/lusql/harness/connect/GatewayFiles.java, harness/src/test/java/com/algebra/lusql/harness/connect/ConnectLoopTest.java, harness/src/main/java/com/algebra/lusql/harness/gate/BoundedFix.java, harness/src/main/java/com/algebra/lusql/harness/runtime/FileAccess.java, harness/src/test/java/com/algebra/lusql/harness/connect/ConnectGatewayFilesTest.java, harness/src/main/java/com/algebra/lusql/harness/runtime/ProjectFiles.java
+- Test run: the gate was not run
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2026-12-31 12:56 | P2.S6 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-124730.jsonl, Stage report reports/P2.S6-run-20261231-124730.md. Totals from the trace: 501578 tokens, $4.0516.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S6 (run 1, red, my analysis) | Claude Code (Sonnet 5.5), by hand
+- Action: Run 1 of P2.S6 (run-20261231-124730) stopped with STOPPED_WRITE_PHASE: the token limit of 500,000 was reached (501,578 tokens, 520 s, $4.0516). The writer wrote all 7 planned files (FileAccess, ProjectFiles, AgentLoop, BoundedFix, GatewayFiles, 2 new test classes) and ran the test twice, but never said done. Each round re-sent about 28,000 tokens of history (4 large files were read first), so about 18 rounds used the whole budget. I did not write or fix any code. Read-only check of the last test results: 521 harness tests, 4 failed, all 4 in the NEW Connect tests; all 510 earlier harness tests passed with the rewritten ProjectFiles, AgentLoop and BoundedFix.
+- Files changed: `LOG.md` (no code by me). The harness left the 3 changed existing files and the new files in the working tree, uncommitted.
+- Test run: none by me; the writer's last gate run showed the 4 failures.
+- Attempts: 1 run
+- Decisions or deviations: Root cause of the failures is a real design gap, not bad luck. (1) A denied write by policy ("agent X may not write Y") reaches the client as a plain failed result, because the P2.S5 client decides "denied" only by looking for words like "may not use" in the text. So GatewayFiles throws IOException (non-fatal) instead of ActionException (fatal): a forbidden write no longer stops the run. This is the weak spot I noted in the P2.S5 report. (2) A path with a backslash (src\x.txt) is refused by ProjectFiles but accepted by the gateway path guard. Waiting for the human's decision (fix the root cause in a new Stage row, or another way).
+
+### 2026-12-31 | P2.S7 (new Stage row and contract) | Claude Code (Sonnet 5.5), by hand
+- Action: With the human's approval (option A after the red P2.S6 run 1): added Stage P2.S7 "MCP keeps the tool error class" to `PLAN.md` (placed before P2.S6) and wrote `contracts/P2.S7.json`. The server adds `_meta.errorClass` (DENIED or FAILED) to refused or failed tool results; the client trusts it and falls back to the old words-in-the-text rule when it is missing. Scope: `McpServer.java`, `McpClient.java` and 2 new test classes only (strong writer, 25 minutes, 3 attempts, Stage test `*McpServer*` and `*McpClient*`). P2.S6 now depends on P2.S7; its re-run contract will be updated afterwards (copy the plain-path rule into GatewayFiles, tell the writer its files already exist).
+- Files changed: `PLAN.md`, `contracts/P2.S7.json`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: The files written by the red P2.S6 run 1 (3 changed existing files, new `connect/` files, `FileAccess.java`) and the P2.S6 trace and report stay uncommitted in the working tree and are NOT part of this commit. The real run of P2.S7 starts after this commit.
