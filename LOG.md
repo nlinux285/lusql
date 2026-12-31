@@ -777,3 +777,25 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpServer*" --tests "*McpClient*" --no-daemon` -> BUILD SUCCESSFUL (50 tests, 0 failed)
 - Attempts: 1 run so far
 - Decisions or deviations: Only LOG.md is committed now; the P2.S7 code, the P2.S6 files and the traces and reports stay uncommitted until the Stages are approved. A later Stage row should give the writer a proper "blocked" action instead of `dispute_test`.
+
+### 2026-12-31 13:11 | P2.S7 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_WRITE_PHASE). the write phase did not finish: the model's answer cannot be used: model answer is not valid JSON: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 1 column 6 path $
+  See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+- Files changed: harness/src/test/java/com/algebra/lusql/harness/mcp/McpServerErrorClassTest.java
+- Test run: the gate was not run
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2026-12-31 13:11 | P2.S7 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-131037.jsonl, Stage report reports/P2.S7-run-20261231-131037.md. Totals from the trace: 70379 tokens, $0.5417.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S7 (run 2 red, contract tightened) | Claude Code (Sonnet 5.5), by hand
+- Action: Run 2 of P2.S7 (run-20261231-131037, 47.6 s, 70,379 tokens, $0.5417) stopped with STOPPED_WRITE_PHASE: after reading 3 files and rewriting one test file, the model's next answer was plain text and not a JSON action ("model answer is not valid JSON"); the loop treats this as fatal and does not retry. I did not write or fix any code. Read-only check: `*McpServer*` and `*McpClient*` -> 50 tests, 0 failed, 0 skipped; the code files are unchanged since my earlier 32-line diff check. With the human's approval I added an "IMPORTANT, READ FIRST" rule to `contracts/P2.S7.json`: all four files already exist and pass, do not read or rewrite them, first action `run_test`, then `done`, and every answer must be exactly one JSON action. Then re-run P2.S7.
+- Files changed: `contracts/P2.S7.json`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: New weakness for the later robustness Stage row: an unreadable model answer is fatal with no retry. Full list now: approval-desk re-approval deadlock, "done" with nothing written, no "blocked" action (dispute_test misuse), reviewer budget cuts code, unreadable answer is fatal.
