@@ -778,14 +778,14 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | ID | Stage | Goal |
 |----|-------|------|
 | P3.S9 | Edit by replacement | A new edit_file action (replace one exact piece of text) so later Stages need not rewrite whole big files (added after the size review of Phases 4 to 11; runs first) |
+| P3.S1 | Model routing | Policy + small controlled comparison + fallback/escalation |
+| P3.S2 | Reusable skill and trigger | Package the "run stage gate and log" workflow |
+| P3.S3 | Evaluation set and observability | Frozen set v1, scoring rules, metrics |
 | P3.S4 | Every loop action passes the policy | `run_test` is checked by the policy and can run only the contract's fixed command (fix group, runs first) |
 | P3.S5 | Real kill-and-resume test | A child process is really killed while saving checkpoints; the restart resumes correctly (fix group) |
 | P3.S6 | Writer honesty | A `blocked` action (instead of misusing the dispute) and "done" with nothing written is refused (fix group) |
 | P3.S7 | Bad answers are retried | An unreadable model answer is retried up to 2 times before the run stops (fix group) |
 | P3.S8 | Approval desk can re-approve | After a rejection a Phase or Stage can be approved again without editing files by hand (fix group) |
-| P3.S1 | Model routing | Policy + small controlled comparison + fallback/escalation |
-| P3.S2 | Reusable skill and trigger | Package the "run stage gate and log" workflow |
-| P3.S3 | Evaluation set and observability | Frozen set v1, scoring rules, metrics |
 
 ### Stage P3.S9: Edit by replacement
 **In plain words.** Today the writer can only rewrite a whole file. Later Stages change big existing files (parser, binder, executor), and rewriting a 20,000-character file for a three-line change burns the writer's budget (this stopped P2.S6). This Stage adds an `edit_file` action: "in this file, replace this exact text by that text". It must find the old text exactly once, otherwise it refuses, and it goes through the same file door and policy as a write.
@@ -801,6 +801,56 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **How to test this Stage:** `.\gradlew.bat test --tests "*P3S9*"` → all green.
 **Out of scope:** changing how the test lock or the gate work.
+### Stage P3.S1: Model routing
+**In plain words.** AI models come in sizes: **strong** (smart, slower, costs more), **mid**, **light** (fast, cheap). **Routing** = choosing the size per job: a light model writes documentation; a strong one handles the tricky precedence rules in the parser. **Escalation** = a job failed on a mid model, so retry it on a strong one (and log that). **Fallback** = the chosen model is unavailable, so use the next best. We also run the same 3 to 5 toy tasks on different models and record "correct? how long? how much?" in `docs/routing.md`. Whether Claude Code lets us pick a model per call is something I will verify first, not assume.
+
+**Goal:** Each role/task type maps to a model tier by written policy, with fallback.
+**Owner:** harness-agent (strong) · budget 3 / 20.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S1.T1 | Routing table (role × difficulty → tier) in a config file | `harness/` | todo |
+| P3.S1.T2 | Escalation: after failed attempt, retry on stronger tier and log it | — | todo |
+| P3.S1.T3 | Fallback when a model is unavailable | — | todo |
+| P3.S1.T4 | Small comparison on 3–5 fixed toy tasks (correctness, tool use, cost, latency) recorded in `docs/routing.md` | model service | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Routing*"`. Tests: hard task routes strong; failure escalates once and is logged; unavailable model falls back. Comparison table exists with numbers.
+**Out of scope:** large benchmarks.
+
+### Stage P3.S2: Reusable skill and trigger
+**In plain words.** A **skill** is a saved recipe you can run again. Ours is `stage-gate`: run this Stage's test, run all earlier tests, write the `LOG.md` entry, update the status in `PLAN.md`. You would otherwise do these by hand after every Stage. **Idempotent** = running it twice has the same effect as once: the second run must not add a duplicate log entry. The **trigger** is how it starts: here, a command such as `stage-gate P4.S1`.
+
+**Goal:** One repeated workflow packaged, versioned, tested and triggerable.
+**Owner:** harness-agent (mid) · budget 3 / 15.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S2.T1 | Skill `stage-gate`: run Stage test + regression, write LOG entry, update PLAN status | `harness/skills/` | todo |
+| P3.S2.T2 | Version number + changelog + tests | — | todo |
+| P3.S2.T3 | Trigger: explicit command (and optional CI/scheduled run if approved) | — | todo |
+| P3.S2.T4 | Idempotency: second run adds no duplicate LOG entry | — | todo |
+| P3.S2.T5 | Failure notification + manual recovery notes | docs | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Skill*"` → run twice, same result, one LOG entry; failure produces notice.
+**Out of scope:** external schedulers (network → approval).
+
+### Stage P3.S3: Evaluation set and observability
+**In plain words.** An **evaluation set** is a fixed exam for the *harness*: at least 10 small tasks, including nasty ones (for example a task that contains an injection attempt). The **scoring rules are written before anything is run**, so we cannot adjust them to flatter the results. **Frozen** = we store a fingerprint (a *hash*) of the exam; if anyone edits a task, the fingerprint changes and it is flagged, and a new version `v2` is needed. Because AI answers vary, the runner repeats the exam **N times** (say 5) and reports averages: success rate, retries, time and cost. **Observability** means "you can see what happened": the traces from P1.S4 feed these numbers.
+
+**Goal:** Fixed tasks + scoring that measure result and agent behaviour.
+**Owner:** test-agent (strong) + harness-agent · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S3.T1 | Evaluation set v1: ≥10 fixed tasks (incl. adversarial and metamorphic cases) | `harness/eval/v1/` | todo |
+| P3.S3.T2 | Scoring rules written **before** any run: task success, policy compliance, retries, iterations, cost, latency | docs | todo |
+| P3.S3.T3 | Freeze: store content hash; any change needs a new version `v2` | — | todo |
+| P3.S3.T4 | Repeat-run runner (N trials) + metrics report + regression thresholds | — | todo |
+| P3.S3.T5 | Failure-analysis template | docs | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Eval*"`. Tests: editing a v1 task changes the hash and is flagged; scorer output matches hand-computed example; N-trial runner aggregates correctly.
+**Out of scope:** running the real evaluation (P11.S4).
+
 ### Stage P3.S4: Every loop action passes the policy
 **In plain words.** The security desk checks file reads and writes, but the action "run the tests" uses its own fixed command outside it. This Stage sends that action through the policy too and makes sure the command is always the one in the approved contract, never one chosen by the AI.
 
@@ -873,56 +923,6 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S8*"`. Expected: all green.
 **Out of scope:** the start guard rules.
-### Stage P3.S1: Model routing
-**In plain words.** AI models come in sizes: **strong** (smart, slower, costs more), **mid**, **light** (fast, cheap). **Routing** = choosing the size per job: a light model writes documentation; a strong one handles the tricky precedence rules in the parser. **Escalation** = a job failed on a mid model, so retry it on a strong one (and log that). **Fallback** = the chosen model is unavailable, so use the next best. We also run the same 3 to 5 toy tasks on different models and record "correct? how long? how much?" in `docs/routing.md`. Whether Claude Code lets us pick a model per call is something I will verify first, not assume.
-
-**Goal:** Each role/task type maps to a model tier by written policy, with fallback.
-**Owner:** harness-agent (strong) · budget 3 / 20.
-**Tasks:**
-| ID | Task | Resources | Status |
-|----|------|-----------|--------|
-| P3.S1.T1 | Routing table (role × difficulty → tier) in a config file | `harness/` | todo |
-| P3.S1.T2 | Escalation: after failed attempt, retry on stronger tier and log it | — | todo |
-| P3.S1.T3 | Fallback when a model is unavailable | — | todo |
-| P3.S1.T4 | Small comparison on 3–5 fixed toy tasks (correctness, tool use, cost, latency) recorded in `docs/routing.md` | model service | todo |
-
-**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Routing*"`. Tests: hard task routes strong; failure escalates once and is logged; unavailable model falls back. Comparison table exists with numbers.
-**Out of scope:** large benchmarks.
-
-### Stage P3.S2: Reusable skill and trigger
-**In plain words.** A **skill** is a saved recipe you can run again. Ours is `stage-gate`: run this Stage's test, run all earlier tests, write the `LOG.md` entry, update the status in `PLAN.md`. You would otherwise do these by hand after every Stage. **Idempotent** = running it twice has the same effect as once: the second run must not add a duplicate log entry. The **trigger** is how it starts: here, a command such as `stage-gate P4.S1`.
-
-**Goal:** One repeated workflow packaged, versioned, tested and triggerable.
-**Owner:** harness-agent (mid) · budget 3 / 15.
-**Tasks:**
-| ID | Task | Resources | Status |
-|----|------|-----------|--------|
-| P3.S2.T1 | Skill `stage-gate`: run Stage test + regression, write LOG entry, update PLAN status | `harness/skills/` | todo |
-| P3.S2.T2 | Version number + changelog + tests | — | todo |
-| P3.S2.T3 | Trigger: explicit command (and optional CI/scheduled run if approved) | — | todo |
-| P3.S2.T4 | Idempotency: second run adds no duplicate LOG entry | — | todo |
-| P3.S2.T5 | Failure notification + manual recovery notes | docs | todo |
-
-**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Skill*"` → run twice, same result, one LOG entry; failure produces notice.
-**Out of scope:** external schedulers (network → approval).
-
-### Stage P3.S3: Evaluation set and observability
-**In plain words.** An **evaluation set** is a fixed exam for the *harness*: at least 10 small tasks, including nasty ones (for example a task that contains an injection attempt). The **scoring rules are written before anything is run**, so we cannot adjust them to flatter the results. **Frozen** = we store a fingerprint (a *hash*) of the exam; if anyone edits a task, the fingerprint changes and it is flagged, and a new version `v2` is needed. Because AI answers vary, the runner repeats the exam **N times** (say 5) and reports averages: success rate, retries, time and cost. **Observability** means "you can see what happened": the traces from P1.S4 feed these numbers.
-
-**Goal:** Fixed tasks + scoring that measure result and agent behaviour.
-**Owner:** test-agent (strong) + harness-agent · budget 3 / 25.
-**Tasks:**
-| ID | Task | Resources | Status |
-|----|------|-----------|--------|
-| P3.S3.T1 | Evaluation set v1: ≥10 fixed tasks (incl. adversarial and metamorphic cases) | `harness/eval/v1/` | todo |
-| P3.S3.T2 | Scoring rules written **before** any run: task success, policy compliance, retries, iterations, cost, latency | docs | todo |
-| P3.S3.T3 | Freeze: store content hash; any change needs a new version `v2` | — | todo |
-| P3.S3.T4 | Repeat-run runner (N trials) + metrics report + regression thresholds | — | todo |
-| P3.S3.T5 | Failure-analysis template | docs | todo |
-
-**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Eval*"`. Tests: editing a v1 task changes the hash and is flagged; scorer output matches hand-computed example; N-trial runner aggregates correctly.
-**Out of scope:** running the real evaluation (P11.S4).
-
 ---
 
 ## Phase 4: Catalog and types (foundation)

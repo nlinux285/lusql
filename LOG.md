@@ -1384,3 +1384,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests "*StatePlanFile*" --tests "*StateContractFiles*" --no-daemon: BUILD SUCCESSFUL; no duplicate Stage IDs
 - Attempts: 1
 - Decisions or deviations: P3.S7 and P3.S8 are the first Stages to drop or merge if time runs short (the human is told first).
+
+### 2026-12-31 | P3.S9 (contract) and Phase 3 order | claude-code (hand-written planning, not Stage code)
+- Action: at the human's approval reordered Phase 3 to P3.S9, P3.S1, P3.S2, P3.S3, P3.S4, P3.S5, P3.S6, P3.S7, P3.S8 (graded work first; the droppable fix Stages S7 and S8 last; S4 and S5 are not to be dropped). Wrote contracts/P3.S9.json: a new EditFileTool in the tool layer (the gateway wraps and changes result text, so the loop cannot read through it and write back), GatewayFiles.edit, new Action.EditFile, parser case, loop case, prompt line; 6 reads, 8 writes, one merged test class; the first run uses the old installed harness.
+- Files changed: PLAN.md, contracts/P3.S9.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests "*StatePlanFile*" --tests "*StateContractFiles*" --no-daemon: BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: risk is higher than for recent Stages (5 existing files rewritten whole, about 16 of 20 rounds planned). If the first run is red I report it and propose a split; nothing is split without the human's approval.
