@@ -470,6 +470,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P1.S2 | Agent runtime loop | The ask-do-observe loop with limits |
 | P1.S3 | Gates and bounded fix | Code that enforces "green or stop" |
 | P1.S4 | Traces and independent review | A flight recorder and a second pair of eyes |
+| P1.S5 | Harness fixes from the first real run | The reviewer sees every file of the Stage, and the writer is told to be economical with rounds |
 
 ### Stage P1.S1: State and contracts
 **Goal:** The controller can read a Stage form and update `PLAN.md` / `LOG.md` without damaging them.
@@ -557,6 +558,19 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **How to test this Stage:** `.\gradlew.bat :harness:test`. The dry run produces a trace file in which child actions point at their parent, plus a Stage report. A reviewer saying "no" blocks "done".
 **Out of scope:** real database Stages.
 
+### Stage P1.S5: Harness fixes from the first real run
+**In plain words.** The first real run (P2.S1) stopped twice and showed two weaknesses in the harness. First, the writer used half of its 20 rounds reading back files it had just written, so it never said "done". Second, the reviewer only saw files written in the current run, so on a re-run where the code already passed it saw nothing and said NO. This Stage fixes both, and is itself built through the harness. It was added as a new Stage row (plan question Q13) with the human's approval on 2026-12-31.
+
+**Goal:** The reviewer is shown every file of the Stage, and the writer is told to be economical with rounds.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P1.S5.T1 | The reviewer is shown all existing files in the Stage's allowed folders, files written in this run first, so an earlier run's work can be reviewed too | `gate/BoundedFix`, `review/Reviewer` | todo |
+| P1.S5.T2 | The write-phase instructions tell the writer how many rounds it has, to write each file once, never to read a file back, to run the test early and to say done as soon as it passes | `gate/BoundedFix` | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*P1S5*" --no-daemon`. New tests, in new test classes with "P1S5" in the name, show that the reviewer prompt contains a file from an earlier run, that written files come first, and that the write-phase prompt contains the round count and the economy rules. All 495 older tests must still pass unchanged.
+**Out of scope:** any change to existing tests, the gate or lock logic, the loop limits, or the contract format.
 ---
 
 ## Phase 2: Harness safety and tools

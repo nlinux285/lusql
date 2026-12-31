@@ -377,3 +377,24 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --no-daemon` - 2 passed
 - Attempts: 0 (a stop in the write phase is not a counted attempt)
 - Decisions or deviations: no harness code was changed; the 9 generated files were not touched by hand; the round limit of 20 stays. The reviewer also sees the working rules because they are in the goal; that is harmless.
+
+### 2026-12-31 00:16 | P2.S1 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_REVIEW_REJECTED). the independent reviewer said NO: No files were shown as written for this Stage, so there is no evidence of the tools package, its tests or their content. The green gate alone cannot confirm that the interface, scope or test quality requirements are met.
+- Files changed: none
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2026-12-31 00:16 | P2.S1 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-001105.jsonl, Stage report reports/P2.S1-run-20261231-001105.md. Totals from the trace: 15095 tokens, $0.0792.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P1.S5 (plan change and contract) | Claude Code (Sonnet 5.5), by hand
+- Action: The second real run of P2.S1 (`traces/run-20261231-001105.jsonl`, $0.0792) ended with the gate GREEN (the 9 kept files compile and pass) but the reviewer said NO, because the reviewer was shown only files written in the current run and the writer, following the tightened contract, wrote nothing. Root causes: (1) the reviewer's evidence was "files written in this run" instead of "files of the Stage"; (2) the writer wasted rounds reading files back (first run). The human chose to fix both through the harness in a new Stage and approved the draft. Added Stage P1.S5 (two Tasks, both todo) to `PLAN.md` as a new Stage row (plan question Q13) and wrote `contracts/P1.S5.json`: the writer may touch only the gate and review packages and their test folders; new test classes must contain P1S5; Stage test `.\gradlew.bat :harness:cleanTest :harness:test --tests "*P1S5*" --no-daemon`; 3 attempts, 25 minutes. P2.S1 stays stopped and unapproved until P1.S5 is done and the installed harness is rebuilt.
+- Files changed: `PLAN.md`, `contracts/P1.S5.json`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` - pass (every contract file is valid, the plan reader still works)
+- Attempts: 1
+- Decisions or deviations: I first wrote a garbled character into one new line of `PLAN.md` (copied from a console display); found it by checking the file, fixed it before the commit. P1.S5 sits in the already approved Phase 1: approving it will probably need `--approve P1` again, to be checked at approval time. The installed program must be rebuilt with `installDist` after P1.S5 (a build step, not a code change). I do not edit any Stage code by hand.
