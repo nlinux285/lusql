@@ -575,3 +575,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (538 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: next is the P2.S5 contract (MCP client), to be shown to the human before it runs.
+
+### 2026-12-31 | P2.S5 (contract and plan edit) | Claude Code (Sonnet 5.5), by hand
+- Action: With the human's approval: wrote `contracts/P2.S5.json` (MCP client, strong writer, writes only under `harness/.../mcp/**`, the matching test folder and `docs/mcp-trust-boundary.md`, 25 minutes, 3 attempts) and updated the P2.S5 block in `PLAN.md`. Design decision (human approved): the client and server talk through an in-memory transport (no separate process); a separate process can be added later. Protections in scope: timeout with cancellation, size limits, hostile-result handling (wrapped as data, fake end marker rewritten), trust-boundary document.
+- Files changed: `contracts/P2.S5.json`, `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: none. The real run of P2.S5 starts after this entry is committed. Task statuses stay todo until the harness run is checked.
