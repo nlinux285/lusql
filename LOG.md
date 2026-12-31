@@ -1342,3 +1342,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (623 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2026-12-31 | P2 (Phase report) | claude-code
+- Action: wrote the Phase 2 entry in PROGRESS.md (summary, how to test, current state, issues, known limits) and a P2 row in its status table. Phase 2 is NOT approved yet; the human decides on --approve P2.
+- Files changed: PROGRESS.md, LOG.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon: 623 tests, 0 failed, 0 skipped; the Phase test commands for tools+MCP, policy+P2S10, resume+redaction each BUILD SUCCESSFUL, 0 failed
+- Attempts: 1
+- Decisions or deviations: costs in the report are estimates from the Stage reports (trace cost sums for P2.S3 and P2.S9 are larger than the report totals and not yet explained).

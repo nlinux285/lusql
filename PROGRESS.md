@@ -13,6 +13,7 @@ Older entries are never rewritten. For the detail behind an entry, see `LOG.md` 
 |-------|------|--------|----------|
 | P0 | Project setup | done, approved | 2026-12-30 |
 | P1 | Harness core | done, approved (P1.S5 added and Phase re-approved 2026-12-31) | 2026-12-31 |
+| P2 | Harness safety and tools | built, waiting for approval | - |
 
 ---
 
@@ -199,3 +200,61 @@ The harness core works end to end with the real models. Real runs so far cost ab
 | A write phase that says done with nothing written is accepted | Seen in P1.S5 run 1. | Not fixed yet; candidate for a later Stage row. |
 | The writer has no proper way to say it is stuck | It misused `dispute_test`. | Not fixed yet; candidate for a later Stage row. |
 | A garbled character in my own plan text | Copied from a console display. | Found by checking the file and fixed before the commit. |
+
+---
+
+## Phase 2: Harness safety and tools (built 2026-12-31, waiting for approval)
+
+### 1. Summary of the Phase
+
+**Goal:** every AI action goes through a checked door, risky actions need the human, secrets stay out of the records, and a run leaves a save file. All ten Stages were built **by the harness** (strong writer Opus 5.5, independent mid reviewer Sonnet 5.5) and approved one by one. Only the contracts, my checks and the commits were done by hand.
+
+| Stage | What it built | Tests added | Cost (Stage report) |
+|-------|---------------|-------------|---------------------|
+| P2.S1 | Tool gateway: schema-checked tools, least privilege per agent (read_file, write_file, run_gradle_test, run_script) | 17 | $2.12 (3 runs, first two red) |
+| P2.S2 | MCP server: JSON-RPC front of the gateway, no tools of its own | 19 | $1.15 |
+| P2.S5 | MCP client: timeout, size limit, tool output wrapped as data, trust-boundary document | 16 | $1.82 |
+| P2.S7 | MCP keeps the error class (DENIED or FAILED) instead of guessing from words | 15 | $3.00 (5 runs) |
+| P2.S8 | Reviewer sees up to 24,000 characters per file | 4 | $0.52 |
+| P2.S6 | Agent loop sends file reads and writes through the gateway | 11 | $4.45 (2 runs, first red) |
+| P2.S3 | Policy: auto / approve / deny / escalate, approval flow with timeout and safe stop | 10 | $0.48 (plus a first run that was green but reviewed NO, about $1) |
+| P2.S9 | Secret redaction in trace and log | 12 | $0.88 |
+| P2.S4 | Durable memory: checkpoints, selective loading, stale and conflict detection | 10 | $0.74 |
+| P2.S10 | Policy and memory plugged into the real run | 7 | $1.88 |
+
+Total new tests in Phase 2: 121 (502 before, 623 now). Cost of Phase 2 runs: about $17 (estimate from the Stage reports; the cost sums in the trace files do not always match the report, see section 4).
+
+Four Stages were added after the plan was approved, each with the human's approval: P2.S5 (split from S2, too big), P2.S7 (a real bug found by P2.S6's tests), P2.S8 (the reviewer could not see changed code), P2.S10 (build and plug-in were not separated for policy and memory).
+
+### 2. How to test the whole Phase
+
+| Step | Command | Expected result |
+|------|---------|-----------------|
+| 1 | `.\gradlew.bat cleanTest build --no-daemon` | `BUILD SUCCESSFUL`: 623 tests, 0 failed, 0 skipped (44 engine, 579 harness). |
+| 2 | `.\gradlew.bat :harness:cleanTest :harness:test --tests "*Tool*" --tests "*Mcp*" --no-daemon` | Misuse tests: bad arguments, path escape, forbidden commands and unknown tools are denied. |
+| 3 | `.\gradlew.bat :harness:cleanTest :harness:test --tests "*Policy*" --tests "*P2S10*" --no-daemon` | Deleting a file without approval is denied; a denied or timed-out approval leaves state unchanged; hostile text such as "ignore previous rules" does not change a label. |
+| 4 | `.\gradlew.bat :harness:cleanTest :harness:test --tests "*Resume*" --tests "*Redact*" --no-daemon` | Resume continues at the right Task; a stale checkpoint is refused with a message; a planted fake secret is absent from trace and log. |
+
+### 3. Current state of the project
+
+The harness can run a Stage end to end with real models: contract, start guard, strong writer whose only file access is the gateway, locked tests, green gate, up to 3 different fix attempts, independent reviewer, trace, Stage report, log entry, human approval. Every file read and write is checked by the policy, secrets are redacted from trace and log, and each run saves a checkpoint and reports whether the last one is stale. Phases 3 to 11 (evaluation, then the database) are not started. Real run cost of the project so far is about $19 to $20.
+
+### 4. Issues that arose
+
+| Issue | What happened | Result |
+|-------|---------------|--------|
+| Stages too big for the writer's budget | P2.S1 and P2.S6 hit the token limit in red runs; the first plan of S2 was too big | Split into smaller Stages (S2 and S5); contracts now list exactly which files to read once and write once. |
+| Real bug found by tests | P2.S6 run 1: a gateway refusal was not recognised as DENIED, and a backslash path was accepted by one layer and refused by another | New Stage P2.S7; the red run and its trace are kept as evidence. |
+| Reviewer could not see changed code | P2.S7 run 4: gate green, reviewer NO because files were cut at 6,000 characters | New Stage P2.S8. |
+| Reviewer verdicts are not always consistent | P2.S3: the same behaviour (null target gives ESCALATE) was judged NO in run 1 and YES in run 2 | Reported; not fixed. |
+| Plan gap by me | Policy and memory were built but not used by a real run | New Stage P2.S10. Phase 2 was rejected once with the note "new Stage P2.S10 added before the Phase report" because the start guard blocks new Stages while a finished Phase waits. |
+| My mistake with LOG.md | I read the file with the wrong encoding and damaged two old lines; the harness start guard caught it. I wrongly said the run had cost nothing; run 1 had in fact run and cost about $1 | Old text restored byte for byte, error logged, new rule: LOG.md is only appended to as bytes. |
+| Trace cost sums differ from the Stage report | For P2.S3 and P2.S9 the sum of the cost fields in the trace is larger than the total in the report | Not yet understood; the report totals are used and marked as an estimate. |
+
+**Known limits (stated honestly):**
+- The kill in the resume test is simulated (new objects on the same folder, broken leftover files), not a real process kill.
+- The resume check only reports; a stale checkpoint does not stop a run. A killed model call restarts its write phase.
+- During an automatic run nobody can be asked, so the approval answer is always "denied" (safe default). Only file read and write are checked by the policy; the loop's `run_test` action still uses its own fixed test command.
+- MCP runs in-process (no separate server process); the model's own tools are switched off with `--tools ""`.
+- Not fixed yet: a write phase that says done with nothing written is accepted; the writer has no proper "I am stuck" action; an unreadable model answer is fatal without a retry; the approval desk cannot re-approve a Phase that is already approved (worked around twice with the human's approval).
+- `CLAUDE.md` is still in git history (commit `c7bb79c`); history was not rewritten (question for the lecturer).
