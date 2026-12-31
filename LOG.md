@@ -1209,3 +1209,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (594 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2026-12-31 | P2.S9 (contract) | claude-code (hand-written planning, not Stage code)
+- Action: wrote contracts/P2.S9.json (SecretRedactor new class; one line changed in TraceWriter, one method in LogWriter; 4 writes). Human approved; committing and starting the run.
+- Files changed: contracts/P2.S9.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests "*StateContractFiles*" --no-daemon: BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: redaction is pattern based only; covers trace and log only (stated in the contract).
