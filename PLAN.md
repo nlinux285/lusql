@@ -603,6 +603,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P2.S3 | Policy and human approval | Auto/approve/deny/escalate; injection and cancellation tests |
 | P2.S9 | Secret redaction | A planted fake secret never appears in trace or log |
 | P2.S4 | Durable memory and resume | Checkpoints, provenance, stale rejection |
+| P2.S10 | Plug policy and memory into the run | The policy and the checkpoints are used by a real run, not only tested |
 
 ### Stage P2.S1: Tool gateway
 **In plain words.** A **tool** is one allowed action. The **gateway** is the single door: every request goes through it, and it checks "is this tool registered? are the arguments valid? is this agent allowed?". *Examples:* `parser-agent` asks to write a file in the `storage/` folder → **denied** (not its folder). An agent asks to write `..\..\Documents\x.txt` → **denied** (outside the project). An agent asks for `run_anything("del *")` → **"unknown tool"**, because that tool does not exist. A **schema** is the description of what a tool accepts, for example `write_file` needs a `path` (text) and `content` (text).
@@ -740,6 +741,21 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Resume*"`. Tests: kill mid-Stage then resume continues at the right Task; stale checkpoint refused with message; conflicting memory entries flagged.
 **Out of scope:** long-term memory across projects; plugging the memory into StageRunner and the CLI (a later Stage); the caller computes the plan and file hashes.
 
+### Stage P2.S10: Plug policy and memory into the run
+**In plain words.** P2.S3 (the rulebook) and P2.S4 (the notebook) exist and are tested, but a real run does not use them yet. This Stage connects them: every file the AI reads or writes is checked by the policy (nobody can be asked during an automatic run, so anything needing approval is refused), and every run writes a checkpoint and reports whether the last one is stale. The policy's "secret" rule is also narrowed, so ordinary code files such as `SecretRedactor.java` are not blocked by mistake. The resume check only reports; it does not stop a run (a stricter rule is a later decision).
+
+**Goal:** A real run uses the policy and the memory.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P2.S10.T1 | Narrow the "secret" rule in PolicyEngine | `harness/policy/` | todo |
+| P2.S10.T2 | Check every file read and write with the policy in GatewayFiles | `harness/connect/` | todo |
+| P2.S10.T3 | Resume check and checkpoint in StageRunner | `harness/orchestrator/` | todo |
+| P2.S10.T4 | Tests for the policy plug and the resume plug | — | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P2S10*"`. Expected: reading `.env` is refused, `SecretRedactor.java` is allowed, the toy Stage leaves `state/checkpoints/P0.S1.T1.json`, a stale checkpoint is reported in the trace but does not stop the run.
+**Out of scope:** making a stale check stop a run; resuming a killed model call in the middle; per-attempt checkpoints; asking a human during a run.
 ---
 
 ## Phase 3: Harness automation and evaluation

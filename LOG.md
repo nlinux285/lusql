@@ -1293,3 +1293,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (616 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2026-12-31 | P2.S10 (row and contract) | claude-code (hand-written planning, not Stage code)
+- Action: at the human's approval added Stage P2.S10 (plug policy and memory into the run) to PLAN.md (table row and Stage block) and wrote contracts/P2.S10.json: narrow the policy's secret rule (SecretRedactor.java was a false positive), check every GatewayFiles read/write with the policy (approver always denies, nobody to ask during a run), resume check and checkpoint in StageRunner (report only, never stops a run; task id = stage.T1). 5 writes, 4 files read.
+- Files changed: PLAN.md, contracts/P2.S10.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon: BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: reason for the Stage: P2.S3 and P2.S4 were built but unused by a real run (my planning gap: build and plug were not separated). Resume check only reports by design; enforcing it is a later decision.
