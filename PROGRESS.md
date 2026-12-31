@@ -12,7 +12,7 @@ Older entries are never rewritten. For the detail behind an entry, see `LOG.md` 
 | Phase | Name | Status | Finished |
 |-------|------|--------|----------|
 | P0 | Project setup | done, approved | 2026-12-30 |
-| P1 | Harness core | built, waiting for approval | 2026-12-30 |
+| P1 | Harness core | done, approved (P1.S5 added and Phase re-approved 2026-12-31) | 2026-12-31 |
 
 ---
 
@@ -163,3 +163,39 @@ AAIA/
 - Q8: Claude Code may bring its own tools and bypass the gateway. To be proven in P2.S1.
 - The test lock is per file: new tests must go in new files, and adding a method to an existing locked test file counts as an edit.
 - `traces/` and `reports/` are written into the project folder by real runs; I plan to keep them in git as evidence (run state, dispute and log checkpoint files stay ignored).
+
+---
+
+## Phase 1 addendum: Stage P1.S5 (added and approved 2026-12-31)
+
+### 1. Summary of the addition
+
+After Phase 1 was approved, the first real runs of the harness (P2.S1, three runs, and P1.S5 itself) showed three weaknesses. P1.S5 was added as a new Stage row (plan question Q13) with the human's approval and built through the harness by the strong writer (Opus 5.5) and checked by the mid reviewer (Sonnet 5.5).
+
+| Weakness found | Fix (P1.S5) |
+|----------------|-------------|
+| The writer spent half of its 20 rounds reading back files it had just written, so it never said done (P2.S1, run 1) | Every prompt carries economy rules: at most 20 rounds, write each file once, never read back, run the test early, say done when it passes. |
+| The reviewer only saw files written in the current run, so on a re-run it saw nothing and said NO (P2.S1, run 2) | The reviewer shows files written in this run first, then every other existing file matching the Stage's allowed folders. |
+| The history cut every earlier result to 8,000 characters, so the writer could not see long files in full and gave up (P1.S5, run 1, `BoundedFix.java` has 17,542 characters) | The limit is now 40,000 characters. |
+
+Run history of P1.S5: run 1 stopped in a test dispute ($0.62), the contract was re-scoped to two small files, run 2 was green on the first run with the reviewer saying yes ($1.04). Commit `8c3cf2e`.
+
+### 2. How to test the addition
+
+| Step | Command | Expected result |
+|------|---------|-----------------|
+| 1 | `.\gradlew.bat :harness:cleanTest :harness:test --tests "*P1S5*" --no-daemon` | 7 tests pass. |
+| 2 | `.\gradlew.bat cleanTest build --no-daemon` | `BUILD SUCCESSFUL`: 519 tests, 0 failed, 0 skipped (44 engine, 458 harness, and 17 tests of the not yet approved P2.S1 `tools` files that are still in the working tree). |
+
+### 3. Current state of the project
+
+The harness core works end to end with the real models. Real runs so far cost about $3.65 in total, and every stop was logged with a trace and a Stage report. P2.S1 has not been approved yet; its 9 files exist in the working tree and passed the gate in an earlier run.
+
+### 4. Issues that arose
+
+| Issue | What happened | Result |
+|-------|---------------|--------|
+| Approval desk deadlock | Approving P1.S5 put the already approved Phase 1 back into "waiting for approval", but `--approve P1` answered "P1 is already approved", and nothing can start while a Phase waits. | One-time manual step with the human's approval: the old `P1` manual-record entry was removed from `state/approvals.json` (it stays in git history), and `--approve P1` then recorded the new approval through the desk. Logged in `LOG.md`. The bug itself is still to be fixed in a later Stage. |
+| A write phase that says done with nothing written is accepted | Seen in P1.S5 run 1. | Not fixed yet; candidate for a later Stage row. |
+| The writer has no proper way to say it is stuck | It misused `dispute_test`. | Not fixed yet; candidate for a later Stage row. |
+| A garbled character in my own plan text | Copied from a console display. | Found by checking the file and fixed before the commit. |

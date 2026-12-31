@@ -484,3 +484,17 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (regression of this change: 519 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: asked the human whether to re-approve Phase 1 including P1.S5.
+
+### 2026-12-31 02:00 | P1 | human (via harness)
+- Action: Approved P1.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P1 with --approve.
+
+### 2026-12-31 | P1 (re-approval) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved Phase 1 again, now including P1.S5. `harness.bat --approve P1` first answered "error: P1 is already approved" while the run state still said Phase 1 was waiting for approval (a deadlock: nothing can start while a Phase waits). With the human's explicit approval of "option 1", I removed the old `P1` entry (source `manual-record`, 2026-12-30) from `state/approvals.json` by hand, checked that the other 9 approvals were intact, and ran `harness.bat --approve P1` again: "Phase P1 approved. The next Phase may start." The new entry has source `harness`. Added the Phase 1 addendum to `PROGRESS.md` and set the P1 row of its status table to done, approved.
+- Files changed: `state/approvals.json`, `PROGRESS.md`, `LOG.md`
+- Test run: none (documentation and approval record); the approval desk output is quoted above.
+- Attempts: 1
+- Decisions or deviations: the desk bug (approving the last Stage of an already approved Phase reopens the Phase and then refuses to approve it) is not fixed; it is a candidate for a later Stage row together with "done with nothing written is accepted" and "the writer cannot say it is stuck". This was a one-time manual step outside the harness.
