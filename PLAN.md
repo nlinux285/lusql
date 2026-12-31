@@ -625,8 +625,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S2.T1 | JSON-RPC server: `initialize`, `ping`, `tools/list`, `tools/call`, correct error codes for bad JSON, bad request, unknown method and bad params, and a loop over input and output streams | `harness/mcp/` | todo |
-| P2.S2.T2 | Menu and calls through the gateway: only tools the agent may use are listed, every call goes through the registry, denied and failed calls come back as error results, every result is cut at a size limit | `harness/mcp/`, gateway | todo |
+| P2.S2.T1 | JSON-RPC server: `initialize`, `ping`, `tools/list`, `tools/call`, correct error codes for bad JSON, bad request, unknown method and bad params, and a loop over input and output streams | `harness/mcp/` | done |
+| P2.S2.T2 | Menu and calls through the gateway: only tools the agent may use are listed, every call goes through the registry, denied and failed calls come back as error results, every result is cut at a size limit | `harness/mcp/`, gateway | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpServer*" --no-daemon`. Tests: initialize and tool list work; the menu shows only allowed tools; a call round-trips; a denied tool never runs; unknown tool, bad arguments, broken JSON and unknown method give the right error and never crash the server; an oversized result is cut at the limit.
 **Out of scope:** the client (P2.S5), connecting the agent loop (P2.S6), third-party MCP servers (needs approval, Q3), any change to existing classes.

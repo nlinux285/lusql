@@ -540,3 +540,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
 - Attempts: 1 (the first script wrote nothing because the shell was in the wrong folder; redone)
 - Decisions or deviations: P2.S5 and P2.S6 contracts are written later, after the output of the Stage before them is known. The real run of P2.S2 starts after this entry is committed.
+
+### 2026-12-31 01:54 | P2.S2 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: The visible code stays within the interface and scope: only new files in the mcp package, standard library plus Gson, no existing classes changed. The tests are substantive and cover the requested cases, and the gate was green. Parts of McpServer.java and the gateway test were cut off in the display, so the tool-call mapping and the truncation logic could not be checked directly.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/mcp/McpStdioLoop.java, harness/src/test/java/com/algebra/lusql/harness/mcp/McpServerProtocolTest.java, harness/src/main/java/com/algebra/lusql/harness/mcp/McpServer.java, harness/src/test/java/com/algebra/lusql/harness/mcp/McpServerGatewayTest.java, harness/src/main/java/com/algebra/lusql/harness/mcp/McpSchema.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S2).
+
+### 2026-12-31 01:54 | P2.S2 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-014600.jsonl, Stage report reports/P2.S2-run-20261231-014600.md. Totals from the trace: 153829 tokens, $1.1488.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S2 (independent check) | Claude Code (Sonnet 5.5), by hand
+- Action: The harness run of P2.S2 finished GREEN (run-20261231-014600, 489 s, 153,829 tokens, $1.1488, first gate green, reviewer yes). I did not write any Stage code. I read the 3 main files and 2 test files in full, ran the Stage tests and the full build, and set P2.S2.T1 and P2.S2.T2 to done in PLAN.md (the harness does not do this).
+- Files changed: `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:cleanTest :harness:test --tests "*McpServer*" --no-daemon` -> 19 tests (7 gateway, 12 protocol), 0 failed, 0 skipped. `.\gradlew.bat cleanTest build --no-daemon` -> BUILD SUCCESSFUL, 538 tests, 0 failed, 0 skipped (519 before + 19 new).
+- Attempts: 1
+- Decisions or deviations: none from the contract. Notes: the reviewer said parts of McpServer.java were cut off in its view (its 30,000-character budget), so my own full read matters here (known weakness, later Stage row). Calling a tool that exists but is not allowed for the agent gives a "denied" result, which tells the caller the tool exists; accepted. Waiting for the human's approval.
+
+### 2026-12-31 13:18 | P2.S2 | human (via harness)
+- Action: Approved P2.S2.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S2 with --approve.
+
+### 2026-12-31 | P2.S2 (approval and commit) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved P2.S2. Ran `harness.bat --approve P2.S2` ("Stage P2.S2 approved. The next Stage may start."), recorded in `state/approvals.json` with source `harness`. Committed the 3 main files and 2 test files written by the harness, the plan, the log, the approvals file, and the trace and report of the green run.
+- Files changed: `state/approvals.json`, `LOG.md`
+- Test run: none new (538 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: next is the P2.S5 contract (MCP client), to be shown to the human before it runs.
