@@ -533,3 +533,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (519 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: next is the P2.S2 contract, which needs the human's decision on the MCP dependency first (plan question Q3).
+
+### 2026-12-31 | P2.S2 and P2.S5 and P2.S6 (plan change and P2.S2 contract) | Claude Code (Sonnet 5.5), by hand
+- Action: With the human's approval: (1) Q3 decided as option A, a hand-written MCP subset (Java and Gson only, no new dependency). (2) The original P2.S2 was split into P2.S2 (MCP server) and P2.S5 (MCP client and its protections; numbered S5 because the id format cannot hold "S2a"). (3) P2.S2 was re-designed so the server is a thin front for the gateway (menu from the ToolRegistry, every call handed to ToolRegistry.call, no tools of its own) instead of three own tools. (4) New Stage row P2.S6 "Connect the agent loop to the gateway" added, which also proves Q8; its contract will be written and shown to the human before it runs. (5) Wrote `contracts/P2.S2.json` (strong writer, writes only under `harness/.../mcp/**`, 25 minutes, 3 attempts). (6) Deleted an empty stray file `harness/src/main/java/com/algebra/lusql/harness/tools/PLAN.md` that a failed script of mine had created (deleted with the human's approval).
+- Files changed: `PLAN.md`, `contracts/P2.S2.json`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
+- Attempts: 1 (the first script wrote nothing because the shell was in the wrong folder; redone)
+- Decisions or deviations: P2.S5 and P2.S6 contracts are written later, after the output of the Stage before them is known. The real run of P2.S2 starts after this entry is committed.
