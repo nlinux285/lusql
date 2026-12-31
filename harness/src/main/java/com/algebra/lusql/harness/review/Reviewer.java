@@ -40,8 +40,8 @@ import java.util.Set;
  */
 public final class Reviewer implements FinalReview {
 
-    static final int MAX_FILE_CHARS = 6_000;
-    static final int MAX_TOTAL_CHARS = 30_000;
+    static final int MAX_FILE_CHARS = 24_000;
+    static final int MAX_TOTAL_CHARS = 90_000;
     static final int MAX_RETRIES = 2;
 
     private static final Set<String> SKIPPED_FOLDERS =

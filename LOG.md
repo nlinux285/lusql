@@ -1041,3 +1041,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` -> BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: After P2.S8 is approved and committed: rebuild the installed harness (`installDist`, harness code changed), re-run P2.S7 with its files kept, then `git stash pop` for the P2.S6 re-run. The P2.S7 code files, traces and reports of the failed runs stay uncommitted until their Stages are approved. Real cost of all runs so far is about $13.6.
+
+### 2026-12-31 13:40 | P2.S8 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: The visible part of Reviewer.java has MAX_FILE_CHARS = 24_000 and MAX_TOTAL_CHARS = 90_000 as package-private static final ints, and the rest of the visible code looks unchanged. The new P2S8ReviewerTest has real assertions for the constants, a whole 20,000-char file, a 30,000-char file cut with TAIL_NOT_SHOWN absent, and the total-length bound, and the gate passed. The rest of Reviewer.java is cut off in the prompt, so I could not check it myself and am relying on the green gate.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/review/Reviewer.java, harness/src/test/java/com/algebra/lusql/harness/review/P2S8ReviewerTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S8).
+
+### 2026-12-31 13:40 | P2.S8 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-133253.jsonl, Stage report reports/P2.S8-run-20261231-133253.md. Totals from the trace: 71025 tokens, $0.5170.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S8 (independent check) | Claude Code (Sonnet 5.5), by hand
+- Action: The harness run of P2.S8 finished GREEN (run-20261231-133253, 452.5 s, 71,025 tokens, $0.5170, first gate green, reviewer yes). I did not write any Stage code. I read the diff of `Reviewer.java` (exactly 2 lines: `MAX_FILE_CHARS` 6_000 -> 24_000 and `MAX_TOTAL_CHARS` 30_000 -> 90_000) and the new test file `P2S8ReviewerTest.java` in full, ran the Reviewer tests and the full build, and set P2.S8.T1 and T2 to done in PLAN.md (the harness does not do this).
+- Files changed: `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:cleanTest :harness:test --tests "*Reviewer*" --no-daemon` -> 22 tests (4 gate, 3 P1S5, 4 new P2S8, 11 existing), 0 failed, 0 skipped. `.\gradlew.bat cleanTest build --no-daemon` -> BUILD SUCCESSFUL, 573 tests, 0 failed, 0 skipped (554 + 15 from the uncommitted P2.S7 files + 4 new). No existing test file was modified. The P2.S6 files are still parked in the git stash.
+- Attempts: 1
+- Decisions or deviations: none from the contract. Note: this run was still reviewed with the old 6,000-character limit (the installed harness is rebuilt only after approval); the reviewer said it could not see the rest of Reviewer.java and relied on the green gate, which my own diff read covers. After approval: commit P2.S8, rebuild `installDist`, re-run P2.S7.
+
+### 2026-12-31 14:45 | P2.S8 | human (via harness)
+- Action: Approved P2.S8.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S8 with --approve.
+
+### 2026-12-31 | P2.S8 (approval and commit) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved P2.S8. Ran `harness.bat --approve P2.S8` ("Stage P2.S8 approved. The next Stage may start."), recorded in `state/approvals.json` with source `harness`. Committed `Reviewer.java` (2 constants), the new test `P2S8ReviewerTest.java`, the plan, the log, the approvals file, and the trace and report of the green run. Left out on purpose: the P2.S7 code files and the traces and reports of the failed P2.S6 and P2.S7 runs (they wait for their own Stage approvals). Next: rebuild the installed harness (`installDist`, because harness code changed), then re-run P2.S7 with its files kept.
+- Files changed: `state/approvals.json`, `LOG.md`
+- Test run: none new (573 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: none.

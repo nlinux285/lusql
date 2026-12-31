@@ -670,8 +670,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S8.T1 | Raise the two size limits in `Reviewer.java` (24,000 per file, 90,000 in total), nothing else | `harness/review/Reviewer.java` | todo |
-| P2.S8.T2 | One new test class: a 20,000-character file is shown whole, a 30,000-character file is cut with a marker, the total limit holds | `harness/review/` tests | todo |
+| P2.S8.T1 | Raise the two size limits in `Reviewer.java` (24,000 per file, 90,000 in total), nothing else | `harness/review/Reviewer.java` | done |
+| P2.S8.T2 | One new test class: a 20,000-character file is shown whole, a 30,000-character file is cut with a marker, the total limit holds | `harness/review/` tests | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*Reviewer*" --no-daemon` (all earlier reviewer tests stay green, plus the new ones). After approval I rebuild the installed harness (`installDist`) and re-run P2.S7, which must then get a real verdict from the reviewer.
 **Out of scope:** how files are chosen, the reviewer's wording, any other class.
