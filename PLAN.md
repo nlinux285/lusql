@@ -470,7 +470,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P1.S2 | Agent runtime loop | The ask-do-observe loop with limits |
 | P1.S3 | Gates and bounded fix | Code that enforces "green or stop" |
 | P1.S4 | Traces and independent review | A flight recorder and a second pair of eyes |
-| P1.S5 | Harness fixes from the first real run | The reviewer sees every file of the Stage, and the writer is told to be economical with rounds |
+| P1.S5 | Harness fixes from the first real run | The writer sees whole files and is told to be economical, and the reviewer sees every file of the Stage |
 
 ### Stage P1.S1: State and contracts
 **Goal:** The controller can read a Stage form and update `PLAN.md` / `LOG.md` without damaging them.
@@ -559,18 +559,19 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Out of scope:** real database Stages.
 
 ### Stage P1.S5: Harness fixes from the first real run
-**In plain words.** The first real run (P2.S1) stopped twice and showed two weaknesses in the harness. First, the writer used half of its 20 rounds reading back files it had just written, so it never said "done". Second, the reviewer only saw files written in the current run, so on a re-run where the code already passed it saw nothing and said NO. This Stage fixes both, and is itself built through the harness. It was added as a new Stage row (plan question Q13) with the human's approval on 2026-12-31.
+**In plain words.** The first real runs (P2.S1 and P1.S5 itself) stopped and showed three weaknesses in the harness. First, the writer used half of its 20 rounds reading back files it had just written. Second, the reviewer only saw files written in the current run, so on a re-run where the code already passed it saw nothing and said NO. Third, the history sent back to the model cut every earlier result to 8,000 characters, so the writer could not see a long file in full and could not safely rewrite it (4 harness files are longer than that). This Stage fixes all three, in files the writer can see completely, and is itself built through the harness. It was added as a new Stage row (plan question Q13) with the human's approval on 2026-12-31, and re-scoped the same day after its first run (the writer could not see BoundedFix.java, 17,542 characters).
 
-**Goal:** The reviewer is shown every file of the Stage, and the writer is told to be economical with rounds.
+**Goal:** The writer can see whole files, is told to be economical with rounds, and the reviewer is shown every file of the Stage.
 **Owner:** harness-agent (strong) · budget 3 / 25.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P1.S5.T1 | The reviewer is shown all existing files in the Stage's allowed folders, files written in this run first, so an earlier run's work can be reviewed too | `gate/BoundedFix`, `review/Reviewer` | todo |
-| P1.S5.T2 | The write-phase instructions tell the writer how many rounds it has, to write each file once, never to read a file back, to run the test early and to say done as soon as it passes | `gate/BoundedFix` | todo |
+| P1.S5.T1 | Raise the history limit from 8,000 to 40,000 characters, so files up to about 40,000 characters are visible in full | `runtime/PromptBuilder` | todo |
+| P1.S5.T2 | The reviewer is shown files written in this run first, then every other existing file matching the Stage's allowed folders | `review/Reviewer` | todo |
+| P1.S5.T3 | Every prompt carries the economy rules: at most 20 rounds, write each file once, never read a file back, run the test early, say done as soon as it passes | `runtime/PromptBuilder` | todo |
 
-**How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*P1S5*" --no-daemon`. New tests, in new test classes with "P1S5" in the name, show that the reviewer prompt contains a file from an earlier run, that written files come first, and that the write-phase prompt contains the round count and the economy rules. All 495 older tests must still pass unchanged.
-**Out of scope:** any change to existing tests, the gate or lock logic, the loop limits, or the contract format.
+**How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*P1S5*" --no-daemon`. New tests, in new test classes with "P1S5" in the name, show that a 20,000-character observation is kept whole in the prompt, that the reviewer prompt contains a file from an earlier run and shows files written in this run first, and that every prompt contains the economy rules. All 495 older tests must still pass unchanged.
+**Out of scope:** any change to existing tests, `BoundedFix` and `AgentLoop` (too long to rewrite safely), the gate or lock logic, the loop limits, or the contract format.
 ---
 
 ## Phase 2: Harness safety and tools

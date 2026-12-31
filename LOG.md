@@ -398,3 +398,54 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` - pass (every contract file is valid, the plan reader still works)
 - Attempts: 1
 - Decisions or deviations: I first wrote a garbled character into one new line of `PLAN.md` (copied from a console display); found it by checking the file, fixed it before the commit. P1.S5 sits in the already approved Phase 1: approving it will probably need `--approve P1` again, to be checked at approval time. The installed program must be rebuilt with `installDist` after P1.S5 (a build step, not a code change). I do not edit any Stage code by hand.
+
+### 2026-12-31 00:31 | P1.S5 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_DISPUTE). the agent disputes the test 'harness/src/test/java/com/algebra/lusql/harness/gate (Stage test filter *P1S5*)': The gate fails with 'No tests found for given includes: [*P1S5*]': the write phase produced no test class with P1S5 in its name, so no test exists yet. Fixing this needs NEW test files (gate and review test folders, P1S5 in the class name), but this fix attempt runs under the test lock: all test files are fingerprinted and a new or changed test file would break the lock, which stops the run. No code-only change can make a filter with zero matching tests pass. Please either let a new P1S5 test class be added (re-run the write phase or allow new test files) or re-run the Stage. Separately: both reads of BoundedFix.java were cut off in the history, so I cannot safely rewrite that whole file in this attempt; I would need the rest of the file (or a range read) to add the WRITE_NOTE paragraph and the reviewer file ordering.
+- Files changed: none
+- Test run: red at 'stage test': exit code 1
+  To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+  Daemon will be stopped at the end of the build 
+  > Task :harness:cleanTest
+  > Task :harness:compileJava UP-TO-DATE
+  > Task :harness:processResources NO-SOURCE
+  > Task :harness:classes UP-TO-DATE
+  > Task :harness:compileTestJava UP-TO-DATE
+  > Task :harness:processTestResources NO-SOURCE
+  > Task :harness:testClasses UP-TO-DATE
+  > Task :harness:test FAILED
+  4 actionable tasks: 2 executed, 2 up-to-date
+  
+  
+  FAILURE: Build failed with an exception.
+  
+  * What went wrong:
+  Execution failed for task ':harness:test'.
+  > No tests found for given includes: [*P1S5*](--tests filter)
+  
+  * Try:
+  > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+  
+  BUILD FAILED in 39s
+- Attempts: 0
+- Decisions or deviations: Waiting for the human to decide the test dispute (--accept-dispute or --keep-test P1.S5).
+
+### 2026-12-31 00:31 | P1.S5 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-002838.jsonl, Stage report reports/P1.S5-run-20261231-002838.md. Totals from the trace: 90755 tokens, $0.6158.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 01:38 | P1.S5 | human (via harness)
+- Action: Test dispute REJECTED: the test 'harness/src/test/java/com/algebra/lusql/harness/gate (Stage test filter *P1S5*)' stays as it is. Note: Dispute caused by the history limit (8000 characters), not by the test; the Stage is re-scoped to small files.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human kept the test. The agent must fix the code.
+
+### 2026-12-31 | P1.S5 (re-scope after the first run stopped) | Claude Code (Sonnet 5.5), by hand
+- Action: The first P1.S5 run (`traces/run-20261231-002838.jsonl`, $0.6158, 90,755 tokens) stopped with STOPPED_DISPUTE. The writer read four files, wrote nothing and said done, then filed a "test dispute" because the Stage test found no `*P1S5*` tests. Cause found in the trace and the code: `PromptBuilder` cuts every earlier result in the history to 8,000 characters (`MAX_OBSERVATION_CHARS`), and `BoundedFix.java` has 17,542 characters, so the writer could not see the file it had to rewrite (the harness has no partial-edit action). Four harness files are longer than 8,000 characters (BoundedFix, AgentLoop, StandardTools, ApprovalDesk). The human approved the re-scope and the decision `--keep-test P1.S5` (the dispute was caused by the history limit, not by the test); I ran the keep-test command, which the harness logged above. New P1.S5 scope: T1 raise the history limit to 40,000 characters, T2 the reviewer shows files written in this run first and then every other existing file matching the allowed patterns, T3 every prompt carries the economy rules. Only `PromptBuilder.java` (3.7k characters) and `Reviewer.java` (6.6k) may change, plus new `P1S5*` test classes. The write-phase note in `BoundedFix` is no longer touched. `contracts/P1.S5.json` and the P1.S5 block of `PLAN.md` were rewritten to match.
+- Files changed: `PLAN.md`, `contracts/P1.S5.json`, `LOG.md`
+- Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` - pass
+- Attempts: 0 counted (the write phase and a dispute are not attempts)
+- Decisions or deviations: two more weaknesses were noted and not fixed now (a write phase that says done with nothing written is accepted; the writer has no proper way to say it is stuck, so it misuses dispute_test); they are candidates for later Stage rows. Cost so far in real runs: $1.9143 + $0.0792 + $0.6158 = $2.6093.
