@@ -71,7 +71,7 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Files changed: `src/main/java/com/algebra/lusql/cli/Main.java`, `build.gradle`
 - Test run: `"hello`n.exit`n" | .\gradlew.bat -q run` -> banner, `lusql> echo: hello`, `lusql> `, exit code 0
 - Attempts: 1
-- Decisions or deviations: `Main` ignores command-line arguments for now (script mode is P0.S3). Input and output are fixed to UTF-8. I have not tested how a Windows console with a non-UTF-8 code page displays letters like ÄŒ when typed interactively; script-mode UTF-8 is tested in P0.S3.
+- Decisions or deviations: `Main` ignores command-line arguments for now (script mode is P0.S3). Input and output are fixed to UTF-8. I have not tested how a Windows console with a non-UTF-8 code page displays letters like Č when typed interactively; script-mode UTF-8 is tested in P0.S3.
 
 ### 2026-12-29 | P0.S2.T3 | Claude Code (Sonnet 5.5), by hand
 - Action: Wrote `ReplTest` (13 tests: banner, one and several lines, `.exit`, lines after `.exit` ignored, `.exit` with spaces, `.exitnow`, blank lines, spaces kept, CRLF, UTF-8 letters, end of input without `.exit`, last line without newline, empty input) and `MainTest` (real standard input/output wiring). Tests compare against literal text, not the class's own constants.
@@ -151,7 +151,7 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Decisions or deviations: see T1, T2, T3, T6.
 
 ### 2026-12-30 | P0.S3 (change request) | Claude Code (Sonnet 5.5), by hand
-- Action: At the human's request the project is English-only. Removed the Croatian letters ("ÄŒakovec Å¡Ä‘ÄÄ‡Å¾") from `echo.sql`, `echo.out` (now the plain line `final line`), the five test classes, and the plan's example and table row. UTF-8 coverage is kept: the tests now use `"caf\u00e9 na\u00efve \u00fcber"` written as Java escape codes, so every file in the repository is plain ASCII. Added the negative check to the plan's Kitchen map. Earlier log entries are left unchanged (append-only); the P0.S2.T2 note about the letter `ÄŒ` refers to the old test data.
+- Action: At the human's request the project is English-only. Removed the Croatian letters ("Čakovec šđčćž") from `echo.sql`, `echo.out` (now the plain line `final line`), the five test classes, and the plan's example and table row. UTF-8 coverage is kept: the tests now use `"caf\u00e9 na\u00efve \u00fcber"` written as Java escape codes, so every file in the repository is plain ASCII. Added the negative check to the plan's Kitchen map. Earlier log entries are left unchanged (append-only); the P0.S2.T2 note about the letter `Č` refers to the old test data.
 - Files changed: `src/test/sql/echo.sql`, `src/test/sql/echo.out`, `EchoLineHandlerTest.java`, `MainTest.java`, `ReplTest.java`, `SameHandlerTest.java`, `ScriptModeTest.java`, `PLAN.md`
 - Test run: `.\gradlew.bat build` -> BUILD SUCCESSFUL, 44 passed, 0 failed. Byte scan of `src`, build files and golden files: 0 bytes above 127. `.\gradlew.bat -q run --args="src/test/sql/echo.sql"` -> 4 `echo:` lines, exit code 0. Negative check: with `Main` temporarily reading files as ISO-8859-1, 3 tests failed (`nonAsciiCharactersAreReadAndWrittenAsUtf8`, the BOM test, the invalid-UTF-8 test); the file was restored byte for byte.
 - Attempts: 1
@@ -1160,3 +1160,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon: BUILD SUCCESSFUL (first try failed on status "moved", fixed by removing the row)
 - Attempts: 2
 - Decisions or deviations: user approved contract and plan change. Policy is not plugged into the loop yet (later Stage).
+
+### 2026-12-31 | P2.S3 (log repair) | claude-code
+- Action: commit 6cb56dc wrongly changed two old LOG.md lines (Croatian letters turned into garbage because I read the file with the wrong encoding). The harness start guard refused to run P2.S3 (append-only check), nothing was run or spent. Restored the old text byte for byte from commit 7176cc9 and kept the new P2.S3 entry.
+- Files changed: LOG.md
+- Test run: git diff against 7176cc9 shows 0 removed lines; harness start guard re-checked by the re-run
+- Attempts: 1
+- Decisions or deviations: fixed with a new commit, no history rewrite. Rule for me: edit LOG.md only by appending bytes.
