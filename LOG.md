@@ -1349,3 +1349,17 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat cleanTest build --no-daemon: 623 tests, 0 failed, 0 skipped; the Phase test commands for tools+MCP, policy+P2S10, resume+redaction each BUILD SUCCESSFUL, 0 failed
 - Attempts: 1
 - Decisions or deviations: costs in the report are estimates from the Stage reports (trace cost sums for P2.S3 and P2.S9 are larger than the report totals and not yet explained).
+
+### 2026-12-31 17:04 | P2 | human (via harness)
+- Action: Approved P2.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2 with --approve.
+
+### 2026-12-31 | P2 (Phase approval) | claude-code
+- Action: human approved Phase 2 (after the Phase report in PROGRESS.md); recorded with --approve (source harness). Human also asked for a group of fix Stages at the start of Phase 3 (cost totals, run_test through the gateway, real kill test and enforced staleness, and harness robustness); drafting only, nothing run yet.
+- Files changed: state/approvals.json, LOG.md, PROGRESS.md
+- Test run: none new (623 tests passed earlier)
+- Attempts: 1
+- Decisions or deviations: none.

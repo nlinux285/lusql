@@ -13,7 +13,7 @@ Older entries are never rewritten. For the detail behind an entry, see `LOG.md` 
 |-------|------|--------|----------|
 | P0 | Project setup | done, approved | 2026-12-30 |
 | P1 | Harness core | done, approved (P1.S5 added and Phase re-approved 2026-12-31) | 2026-12-31 |
-| P2 | Harness safety and tools | built, waiting for approval | - |
+| P2 | Harness safety and tools | done, approved | 2026-12-31 |
 
 ---
 
@@ -203,7 +203,7 @@ The harness core works end to end with the real models. Real runs so far cost ab
 
 ---
 
-## Phase 2: Harness safety and tools (built 2026-12-31, waiting for approval)
+## Phase 2: Harness safety and tools (built and approved 2026-12-31)
 
 ### 1. Summary of the Phase
 
