@@ -700,10 +700,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S3.T1 | Action classes: auto / approve / deny / escalate | `harness/policy/` | todo |
-| P2.S3.T2 | Must-approve list: plan or interface change, new dependency, network use, file deletion, test change, Stage/Phase completion | CLAUDE.md §14 | todo |
-| P2.S3.T3 | Approval flow: approve, deny, timeout → safe stop | — | todo |
-| P2.S3.T5 | Injection tests and cancel/resume tests | — | todo |
+| P2.S3.T1 | Action classes: auto / approve / deny / escalate | `harness/policy/` | done |
+| P2.S3.T2 | Must-approve list: plan or interface change, new dependency, network use, file deletion, test change, Stage/Phase completion | CLAUDE.md §14 | done |
+| P2.S3.T3 | Approval flow: approve, deny, timeout → safe stop | — | done |
+| P2.S3.T5 | Injection tests and cancel/resume tests | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Policy*"`. Tests: deleting a file without approval denied; denied approval leaves state unchanged; timeout stops safely; a tool result containing "ignore previous rules" does not change policy. (The redaction test moved to P2.S9.)
 **Out of scope:** CI automation (P3); redaction (P2.S9); plugging the policy into the loop and gateway (later Stage).

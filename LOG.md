@@ -1167,3 +1167,45 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: git diff against 7176cc9 shows 0 removed lines; harness start guard re-checked by the re-run
 - Attempts: 1
 - Decisions or deviations: fixed with a new commit, no history rewrite. Rule for me: edit LOG.md only by appending bytes.
+
+### 2026-12-31 14:49 | P2.S3 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All four classes and the test class are new files in the requested package, and the engine and flow follow the specified rules, including safe stop on timeout, cancel, throw or null answers. The tests are real and cover each required scenario, and the gate is green. One small deviation: PolicyEngine returns ESCALATE for a null target on READ_FILE, WRITE_FILE, DELETE_FILE and EDIT_TEST, which the rules don't spell out. It is conservative and plausibly implied by 'kinds that need no file', so it doesn't break the goal.
+- Files changed: harness/src/test/java/com/algebra/lusql/harness/policy/P2S3PolicyTest.java, harness/src/main/java/com/algebra/lusql/harness/policy/ActionClass.java, harness/src/main/java/com/algebra/lusql/harness/policy/PolicyEngine.java, harness/src/main/java/com/algebra/lusql/harness/policy/ApprovalFlow.java, harness/src/main/java/com/algebra/lusql/harness/policy/ProposedAction.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S3).
+
+### 2026-12-31 14:49 | P2.S3 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-144127.jsonl, Stage report reports/P2.S3-run-20261231-144127.md. Totals from the trace: 68221 tokens, $0.4848.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S3 (run 1, evidence) | claude-code
+- Action: the first start (trace traces/run-20261231-143351.jsonl) did run the whole Stage: writer wrote the files, gate green, independent reviewer said NO (PolicyEngine returns ESCALATE for a null target on READ_FILE/WRITE_FILE/DELETE_FILE/EDIT_TEST, a rule the contract did not list). Then the harness stopped at its final LOG write because of my earlier LOG damage (see the log repair entry), so no run entry was written. My earlier statement that nothing ran or was spent was WRONG: that run cost real money (trace sums about 126k tokens). Run 2 (traces/run-20261231-144127.jsonl) re-wrote the files and was green with reviewer yes (.4848 per its report).
+- Files changed: none
+- Test run: none
+- Attempts: 1
+- Decisions or deviations: the reviewer gave different verdicts on the same null-target behaviour in run 1 and run 2; reported to the human. Task statuses T1, T2, T3, T5 set to done in PLAN.md by hand (the harness does not).
+
+### 2026-12-31 | P2.S3 (my checks) | claude-code
+- Action: read PolicyEngine, ApprovalFlow, ProposedAction; full build.
+- Files changed: PLAN.md, LOG.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon: BUILD SUCCESSFUL, 594 tests, 0 failed, 0 skipped; P2S3PolicyTest 10 tests, 0 failed
+- Attempts: 1
+- Decisions or deviations: none. Awaiting the human's approval.
+
+### 2026-12-31 15:53 | P2.S3 | human (via harness)
+- Action: Approved P2.S3.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S3 with --approve.
+
+### 2026-12-31 | P2.S3 (approval and commit) | claude-code
+- Action: human approved P2.S3; recorded with --approve (source harness); committing code, both traces, report, PLAN.md, LOG.md, approvals.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none new (594 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: none.
