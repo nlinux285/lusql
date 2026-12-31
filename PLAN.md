@@ -777,6 +777,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Stages:**
 | ID | Stage | Goal |
 |----|-------|------|
+| P3.S9 | Edit by replacement | A new edit_file action (replace one exact piece of text) so later Stages need not rewrite whole big files (added after the size review of Phases 4 to 11; runs first) |
 | P3.S4 | Every loop action passes the policy | `run_test` is checked by the policy and can run only the contract's fixed command (fix group, runs first) |
 | P3.S5 | Real kill-and-resume test | A child process is really killed while saving checkpoints; the restart resumes correctly (fix group) |
 | P3.S6 | Writer honesty | A `blocked` action (instead of misusing the dispute) and "done" with nothing written is refused (fix group) |
@@ -786,6 +787,20 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P3.S2 | Reusable skill and trigger | Package the "run stage gate and log" workflow |
 | P3.S3 | Evaluation set and observability | Frozen set v1, scoring rules, metrics |
 
+### Stage P3.S9: Edit by replacement
+**In plain words.** Today the writer can only rewrite a whole file. Later Stages change big existing files (parser, binder, executor), and rewriting a 20,000-character file for a three-line change burns the writer's budget (this stopped P2.S6). This Stage adds an `edit_file` action: "in this file, replace this exact text by that text". It must find the old text exactly once, otherwise it refuses, and it goes through the same file door and policy as a write.
+
+**Goal:** The loop has an `edit_file` action that replaces one exact piece of text and is checked like a write.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S9.T1 | New action `edit_file` (path, old text, new text); old text must occur exactly once | `harness/runtime/` | todo |
+| P3.S9.T2 | It reads and writes only through `FileAccess` (gateway and policy), so the same permissions apply | `harness/runtime/` | todo |
+| P3.S9.T3 | Prompt text explains it; tests: one match works, zero or several matches are refused, a forbidden path is refused | — | todo |
+
+**How to test this Stage:** `.\gradlew.bat test --tests "*P3S9*"` → all green.
+**Out of scope:** changing how the test lock or the gate work.
 ### Stage P3.S4: Every loop action passes the policy
 **In plain words.** The security desk checks file reads and writes, but the action "run the tests" uses its own fixed command outside it. This Stage sends that action through the policy too and makes sure the command is always the one in the approved contract, never one chosen by the AI.
 
@@ -1092,7 +1107,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P6.S1 | Tokenizer | Tokens with positions |
 | P6.S2 | AST | Sealed immutable nodes |
 | P6.S3 | Expression parser | Precedence climbing |
-| P6.S4 | Statement rules | DDL + DML + SELECT |
+| P6.S4 | Statement rules: DDL | CREATE TABLE, DROP TABLE, ALTER ADD COLUMN, with clear errors |
+| P6.S6 | Statement rules: DML and SELECT | INSERT, UPDATE, DELETE, single-table SELECT (split from P6.S4; numbered S6 because IDs are never reused; runs right after P6.S4) |
 | P6.S5 | Grammar doc | Documented subset and out-of-scope list |
 
 ### Stage P6.S1: Tokenizer
@@ -1140,23 +1156,35 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **How to test this Stage:** `.\gradlew.bat test --tests "*ExpressionParserTest"` → pass.
 **Out of scope:** statements.
 
-### Stage P6.S4: Statement rules
-**In plain words.** One parsing rule per kind of command. Examples that must parse: `CREATE TABLE users (id INTEGER, name TEXT);` · `INSERT INTO users VALUES (1, 'Ada');` · `UPDATE users SET age = 31 WHERE id = 1;` · `DELETE FROM users WHERE id = 2;` · `SELECT name FROM users WHERE age > 30;`. Examples that must give a clear error: `SELET name FROM users`, `SELECT name users`. The parser does not look anything up; `SELECT foo FROM bar` parses fine even if `bar` does not exist.
+### Stage P6.S4: Statement rules: DDL
+**In plain words.** One parsing rule for each command that changes the *structure*. Examples that must parse: `CREATE TABLE users (id INTEGER, name TEXT);` and `DROP TABLE IF EXISTS users;` and `ALTER TABLE users ADD COLUMN email TEXT;`. Examples that must give a clear error: `CREATE TABLE users (id FOO)` (unknown type). The parser does not look anything up in the catalog. (Split from the first plan of P6.S4, which also had the row commands; those are now P6.S6.)
 
-**Goal:** Parse all Pass-tier statements; reject everything else clearly.
+**Goal:** Parse `CREATE TABLE`, `DROP TABLE [IF EXISTS]`, `ALTER TABLE ADD COLUMN`; reject everything else clearly.
 **Owner:** parser-agent (mid) · budget 3 / 15.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
 | P6.S4.T1 | `CREATE TABLE`, `DROP TABLE [IF EXISTS]`, `ALTER TABLE ADD COLUMN` | — | todo |
-| P6.S4.T2 | `INSERT INTO t [(cols)] VALUES (...)[,(...)]`, `UPDATE … SET … WHERE`, `DELETE FROM … [WHERE]` | — | todo |
-| P6.S4.T3 | `SELECT * \| cols FROM t [WHERE]` | — | todo |
-| P6.S4.T4 | Malformed-input tests (e.g. `SELET`, missing `FROM`, unknown type `FOO`) | JUnit | todo |
-| P6.S4.T5 | Parser does **no** catalog lookups | — | todo |
+| P6.S4.T2 | Malformed DDL tests (unknown type `FOO`, missing parenthesis, missing name) with positions | JUnit | todo |
+| P6.S4.T3 | Parser does **no** catalog lookups | — | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*ParserTest"` → one test per statement + malformed cases pass; `SELECT foo FROM bar` parses (meaning is checked later).
-**Out of scope:** joins (P8), `CREATE INDEX` (P9).
+**How to test this Stage:** `.\gradlew.bat test --tests "*DdlParserTest"` → one test per statement + malformed cases pass.
+**Out of scope:** row commands and SELECT (P6.S6), joins (P8), `CREATE INDEX` (P9).
 
+### Stage P6.S6: Statement rules: DML and SELECT
+**In plain words.** The parsing rules for the commands that change or read *rows*. Examples that must parse: `INSERT INTO users VALUES (1, 'Ada');` · `UPDATE users SET age = 31 WHERE id = 1;` · `DELETE FROM users WHERE id = 2;` · `SELECT name FROM users WHERE age > 30;`. Examples that must give a clear error: `SELET name FROM users`, `SELECT name users`. `SELECT foo FROM bar` parses fine even if `bar` does not exist (meaning is checked later).
+
+**Goal:** Parse `INSERT`, `UPDATE`, `DELETE` and single-table `SELECT`; reject everything else clearly.
+**Owner:** parser-agent (mid) · budget 3 / 15.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P6.S6.T1 | `INSERT INTO t [(cols)] VALUES (...)[,(...)]`, `UPDATE … SET … WHERE`, `DELETE FROM … [WHERE]` | — | todo |
+| P6.S6.T2 | `SELECT * \| cols FROM t [WHERE]` | — | todo |
+| P6.S6.T3 | Malformed-input tests (`SELET`, missing `FROM`) | JUnit | todo |
+
+**How to test this Stage:** `.\gradlew.bat test --tests "*DmlParserTest"` → pass; `SELECT foo FROM bar` parses.
+**Out of scope:** joins (P8), DDL (P6.S4).
 ### Stage P6.S5: Grammar doc
 **In plain words.** A reference page listing exactly what lusql understands and what it does not. Each line on the page must have a passing test behind it, so the page cannot lie.
 
@@ -1195,9 +1223,11 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 |----|-------|------|
 | P7.S1 | Value comparison and NULL logic | One comparison helper, TRUE/FALSE/UNKNOWN |
 | P7.S2 | Binder and type checker | Names → positions; type errors before execution |
-| P7.S3 | Executor DDL and DML | Validate-then-apply |
+| P7.S3 | Executor DDL | CREATE, DROP, ALTER run through catalog and storage |
+| P7.S7 | Executor DML | INSERT, UPDATE, DELETE with validate-then-apply (split from P7.S3; numbered S7 because IDs are never reused; runs right after P7.S3) |
 | P7.S4 | Executor SELECT | Operators: SeqScan, Filter, Project |
-| P7.S5 | Engine facade and REPL wiring | `engine.execute(sql)` end to end |
+| P7.S5 | Engine facade and result rendering | `engine.execute(sql)` returns a `Result` that can be shown as text |
+| P7.S8 | Shell wiring | REPL and script mode use only the facade (split from P7.S5; numbered S8 because IDs are never reused; runs right after P7.S5) |
 | P7.S6 | Golden script and Pass battery | Spec §12 Pass tests |
 
 ### Stage P7.S1: Value comparison and NULL logic
@@ -1231,23 +1261,36 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **How to test this Stage:** `.\gradlew.bat test --tests "*BinderTest"` → pass; bound plans contain positions, not names.
 **Out of scope:** execution, multi-table binding (P8).
 
-### Stage P7.S3: Executor DDL and DML
-**In plain words.** **DDL** commands change structure (`CREATE`, `DROP`, `ALTER`). **DML** commands change rows (`INSERT`, `UPDATE`, `DELETE`). The key rule is **validate-then-apply**: check the *whole* statement first, then change rows. *Example:* `UPDATE users SET age = age + 'x'` fails on row 3. Without the rule, rows 1 and 2 would already be changed, leaving the table half-updated with no undo. With the rule, nothing changes.
+### Stage P7.S3: Executor DDL
+**In plain words.** **DDL** commands change structure (`CREATE`, `DROP`, `ALTER`). This Stage makes them really happen: the catalog and the storage are changed together, and a failed command changes nothing. (The row commands are P7.S7.)
 
-**Goal:** DDL and INSERT/UPDATE/DELETE run through `StorageEngine`; a bad statement changes **zero** rows.
-**Owner:** engine-agent (mid; strong for validate-then-apply) · budget 3 / 15.
+**Goal:** `CREATE TABLE`, `DROP TABLE`, `ALTER TABLE ADD COLUMN` run through the catalog and `StorageEngine`; a bad command changes nothing.
+**Owner:** engine-agent (mid) · budget 3 / 15.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
 | P7.S3.T1 | CREATE/DROP/ALTER execution (catalog + storage together) | — | todo |
-| P7.S3.T2 | INSERT incl. column-list form (others NULL) | — | todo |
-| P7.S3.T3 | UPDATE/DELETE: collect matches and validate all, **then** apply | — | todo |
-| P7.S3.T4 | Affected-row counts (0 when none) | — | todo |
-| P7.S3.T5 | Test: UPDATE failing on a late row leaves the table unchanged | JUnit | todo |
+| P7.S3.T2 | Failure leaves catalog and storage unchanged (duplicate table, unknown table) | — | todo |
+| P7.S3.T3 | Tests | JUnit | todo |
+
+**How to test this Stage:** `.\gradlew.bat test --tests "*ExecutorDdlTest"` → pass.
+**Out of scope:** row commands (P7.S7), SELECT, REPL.
+
+### Stage P7.S7: Executor DML
+**In plain words.** **DML** commands change rows (`INSERT`, `UPDATE`, `DELETE`). The key rule is **validate-then-apply**: check the *whole* statement first, then change rows. *Example:* `UPDATE users SET age = age + 'x'` fails on row 3. Without the rule, rows 1 and 2 would already be changed, leaving the table half-updated with no undo. With the rule, nothing changes.
+
+**Goal:** INSERT/UPDATE/DELETE run through `StorageEngine`; a bad statement changes **zero** rows.
+**Owner:** engine-agent (**strong** for validate-then-apply) · budget 3 / 20.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P7.S7.T1 | INSERT incl. column-list form (others NULL) | — | todo |
+| P7.S7.T2 | UPDATE/DELETE: collect matches and validate all, **then** apply | — | todo |
+| P7.S7.T3 | Affected-row counts (0 when none) | — | todo |
+| P7.S7.T4 | Test: UPDATE failing on a late row leaves the table unchanged | JUnit | todo |
 
 **How to test this Stage:** `.\gradlew.bat test --tests "*ExecutorDmlTest"` → pass.
 **Out of scope:** SELECT, REPL.
-
 ### Stage P7.S4: Executor SELECT
 **In plain words.** A query is run by little building blocks called **operators**, plugged together like Lego. For `SELECT name FROM users WHERE age = 30`: `SeqScan` reads every row one by one → `Filter` keeps rows where the condition is TRUE → `Project` keeps only the `name` column. Rows flow through one at a time (*streaming*) instead of copying the whole table, so big tables use little memory.
 
@@ -1264,26 +1307,38 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **How to test this Stage:** `.\gradlew.bat test --tests "*SelectTest"` → pass.
 **Out of scope:** joins, indexes.
 
-### Stage P7.S5: Engine facade and REPL wiring
-**In plain words.** A **facade** is a front desk: one method, `engine.execute(sql)`, that hides the whole pipeline behind it. The shell, the tests and a later UI all talk only to that front desk, so the shell contains no database logic. The shell also understands meta-commands that start with a dot, such as `.tables` (list tables) and `.exit`. A typo prints an error and the prompt comes back; it never crashes.
+### Stage P7.S5: Engine facade and result rendering
+**In plain words.** A **facade** is a front desk: one method, `engine.execute(sql)`, that hides the whole pipeline behind it. The shell, the tests and a later UI all talk only to that front desk, so the shell contains no database logic. A `Result` says what happened (a table of rows, a count of changed rows, "OK" or an error) and can be turned into text. (Wiring the shell to it is P7.S8.)
 
-**Goal:** `engine.execute(sql)` returns a `Result`; REPL and script mode use only it.
-**Owner:** ui-agent (mid) + engine-agent · budget 3 / 15.
+**Goal:** `engine.execute(sql)` returns a `Result`; rendering of results as text exists and is tested.
+**Owner:** engine-agent (mid) · budget 3 / 15.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
 | P7.S5.T1 | `Engine` facade: parse → analyze → plan → execute | `engine/` | todo |
 | P7.S5.T2 | `Result` rendering: table with count, affected rows, "OK", `error: …` | — | todo |
-| P7.S5.T3 | REPL reads `;`-terminated statements; meta-commands `.tables`, `.schema t`, `.exit` | `cli/` | todo |
-| P7.S5.T4 | Script mode splits on `;`; errors become output text, never abort | — | todo |
+| P7.S5.T3 | Tests through `engine.execute` only | JUnit | todo |
+
+**How to test this Stage:** `.\gradlew.bat test --tests "*EngineTest"` → pass.
+**Out of scope:** the shell (P7.S8), `.plan` (P9).
+
+### Stage P7.S8: Shell wiring
+**In plain words.** The shell reads what you type and hands it to the front desk. It also understands meta-commands that start with a dot, such as `.tables` (list tables) and `.exit`. A typo prints an error and the prompt comes back; it never crashes. This Stage changes the existing shell classes, so the writer must read them first.
+
+**Goal:** REPL and script mode use only `engine.execute`.
+**Owner:** ui-agent (mid) · budget 3 / 15.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P7.S8.T1 | REPL reads `;`-terminated statements; meta-commands `.tables`, `.schema t`, `.exit` | `cli/` | todo |
+| P7.S8.T2 | Script mode splits on `;`; errors become output text, never abort | `cli/` | todo |
 
 **How to test this Stage:** `.\gradlew.bat test` green; manual: `.\gradlew.bat run`, type the spec's fixture and a `SELECT` → table printed; a typo prints an error and the prompt returns.
 **Out of scope:** `.plan` (P9).
-
 ### Stage P7.S6: Golden script and Pass battery
 **In plain words.** A **golden test** runs a saved script and compares the output to a saved correct answer (`.out` file); any difference fails. The answers must come from the **spec**, not from running my own program. Otherwise a bug in the program would simply be saved as "correct" and the test could never catch it. That is why a reviewer checks the `.out` file against the spec.
 
-**Goal:** Spec §12 Pass tests exist as JUnit + golden script.
+**Goal:** Spec §12 Pass tests exist as JUnit + golden script. (The fixture data and expected answers are copied from spec §12 into the contract by the orchestrator, because the spec is too big for the writer to read.)
 **Owner:** test-agent (mid) · budget 3 / 15.
 **Tasks:**
 | ID | Task | Resources | Status |
@@ -1421,7 +1476,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 |----|-------|------|
 | P9.S1 | Index interface and hash index | Equality lookups, duplicate keys |
 | P9.S2 | Sorted index | Equality and range |
-| P9.S3 | Index/table sync and CREATE INDEX | Never stale |
+| P9.S3 | CREATE INDEX | Parse `CREATE INDEX`, store the definition, build from existing rows |
+| P9.S6 | Index sync on every change | Every insert/update/delete updates every index; never stale (split from P9.S3; numbered S6 because IDs are never reused; runs right after P9.S3) |
 | P9.S4 | Planner selection and `.plan` | Observable index use |
 | P9.S5 | Benchmark and index golden | Speedup shown |
 
@@ -1454,22 +1510,35 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **How to test this Stage:** `.\gradlew.bat test --tests "*SortedIndexTest"` → pass.
 **Out of scope:** hand-rolled B-tree.
 
-### Stage P9.S3: Index/table sync and CREATE INDEX
-**In plain words.** `CREATE INDEX idx_age ON users(age) USING HASH;` builds an index from the rows that already exist. After that, every insert, update and delete must also update the index. This is the **number one silent bug** in databases, so the test is brutal: after every change, run each query twice (full scan vs index) and demand identical results. Cases include updating an indexed column, deleting a row and then asking for its key, duplicate values and NULL values.
+### Stage P9.S3: CREATE INDEX
+**In plain words.** `CREATE INDEX idx_age ON users(age) USING HASH;` builds an index from the rows that already exist and remembers its definition in the catalog. (Keeping it up to date after later changes is P9.S6.)
 
-**Goal:** Every insert/update/delete updates every index of that table; `CREATE INDEX name ON t(col) USING HASH|BTREE`.
+**Goal:** `CREATE INDEX name ON t(col) USING HASH|BTREE` parses, is stored as an `IndexDef`, and the index is built from the existing rows.
+**Owner:** storage-agent (mid) · budget 3 / 15.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P9.S3.T1 | Parse `CREATE INDEX` (and `DROP INDEX`) | parser | todo |
+| P9.S3.T2 | Catalog `IndexDef`; build the index from existing rows | catalog | todo |
+| P9.S3.T3 | Tests: index built from existing rows answers lookups; NULL keys not indexed | JUnit | todo |
+
+**How to test this Stage:** `.\gradlew.bat test --tests "*CreateIndexTest"` → pass.
+**Out of scope:** keeping the index up to date (P9.S6), planner choice.
+
+### Stage P9.S6: Index sync on every change
+**In plain words.** After an index exists, every insert, update and delete must also update it. This is the **number one silent bug** in databases, so the test is brutal: after every change, run each query twice (full scan vs index) and demand identical results. Cases include updating an indexed column, deleting a row and then asking for its key, duplicate values and NULL values.
+
+**Goal:** Every insert/update/delete updates every index of that table.
 **Owner:** storage-agent (**strong**, #1 silent bug) · budget 3 / 20.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P9.S3.T1 | Storage notifies index registry on insert/update/delete | `storage/` | todo |
-| P9.S3.T2 | `CREATE INDEX` parse, catalog `IndexDef`, build from existing rows | parser, catalog | todo |
-| P9.S3.T3 | Sync test harness: after each mutation run each query **twice** (forced seq-scan vs index) and compare | JUnit | todo |
-| P9.S3.T4 | Cases: update of an indexed column, delete then query key, duplicate keys, NULL keys | — | todo |
+| P9.S6.T1 | Storage notifies the index registry on insert/update/delete | `storage/` | todo |
+| P9.S6.T2 | Sync test harness: after each mutation run each query **twice** (forced seq-scan vs index) and compare | JUnit | todo |
+| P9.S6.T3 | Cases: update of an indexed column, delete then query key, duplicate keys, NULL keys | — | todo |
 
 **How to test this Stage:** `.\gradlew.bat test --tests "*IndexSyncTest"` → scan and index results identical after every mutation.
 **Out of scope:** planner choice.
-
 ### Stage P9.S4: Planner selection and `.plan`
 **In plain words.** The **planner** decides *how* to run a query. Rule: `WHERE id = 1000` on an indexed column → `IndexScan` (jump). Anything else → `SeqScan + Filter` (read everything). The shell command `.plan SELECT ...` prints that decision as a small tree, which is how a grader can *see* that the index was used.
 
@@ -1524,7 +1593,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | ID | Stage | Goal |
 |----|-------|------|
 | P10.A1 | Persist catalog | Catalog-first on disk |
-| P10.A2 | Paged row storage | Rows in pages, decoded via schema |
+| P10.A2 | Page layout and row encoding | Fixed-size pages, RID = (page, slot), rows encoded with the schema |
+| P10.A6 | PersistentStorage over pages | The full `StorageEngine` on disk; passes the same P5 tests (split from P10.A2; numbered A6 because IDs are never reused; runs right after P10.A2) |
 | P10.A3 | Buffer pool + LRU | Bounded memory, eviction |
 | P10.A4 | Rebuild indexes on load | Derived state |
 | P10.A5 | Kill-and-reload and load-strategy tests | Prove it |
@@ -1550,21 +1620,34 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **How to test this Stage:** `.\gradlew.bat test --tests "*CatalogPersistTest"` → schema survives restart; no desync after a kill.
 **Out of scope:** rows on disk.
 
-#### Stage P10.A2: Paged row storage
-**In plain words.** Rows are written into fixed-size pages on disk. A row's RID becomes "page number + slot in that page" and must stay the same after a restart. The new disk storage must pass **exactly the same** tests as the in-memory one (P5), proving the two are interchangeable.
+#### Stage P10.A2: Page layout and row encoding
+**In plain words.** Rows are written into fixed-size pages. A row's RID becomes "page number + slot in that page". This Stage only defines the page format and the encoding of values (all types, NULL, tombstones), with tests on single pages. (The storage engine on top is P10.A6.)
 
-**Goal:** Fixed-size pages on disk; rows encoded/decoded with the loaded schema; RIDs stable across restart.
+**Goal:** Fixed-size page layout; encode/decode of all types incl. NULL and tombstones with the loaded schema; RID = (page, slot).
 **Owner:** storage-agent (**strong**) · budget 3 / 25.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
 | P10.A2.T1 | Page layout (rows + tombstones), page ids, RID = (page, slot) | `java.nio` | todo |
 | P10.A2.T2 | Encode/decode all types incl. NULL | — | todo |
-| P10.A2.T3 | Implement `StorageEngine` fully; run the **same** P5 tests against it | tests | todo |
+| P10.A2.T3 | Round-trip tests on single pages, including a full page | JUnit | todo |
+
+**How to test this Stage:** `.\gradlew.bat test --tests "*PageTest"` → pass.
+**Out of scope:** the storage engine (P10.A6), pool/eviction.
+
+#### Stage P10.A6: PersistentStorage over pages
+**In plain words.** The disk version of the storage engine, built on the pages from P10.A2. It must pass **exactly the same** tests as the in-memory one (P5), proving the two are interchangeable, and RIDs must stay the same after a restart.
+
+**Goal:** `PersistentStorage` implements `StorageEngine` on pages; RIDs stable across restart.
+**Owner:** storage-agent (**strong**) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P10.A6.T1 | Implement `StorageEngine` fully over pages | — | todo |
+| P10.A6.T2 | Run the **same** P5 contract tests against it | tests | todo |
 
 **How to test this Stage:** `.\gradlew.bat test --tests "*PersistentStorageTest"` → P5 contract tests pass for both engines.
 **Out of scope:** pool/eviction.
-
 #### Stage P10.A3: Buffer pool + LRU
 **In plain words.** Only a limited number of pages may be in memory at once (the "desk"). Need a page that is not on the desk → load it from disk. Desk full → put back the least recently used page first (saving it if it was changed). Counters (hits, misses, evictions) let a test prove the limit is real.
 

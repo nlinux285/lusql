@@ -1377,3 +1377,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests "*StatePlanFile*" --tests "*StateContractFiles*" --no-daemon: BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: a stale checkpoint is ignored, not enforced, in P3.S5 (reason in the plan). No cost-fix Stage (the mismatch was my summing error).
+
+### 2026-12-31 | PLAN (size review of Phases 4 to 11) | claude-code
+- Action: read-only size review of Phases 4 to 11 (I corrected an earlier wrong statement: Phase 10 does have Stage rows, Track A A1-A5 and optional Track B). At the human's approval applied these plan changes: new P3.S9 (edit_file action, runs first in Phase 3); P6.S4 split into P6.S4 (DDL) and P6.S6 (DML and SELECT); P7.S3 split into P7.S3 (DDL) and P7.S7 (DML); P7.S5 split into P7.S5 (facade and result rendering) and P7.S8 (shell wiring); P7.S6 notes that the orchestrator copies the spec fixture into the contract; P9.S3 split into P9.S3 (CREATE INDEX) and P9.S6 (index sync); P10.A2 split into P10.A2 (page layout and encoding) and P10.A6 (PersistentStorage). IDs are never reused, so the new halves have new numbers. Remaining Stages (Track A only): 52. Reason: big existing files can only be rewritten whole, and this exhausted the token budget in P2.S6.
+- Files changed: PLAN.md, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests "*StatePlanFile*" --tests "*StateContractFiles*" --no-daemon: BUILD SUCCESSFUL; no duplicate Stage IDs
+- Attempts: 1
+- Decisions or deviations: P3.S7 and P3.S8 are the first Stages to drop or merge if time runs short (the human is told first).
