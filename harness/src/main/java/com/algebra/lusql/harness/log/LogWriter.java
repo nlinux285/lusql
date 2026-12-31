@@ -3,6 +3,7 @@ package com.algebra.lusql.harness.log;
 import com.algebra.lusql.harness.io.AtomicFile;
 import com.algebra.lusql.harness.io.Sha256;
 import com.algebra.lusql.harness.json.JsonFields;
+import com.algebra.lusql.harness.policy.SecretRedactor;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -121,6 +122,7 @@ public final class LogWriter {
 
     /** Keeps multi-line text inside its bullet: every continuation line gets two spaces in front. */
     private static String indented(String text) {
-        return text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n  ");
+        String clean = SecretRedactor.redact(text);
+        return clean.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n  ");
     }
 }

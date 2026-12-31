@@ -1216,3 +1216,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests "*StateContractFiles*" --no-daemon: BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: redaction is pattern based only; covers trace and log only (stated in the contract).
+
+### 2026-12-31 15:03 | P2.S9 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: SecretRedactor covers patterns (a) to (d) and is idempotent. TraceWriter redacts before the 300-character cut and LogWriter redacts inside indented(), with no other changes to either file. The tests are real: they check that each secret is gone, that [REDACTED] is present, that harmless text is unchanged, and they cover the cut-across-300 case and a second log append. The gate was green. One small deviation: the token pattern adds a lookbehind that the spec did not ask for.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/log/LogWriter.java, harness/src/main/java/com/algebra/lusql/harness/trace/TraceWriter.java, harness/src/test/java/com/algebra/lusql/harness/policy/P2S9RedactTest.java, harness/src/main/java/com/algebra/lusql/harness/policy/SecretRedactor.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P2.S9).
+
+### 2026-12-31 15:03 | P2.S9 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-145539.jsonl, Stage report reports/P2.S9-run-20261231-145539.md. Totals from the trace: 112019 tokens, $0.8765.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P2.S9 (my checks) | claude-code
+- Action: read SecretRedactor and the diff of the two existing files (TraceWriter: 1 call changed plus import; LogWriter: indented() plus import, as contracted); full build.
+- Files changed: PLAN.md (T1-T3 done by hand), LOG.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon: 606 tests, 0 failed, 0 skipped; P2S9RedactTest 12 tests. Harness run: gate green on first try, reviewer yes, $0.8765 per its report (trace traces/run-20261231-145539.jsonl).
+- Attempts: 1
+- Decisions or deviations: writer added a lookbehind to the token pattern (not in the contract, harmless). installDist must be rebuilt after approval so later runs use the redaction. Awaiting the human's approval.
+
+### 2026-12-31 16:08 | P2.S9 | human (via harness)
+- Action: Approved P2.S9.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P2.S9 with --approve.
+
+### 2026-12-31 | P2.S9 (approval and commit) | claude-code
+- Action: human approved P2.S9; recorded with --approve (source harness); rebuilt installDist so later runs redact secrets; committing code, trace, report, PLAN.md, LOG.md, approvals.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none new (606 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: none.

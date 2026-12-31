@@ -1,6 +1,7 @@
 package com.algebra.lusql.harness.trace;
 
 import com.algebra.lusql.harness.json.JsonFields;
+import com.algebra.lusql.harness.policy.SecretRedactor;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -170,8 +171,8 @@ public final class TraceWriter {
                 parent.addDirect(tokens, costUsd);
             }
             try {
-                write(new TraceEvent(runId, id, parent == null ? null : parent.id, tool, agent, model, shorten(result),
-                        tokens, costUsd, durationMs, startedAt));
+                write(new TraceEvent(runId, id, parent == null ? null : parent.id, tool, agent, model,
+                        shorten(SecretRedactor.redact(result)), tokens, costUsd, durationMs, startedAt));
             } catch (IOException e) {
                 throw new java.io.UncheckedIOException(e);
             }

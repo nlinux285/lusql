@@ -716,9 +716,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P2.S9.T1 | Redactor class (API keys, tokens, passwords, private-key blocks) | `harness/policy/` | todo |
-| P2.S9.T2 | Apply it in TraceWriter and LogWriter | `harness/trace/`, `harness/log/` | todo |
-| P2.S9.T3 | Test: a planted fake secret is redacted from trace and log | — | todo |
+| P2.S9.T1 | Redactor class (API keys, tokens, passwords, private-key blocks) | `harness/policy/` | done |
+| P2.S9.T2 | Apply it in TraceWriter and LogWriter | `harness/trace/`, `harness/log/` | done |
+| P2.S9.T3 | Test: a planted fake secret is redacted from trace and log | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Redact*"`. Expected: the planted fake secret is absent, normal text is unchanged.
 **Out of scope:** CI automation (P3).
