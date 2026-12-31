@@ -5,13 +5,14 @@ import java.util.List;
 
 /**
  * Builds the text sent to the model in every round. The model keeps no memory between calls, so
- * each prompt holds the whole story so far. It contains only what the model needs: the goal, the
- * interface, the allowed files, what is out of scope, the answer format and the history. Harness
- * rules such as the attempt limit and the test command are not included.
+ * each prompt holds the whole story so far. It contains what the model needs: the goal, the
+ * interface, the allowed files, what is out of scope, the answer format, a short paragraph of
+ * economy rules (the round limit, write each file once, run the test early, say done when it
+ * passes) and the history. Other harness rules, such as the test command, are not included.
  */
 public final class PromptBuilder {
 
-    static final int MAX_OBSERVATION_CHARS = 8_000;
+    static final int MAX_OBSERVATION_CHARS = 40_000;
 
     private PromptBuilder() {
     }
@@ -42,6 +43,7 @@ public final class PromptBuilder {
         text.append("{\"action\":\"done\",\"summary\":\"what you did\"}\n");
         text.append("Paths are relative, use '/' and never contain '..'. After 'done' the controller checks the result itself. ");
         text.append("Any other answer stops the run.\n\n");
+        text.append(economyRules()).append("\n\n");
         if (extraInstructions != null && !extraInstructions.isBlank()) {
             text.append("INSTRUCTIONS FOR THIS RUN:\n").append(extraInstructions.strip()).append("\n\n");
         }
@@ -56,6 +58,12 @@ public final class PromptBuilder {
             text.append("Choose your next action.\n");
         }
         return text.toString();
+    }
+
+    static String economyRules() {
+        return "ECONOMY RULES: you have at most " + LoopLimits.DEFAULT_ROUNDS + " rounds in total, so be economical. "
+                + "Write each file once. Never read a file back after writing it. "
+                + "Run the Stage test early with run_test, fix only what fails, and say done as soon as it passes.";
     }
 
     private static String clip(String observation) {

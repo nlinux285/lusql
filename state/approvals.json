@@ -54,6 +54,12 @@
       "source": "manual-record",
       "recordedAt": "2026-12-30T00:00:00Z",
       "note": "Phase 1 approved by the human in the chat; recorded here by hand"
+    },
+    {
+      "id": "P1.S5",
+      "source": "harness",
+      "recordedAt": "2026-12-31T00:57:57.520217600Z",
+      "note": "approved by the human with --approve"
     }
   ]
 }

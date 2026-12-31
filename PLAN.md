@@ -566,9 +566,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P1.S5.T1 | Raise the history limit from 8,000 to 40,000 characters, so files up to about 40,000 characters are visible in full | `runtime/PromptBuilder` | todo |
-| P1.S5.T2 | The reviewer is shown files written in this run first, then every other existing file matching the Stage's allowed folders | `review/Reviewer` | todo |
-| P1.S5.T3 | Every prompt carries the economy rules: at most 20 rounds, write each file once, never read a file back, run the test early, say done as soon as it passes | `runtime/PromptBuilder` | todo |
+| P1.S5.T1 | Raise the history limit from 8,000 to 40,000 characters, so files up to about 40,000 characters are visible in full | `runtime/PromptBuilder` | done |
+| P1.S5.T2 | The reviewer is shown files written in this run first, then every other existing file matching the Stage's allowed folders | `review/Reviewer` | done |
+| P1.S5.T3 | Every prompt carries the economy rules: at most 20 rounds, write each file once, never read a file back, run the test early, say done as soon as it passes | `runtime/PromptBuilder` | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:cleanTest :harness:test --tests "*P1S5*" --no-daemon`. New tests, in new test classes with "P1S5" in the name, show that a 20,000-character observation is kept whole in the prompt, that the reviewer prompt contains a file from an earlier run and shows files written in this run first, and that every prompt contains the economy rules. All 495 older tests must still pass unchanged.
 **Out of scope:** any change to existing tests, `BoundedFix` and `AgentLoop` (too long to rewrite safely), the gate or lock logic, the loop limits, or the contract format.

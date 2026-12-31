@@ -449,3 +449,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: `.\gradlew.bat :harness:test --tests "*StateContractFiles*" --tests "*StatePlanFile*" --no-daemon` - pass
 - Attempts: 0 counted (the write phase and a dispute are not attempts)
 - Decisions or deviations: two more weaknesses were noted and not fixed now (a write phase that says done with nothing written is accepted; the writer has no proper way to say it is stuck, so it misuses dispute_test); they are candidates for later Stage rows. Cost so far in real runs: $1.9143 + $0.0792 + $0.6158 = $2.6093.
+
+### 2026-12-31 00:47 | P1.S5 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: PromptBuilder now clips at 40000 characters and adds an economy-rules paragraph (using LoopLimits.DEFAULT_ROUNDS) to every prompt while keeping the existing sentences and signatures. Reviewer lists the files written this run first in the given order, then the other matching files with duplicates removed, and the new P1S5 tests check these behaviours and the skipped folders. The tests are real and the gate is green, and only the two permitted source files plus new tests were changed. The body of Reviewer's file walk and appendFile is cut off in the diff, so its sorted order was not visible, and no test checks it.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/runtime/PromptBuilder.java, harness/src/test/java/com/algebra/lusql/harness/review/P1S5ReviewerTest.java, harness/src/main/java/com/algebra/lusql/harness/review/Reviewer.java, harness/src/test/java/com/algebra/lusql/harness/runtime/P1S5PromptBuilderTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P1.S5).
+
+### 2026-12-31 00:47 | P1.S5 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-003951.jsonl, Stage report reports/P1.S5-run-20261231-003951.md. Totals from the trace: 144985 tokens, $1.0437.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2026-12-31 | P1.S5 (independent check of the harness run) | Claude Code (Sonnet 5.5), by hand
+- Action: Checked the finished P1.S5 run without changing any generated file. Read the full diff of `PromptBuilder.java` and `Reviewer.java`, read the trace `traces/run-20261231-003951.jsonl` (write phase 12 rounds: reads, 2 source writes, 2 new test writes, run_test passed, done; then lock of 41 test files, green gate, reviewer yes) and re-ran the whole build myself. Results: PromptBuilder history limit 8,000 -> 40,000 characters and an economy rules paragraph in every prompt (rounds taken from `LoopLimits.DEFAULT_ROUNDS`); Reviewer lists files written in this run first in the given order, then every other existing file matching the allowed patterns (sorted, no duplicates, skipping build and tool folders), size limits unchanged. Cost $1.0437, 144,985 tokens, 481 s, no fix attempt used. Set P1.S5.T1 to T3 to done in `PLAN.md` (the harness does not update the plan itself).
+- Files changed: `PLAN.md`, `LOG.md`
+- Test run: `.\gradlew.bat cleanTest build --no-daemon` - BUILD SUCCESSFUL, 519 tests, 0 failed, 0 skipped. This includes the 7 new P1S5 tests (4 in P1S5PromptBuilderTest, 3 in P1S5ReviewerTest) and the 17 tests of the not yet approved P2.S1 `tools` files that are still in the working tree. No existing test file was changed (`git status` shows only new P1S5 test files).
+- Attempts: 1 (the harness run), 0 fix attempts
+- Decisions or deviations: reviewer remark worth knowing: no test checks that the "other files" are sorted. Waiting for the human's decision (`--approve P1.S5`). After approval: commit only the P1.S5 files (not the `tools` files of P2.S1), expect the Phase 1 sign-off to be asked again, rebuild the installed program with `installDist`, then re-run P2.S1.
+
+### 2026-12-31 01:57 | P1.S5 | human (via harness)
+- Action: Approved P1.S5.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P1.S5 with --approve.
+
+### 2026-12-31 | P1.S5 (approval and commit) | Claude Code (Sonnet 5.5), by hand
+- Action: The human approved P1.S5. Ran `harness.bat --approve P1.S5` (recorded in `state/approvals.json` with source `harness`, not a manual record). Because all five Stages of Phase 1 are now approved, the harness put Phase 1 back into "waiting for approval" and says `--approve P1` is needed before the next Phase can start; I did not run it, because the earlier Phase 1 approval was given before P1.S5 existed and needs the human's decision again. Committed only the P1.S5 files; the unapproved P2.S1 `tools` files stay uncommitted.
+- Files changed: `state/approvals.json`, `LOG.md`
+- Test run: none new (regression of this change: 519 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: asked the human whether to re-approve Phase 1 including P1.S5.

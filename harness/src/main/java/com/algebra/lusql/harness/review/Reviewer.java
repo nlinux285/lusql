@@ -10,10 +10,17 @@ import com.algebra.lusql.harness.gate.GateResult;
 import com.algebra.lusql.harness.gate.ReviewVerdict;
 import com.algebra.lusql.harness.json.JsonFields;
 import com.algebra.lusql.harness.runtime.ActionException;
+import com.algebra.lusql.harness.runtime.GlobMatcher;
 import com.algebra.lusql.harness.runtime.ProjectFiles;
 import java.io.IOException;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -22,6 +29,11 @@ import java.util.Set;
  * goal (with its interface and out-of-scope list), the test, and the changes (the files the first
  * agent wrote). It does not get the first agent's reasoning, summary or history, because the one
  * that wrote the work tends to approve its own work. It answers {@code {"verdict":"yes"|"no","reason":"..."}}.
+ *
+ * <p>The files written in this run are shown first, in the order they were given. After them come
+ * all other existing files that match the Stage's allowed files (sorted), so work left from an
+ * earlier run can still be reviewed. Build output and tool folders are skipped. The size limits
+ * apply in that order, so the files written in this run are always shown before the rest.
  *
  * <p>The reviewer fails closed: if it cannot answer, or answers in a way that cannot be read, the
  * verdict is "no".
@@ -32,14 +44,19 @@ public final class Reviewer implements FinalReview {
     static final int MAX_TOTAL_CHARS = 30_000;
     static final int MAX_RETRIES = 2;
 
+    private static final Set<String> SKIPPED_FOLDERS =
+            Set.of(".git", ".gradle", "build", "out", ".idea", ".vscode", ".claude", "node_modules");
+
     private final ModelAdapter model;
     private final ModelTier tier;
     private final ProjectFiles files;
+    private final Path root;
 
     public Reviewer(ModelAdapter model, ModelTier tier, Path root) throws IOException {
         this.model = model;
         this.tier = tier;
         this.files = new ProjectFiles(root, List.of());
+        this.root = root.toAbsolutePath().normalize();
     }
 
     @Override
@@ -80,34 +97,92 @@ public final class Reviewer implements FinalReview {
         text.append("THE TEST: it is run with: ").append(contract.testCommand()).append("\n");
         text.append("Result of the controller's gate: ").append(gate.summary()).append("\n\n");
         text.append("THE CHANGES (files written for this Stage):\n");
-        int used = 0;
-        List<String> sorted = new ArrayList<>(filesWritten);
-        sorted.sort(null);
-        for (String path : sorted) {
-            String content;
-            try {
-                content = files.read(path);
-            } catch (IOException | ActionException e) {
-                content = "(could not be read: " + e.getMessage() + ")";
+        List<String> written = new ArrayList<>(new LinkedHashSet<>(filesWritten));
+        Set<String> seen = new HashSet<>(written);
+        List<String> others = new ArrayList<>();
+        for (String path : otherMatchingFiles(contract)) {
+            if (seen.add(path)) {
+                others.add(path);
             }
-            if (content.length() > MAX_FILE_CHARS) {
-                content = content.substring(0, MAX_FILE_CHARS) + "\n[cut off]";
-            }
-            if (used + content.length() > MAX_TOTAL_CHARS) {
-                text.append("--- ").append(path).append(" (not shown: size limit reached)\n");
-                continue;
-            }
-            used += content.length();
-            text.append("--- ").append(path).append(" ---\n").append(content).append("\n");
         }
-        if (sorted.isEmpty()) {
+        int used = 0;
+        for (String path : written) {
+            used = appendFile(text, path, used);
+        }
+        if (written.isEmpty()) {
             text.append("(no files were written)\n");
+        }
+        if (!others.isEmpty()) {
+            text.append("\nOTHER EXISTING FILES THAT MATCH THE ALLOWED FILES (for example written in an earlier run):\n");
+            for (String path : others) {
+                used = appendFile(text, path, used);
+            }
         }
         text.append("\nQuestion: does this work meet the goal, stay inside the interface and the scope, and are the tests ")
                 .append("real (not weakened, trivial or disabled)?\n");
         text.append("Answer with exactly ONE JSON object and nothing else: ")
                 .append("{\"verdict\":\"yes\" or \"no\",\"reason\":\"one or two sentences\"}\n");
         return text.toString();
+    }
+
+    private int appendFile(StringBuilder text, String path, int used) {
+        String content;
+        try {
+            content = files.read(path);
+        } catch (IOException | ActionException e) {
+            content = "(could not be read: " + e.getMessage() + ")";
+        }
+        if (content.length() > MAX_FILE_CHARS) {
+            content = content.substring(0, MAX_FILE_CHARS) + "\n[cut off]";
+        }
+        if (used + content.length() > MAX_TOTAL_CHARS) {
+            text.append("--- ").append(path).append(" (not shown: size limit reached)\n");
+            return used;
+        }
+        text.append("--- ").append(path).append(" ---\n").append(content).append("\n");
+        return used + content.length();
+    }
+
+    private List<String> otherMatchingFiles(StageContract contract) {
+        List<String> found = new ArrayList<>();
+        if (!Files.isDirectory(root)) {
+            return found;
+        }
+        try {
+            Files.walkFileTree(root, new SimpleFileVisitor<Path>() {
+                @Override
+                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                    if (!dir.equals(root) && dir.getFileName() != null
+                            && SKIPPED_FOLDERS.contains(dir.getFileName().toString())) {
+                        return FileVisitResult.SKIP_SUBTREE;
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                    if (attrs.isRegularFile()) {
+                        String relative = root.relativize(file).toString().replace('\\', '/');
+                        for (String glob : contract.allowedFiles()) {
+                            if (GlobMatcher.matches(glob, relative)) {
+                                found.add(relative);
+                                break;
+                            }
+                        }
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException e) {
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (IOException e) {
+            // show what was found so far
+        }
+        found.sort(null);
+        return found;
     }
 
     private static ReviewVerdict parse(ModelReply reply) {
