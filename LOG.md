@@ -2178,3 +2178,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: rerun stays on the mid tier (the cause was the test command, not the tier).
+
+### 2027-01-01 15:32 | P4.S1 | storage-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: Type.java matches the requested interface exactly (four constants in order, private carrier field, carrier() and accepts() with plain Javadoc, no other public members), and TypeTest covers all cases (a)-(f) with real assertions, none disabled or weakened. The gate was green and no out-of-scope files were touched.
+- Files changed: src/main/java/com/algebra/lusql/catalog/Type.java, src/test/java/com/algebra/lusql/catalog/TypeTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P4.S1).
+
+### 2027-01-01 15:32 | P4.S1 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-152613.jsonl, Stage report reports/P4.S1-run-20270101-152613.md. Totals from the trace: 31524 tokens, $0.0970.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P4.S1 | storage-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: rerun run-20270101-152613 finished GREEN on the first try. First engine code built by the harness: src/main/java/com/algebra/lusql/catalog/Type.java (enum INTEGER, BIGINT, TEXT, BOOLEAN with carrier() and accepts()) and TypeTest.java (6 tests). The mid tier was enough: no escalation to strong was needed.
+- Files changed: src/main/java/com/algebra/lusql/catalog/Type.java, src/test/java/com/algebra/lusql/catalog/TypeTest.java, PLAN.md (T1 to T3 done), reports/P4.S1-run-20270101-152613.md, traces/run-20270101-152613.jsonl
+- Test run: .\gradlew.bat cleanTest build --no-daemon - 801 tests, 0 failed, 0 skipped
+- Attempts: 1 on the rerun (cost $0.10, 369 s, reviewer: yes); run 1 was red because of my test command ($0.10)
+- Decisions or deviations: none. Waiting for user approval.
+
+### 2027-01-01 16:37 | P4.S1 | human (via harness)
+- Action: Approved P4.S1.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P4.S1 with --approve.
+
+### 2027-01-01 | P4.S1 (approval and commit) | claude-code
+- Action: user approved P4.S1; ran harness --approve P4.S1; committed and pushed code, trace, report. No harness code changed, so no installDist rebuild.
+- Files changed: state/approvals.json, LOG.md
+- Test run: harness --approve P4.S1 - approved
+- Attempts: 1
+- Decisions or deviations: none.

@@ -1003,9 +1003,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P4.S1.T1 | Enum + `carrier()` (INTEGER/BIGINT→Long, TEXT→String, BOOLEAN→Boolean) | — | todo |
-| P4.S1.T2 | `accepts(Object)` incl. null | — | todo |
-| P4.S1.T3 | Tests: right carrier, wrong carrier, null, large Long | JUnit | todo |
+| P4.S1.T1 | Enum + `carrier()` (INTEGER/BIGINT→Long, TEXT→String, BOOLEAN→Boolean) | — | done |
+| P4.S1.T2 | `accepts(Object)` incl. null | — | done |
+| P4.S1.T3 | Tests: right carrier, wrong carrier, null, large Long | JUnit | done |
 
 **How to test this Stage:** `.\gradlew.bat :test --tests "*TypeTest"` → pass; accepts true for right carrier and null, false otherwise.
 **Out of scope:** coercion, comparisons, parsing.
