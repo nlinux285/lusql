@@ -2255,3 +2255,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P4.S2 - approved
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 | P4.S3 (contract) | claude-code
+- Action: user approved the P4.S3 contract: Catalog class (create, get, exists, tables in creation order, drop), NoSuchTableException, TableAlreadyExistsException; all checks before any change (atomic); agent storage-agent, writer tier mid. Decisions recorded: table names case-sensitive; a dropped table can be created again and goes to the end of the order; no thread safety.
+- Files changed: contracts/P4.S3.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: see above (decided with the user).
