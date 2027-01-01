@@ -2084,3 +2084,17 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P3.S12 - approved
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 16:13 | P3 | human (via harness)
+- Action: Approved P3 again (earlier approval at 2027-01-01T14:32:22.179560800Z).
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3 with --approve.
+
+### 2027-01-01 | P3 (second approval and commit) | claude-code
+- Action: user approved Phase 3 again after the new Stage P3.S12; ran harness --approve P3 (the desk replaced the record and kept the earlier approval time in its note, P3.S8); committed and pushed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: harness --approve P3 - approved again
+- Attempts: 1
+- Decisions or deviations: none. Next: P4.S1 contract (tier mid or strong to be decided by the user).

@@ -196,8 +196,8 @@
     {
       "id": "P3",
       "source": "harness",
-      "recordedAt": "2027-01-01T14:32:22.179560800Z",
-      "note": "approved by the human with --approve"
+      "recordedAt": "2027-01-01T15:13:13.704004100Z",
+      "note": "approved again by the human with --approve (earlier approval at 2027-01-01T14:32:22.179560800Z is kept in LOG.md)"
     },
     {
       "id": "P3.S12",
