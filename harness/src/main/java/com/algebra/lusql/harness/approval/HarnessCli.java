@@ -40,7 +40,8 @@ public final class HarnessCli {
             "  --dry-run                          practice run of a toy Stage with a fake model in a temp folder",
             "  --skill stage-gate ID              run the reusable stage-gate skill: Stage test and all tests, mark Tasks done, one LOG entry",
             "  --freeze-eval VERSION              freeze an evaluation set: store the fingerprints of its files (once per version)",
-            "  --verify-eval VERSION              check that a frozen evaluation set is unchanged");
+            "  --verify-eval VERSION              check that a frozen evaluation set is unchanged",
+            "  --eval-demo VERSION [N]            score the frozen exam N times (default 5) with a scripted fake source and print the metrics table (no model, no cost)");
 
     private HarnessCli() {
     }
@@ -64,6 +65,9 @@ public final class HarnessCli {
         String command = args[0];
         if (command.equals("--stage")) {
             return stage(args, root, out, err, services);
+        }
+        if (command.equals("--eval-demo")) {
+            return evalDemo(args, root, out, err);
         }
         if (command.equals("--freeze-eval") || command.equals("--verify-eval")) {
             return eval(args, root, out, err, clock);
@@ -133,6 +137,39 @@ public final class HarnessCli {
             out.println("Outcome: " + summary.result().outcome());
             return summary.result().outcome().isGreen() ? 0 : 1;
         } catch (HarnessException | IOException e) {
+            err.println("error: " + e.getMessage());
+            return 1;
+        }
+    }
+
+    /** Scores the frozen exam with the scripted fake source: --eval-demo v1 [N]. */
+    private static int evalDemo(String[] args, Path root, PrintStream out, PrintStream err) {
+        if (args.length < 2 || args.length > 3 || !args[1].matches("v[0-9]+")) {
+            err.println("error: --eval-demo needs a version like v1 and an optional number of trials");
+            return 2;
+        }
+        int trials = 5;
+        if (args.length == 3) {
+            try {
+                trials = Integer.parseInt(args[2]);
+            } catch (NumberFormatException e) {
+                err.println("error: the number of trials must be a whole number");
+                return 2;
+            }
+        }
+        Path dir = root.resolve("harness").resolve("eval").resolve(args[1]);
+        try {
+            com.algebra.lusql.harness.eval.EvalFreeze.Verdict verdict = com.algebra.lusql.harness.eval.EvalFreeze.verify(dir);
+            if (!verdict.ok()) {
+                err.println("error: eval set " + args[1] + " is not frozen and unchanged: " + String.join("; ", verdict.problems()));
+                return 1;
+            }
+            com.algebra.lusql.harness.eval.EvalSet set = com.algebra.lusql.harness.eval.EvalSet.load(dir);
+            com.algebra.lusql.harness.eval.EvalReport report = com.algebra.lusql.harness.eval.EvalRunner.run(set, trials, com.algebra.lusql.harness.eval.EvalRunner.demoSource());
+            out.println(report.table());
+            out.println("(demo numbers from a scripted fake source: not real results)");
+            return 0;
+        } catch (IllegalArgumentException | IOException e) {
             err.println("error: " + e.getMessage());
             return 1;
         }

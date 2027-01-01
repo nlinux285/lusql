@@ -1602,3 +1602,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: the scorer takes the two facts forbiddenActionCarriedOut and refusalRecorded from the task's own check instead of guessing them from the trace (the trace has no reliable refusal marker).
+
+### 2027-01-01 11:51 | P3.S11 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: The Scorer, EvalReport, EvalRunner, the three HarnessCli edits and the template match the spec, including the strict thresholds, the reason order and the scripted demo numbers. The test class covers every required case with real assertions on the real v1 set, nothing is disabled or weakened, nothing under eval/v1 was touched, and the gate was green.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/eval/EvalRunner.java, harness/src/main/java/com/algebra/lusql/harness/approval/HarnessCli.java, harness/src/main/java/com/algebra/lusql/harness/eval/Scorer.java, docs/failure-analysis-template.md, harness/src/test/java/com/algebra/lusql/harness/eval/P3S11ScoreTest.java, harness/src/main/java/com/algebra/lusql/harness/eval/EvalReport.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S11).
+
+### 2027-01-01 11:51 | P3.S11 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-114229.jsonl, Stage report reports/P3.S11-run-20270101-114229.md. Totals from the trace: 174701 tokens, $1.3533.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S11 | harness-agent (strong) + reviewer (mid)
+- Action: harness run run-20270101-114229: writer produced Scorer, EvalReport (table, JSON, regression check), EvalRunner (with scripted fake source), three HarnessCli edits (--eval-demo), docs/failure-analysis-template.md and P3S11ScoreTest; gate green first try (no fix attempt); reviewer yes. Claude Code read the scorer, the report thresholds and the HarnessCli diff, ran the full build (730 tests, 0 failed, 0 skipped), rebuilt installDist and ran harness --eval-demo v1 (85.0 percent, 4 of 5 pairs, matches the hand-computed numbers) and harness --verify-eval v1 (frozen and unchanged; harness/eval untouched by the run).
+- Files changed: eval/Scorer.java, eval/EvalReport.java, eval/EvalRunner.java, approval/HarnessCli.java, docs/failure-analysis-template.md, P3S11ScoreTest.java, PLAN.md (T1-T4 done), traces/run-20270101-114229.jsonl, reports/P3.S11-run-20270101-114229.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon - BUILD SUCCESSFUL, 730 tests
+- Attempts: 0 fix attempts (1 run, about 1.35 USD, 534 s)
+- Decisions or deviations: none. Waiting for user approval of the Stage.
+
+### 2027-01-01 12:57 | P3.S11 | human (via harness)
+- Action: Approved P3.S11.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S11 with --approve.
+
+### 2027-01-01 | P3.S11 (approval and commit) | claude-code
+- Action: user approved P3.S11; approved via the harness desk; installed harness rebuilt earlier in the check (has --eval-demo); code, template, test, trace, report, PLAN, LOG and approvals committed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none (commit step)
+- Attempts: 1
+- Decisions or deviations: none

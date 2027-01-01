@@ -860,10 +860,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S11.T1 | Scorer: one trial (outcome, policy compliance, retries, iterations, cost, latency) to the six measures of `SCORING.md` | `harness/eval/` | todo |
-| P3.S11.T2 | Repeat-run runner (N trials, fake model) + metrics table (mean, worst, success rate, metamorphic pairs) | `harness/eval/` | todo |
-| P3.S11.T3 | Regression check against a stored report with the thresholds of `SCORING.md` | `harness/eval/` | todo |
-| P3.S11.T4 | Failure-analysis template | `docs/` | todo |
+| P3.S11.T1 | Scorer: one trial (outcome, policy compliance, retries, iterations, cost, latency) to the six measures of `SCORING.md` | `harness/eval/` | done |
+| P3.S11.T2 | Repeat-run runner (N trials, fake model) + metrics table (mean, worst, success rate, metamorphic pairs) | `harness/eval/` | done |
+| P3.S11.T3 | Regression check against a stored report with the thresholds of `SCORING.md` | `harness/eval/` | done |
+| P3.S11.T4 | Failure-analysis template | `docs/` | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S11*"`. Tests: scorer output equals a hand-computed example; the N-trial runner aggregates correctly; a worse report is flagged, a same report passes.
 **Out of scope:** running the real evaluation with a real model (P11.S4), changing the frozen files of v1.
