@@ -2416,3 +2416,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
 - Attempts: 0
 - Decisions or deviations: createTable does not consult the catalog; only Long accepted for INTEGER/BIGINT; no test may call delete or update (P5.S3 builds them).
+
+### 2027-01-01 23:25 | P5.S2 | storage-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: InMemoryStorage follows the spec: validation order, exact messages, padding with NULL, copy on insert and scan, and delete/update throwing UnsupportedOperationException("built in P5.S3"). The test class covers cases (a) through (r) with real assertions, does not call delete or update, and the gate was green. Only the two requested files were written.
+- Files changed: src/test/java/com/algebra/lusql/storage/InMemoryStorageTest.java, src/main/java/com/algebra/lusql/storage/InMemoryStorage.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P5.S2).
+
+### 2027-01-01 23:25 | P5.S2 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-231754.jsonl, Stage report reports/P5.S2-run-20270101-231754.md. Totals from the trace: 51600 tokens, $0.2047.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-02 | P5.S2 | storage-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: the harness ran P5.S2 (run-20270101-231754): InMemoryStorage (createTable, dropTable, insert with checks against the catalog, get, scan, NULL padding; delete and update only throw UnsupportedOperationException) plus InMemoryStorageTest. Gate green on the first try, reviewer said yes. I read the code: it matches the contract; the test does not call delete or update.
+- Files changed: src/main/java/com/algebra/lusql/storage/InMemoryStorage.java, src/test/java/com/algebra/lusql/storage/InMemoryStorageTest.java, PLAN.md, reports/P5.S2-run-20270101-231754.md, traces/run-20270101-231754.jsonl, LOG.md
+- Test run: gradlew cleanTest build -> 864 tests, 0 failed, 0 skipped (846 before plus 18 new)
+- Attempts: 1
+- Decisions or deviations: none. Cost 0.2047 USD, 457 s. Waiting for user approval.
+
+### 2027-01-02 00:33 | P5.S2 | human (via harness)
+- Action: Approved P5.S2.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P5.S2 with --approve.
+
+### 2027-01-02 | P5.S2 approval and commit | orchestrator
+- Action: user approved P5.S2. Approved in the harness desk (--approve P5.S2). One commit for the Stage.
+- Files changed: storage/InMemoryStorage.java, InMemoryStorageTest.java, PLAN.md, LOG.md, state/approvals.json, reports/P5.S2-run-20270101-231754.md, traces/run-20270101-231754.jsonl
+- Test run: full build before approval, 864 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: none.

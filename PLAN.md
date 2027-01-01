@@ -1105,10 +1105,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P5.S2.T1 | `InMemoryStorage` per-table `List<Object[]>` | — | todo |
-| P5.S2.T2 | Type/arity validation on insert via catalog | `catalog/` | todo |
-| P5.S2.T3 | Pad pre-ALTER rows with NULL on read | — | todo |
-| P5.S2.T4 | Round-trip tests incl. NULL and value > 127 | JUnit | todo |
+| P5.S2.T1 | `InMemoryStorage` per-table `List<Object[]>` | — | done |
+| P5.S2.T2 | Type/arity validation on insert via catalog | `catalog/` | done |
+| P5.S2.T3 | Pad pre-ALTER rows with NULL on read | — | done |
+| P5.S2.T4 | Round-trip tests incl. NULL and value > 127 | JUnit | done |
 
 **How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*InMemoryStorageTest" --no-daemon` → pass; wrong arity/type rejected; old row reads new column as NULL.
 **Out of scope:** delete/update.
