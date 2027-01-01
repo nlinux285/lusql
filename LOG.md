@@ -1972,3 +1972,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P3.S8 - approved
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 | P3.S10 (contract) | claude-code
+- Action: user approved the P3.S10 contract (--routing-compare: free demo with a fake model; --routing-compare --real is started later by the human after separate approval; 4 new classes in harness/compare, 2 edits in HarnessCli, 12 test cases).
+- Files changed: contracts/P3.S10.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: the real-model run is not part of the Stage test and needs its own approval.
