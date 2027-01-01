@@ -2367,3 +2367,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (text change)
 - Attempts: 1
 - Decisions or deviations: P5.S3 is planned as strong in PLAN.md; by the user's rule it starts on mid and escalates only on a failed run.
+
+### 2027-01-01 | P5.S1 contract | orchestrator
+- Action: user approved the P5.S1 contract (storage-agent, mid tier: RID, Row, NoSuchRowException, StorageEngine interface, StorageContractTest). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P5.S1.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
+- Attempts: 0
+- Decisions or deviations: unknown table reuses catalog NoSuchTableException; delete of a missing row returns false; storage gets the catalog through its constructor in P5.S2.
