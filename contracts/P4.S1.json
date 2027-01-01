@@ -11,7 +11,7 @@
     "dependsOn":  [
                       "P3.S10"
                   ],
-    "testCommand":  ".\\gradlew.bat cleanTest test --tests \"*TypeTest\" --no-daemon",
+    "testCommand":  ".\\gradlew.bat :cleanTest :test --tests \"*TypeTest\" --no-daemon",
     "outOfScope":  "Conversion between types, comparisons, parsing, Column and TableSchema (P4.S2), the catalog (P4.S3), the package-info.java file, the harness subproject, build scripts, new dependencies, any existing test, and the uncommitted files of other Stages.",
     "maxAttempts":  3,
     "timeLimitMinutes":  25

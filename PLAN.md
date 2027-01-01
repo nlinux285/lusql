@@ -979,7 +979,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **Goal:** A table's shape can be defined, altered, dropped and queried for metadata, through the Java API.
 
-**Phase test:** `.\gradlew.bat test --tests "com.algebra.lusql.catalog.*"` → all pass.
+**Phase test:** `.\gradlew.bat :test --tests "com.algebra.lusql.catalog.*"` → all pass.
 
 **Resources:**
 | Resource | Type | Used for |
@@ -1007,7 +1007,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P4.S1.T2 | `accepts(Object)` incl. null | — | todo |
 | P4.S1.T3 | Tests: right carrier, wrong carrier, null, large Long | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*TypeTest"` → pass; accepts true for right carrier and null, false otherwise.
+**How to test this Stage:** `.\gradlew.bat :test --tests "*TypeTest"` → pass; accepts true for right carrier and null, false otherwise.
 **Out of scope:** coercion, comparisons, parsing.
 
 ### Stage P4.S2: Column and TableSchema
@@ -1024,7 +1024,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P4.S2.T4 | `IndexDef(name, column, kind)` placeholder record (used in P9) | — | todo |
 | P4.S2.T5 | Tests | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*TableSchemaTest"` → order kept, duplicates rejected, unknown column rejected.
+**How to test this Stage:** `.\gradlew.bat :test --tests "*TableSchemaTest"` → order kept, duplicates rejected, unknown column rejected.
 **Out of scope:** Catalog map, ALTER.
 
 ### Stage P4.S3: Catalog create/get/drop
@@ -1040,7 +1040,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P4.S3.T3 | Validate fully **before** mutating (atomic DDL) | — | todo |
 | P4.S3.T4 | Tests incl. failed create leaves catalog unchanged | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*CatalogTest"` → pass.
+**How to test this Stage:** `.\gradlew.bat :test --tests "*CatalogTest"` → pass.
 **Out of scope:** ALTER, storage.
 
 ### Stage P4.S4: ALTER ADD COLUMN
@@ -1055,7 +1055,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P4.S4.T2 | Reject duplicate name / unknown table; catalog unchanged on failure | — | todo |
 | P4.S4.T3 | Tests: order `a,b,c` kept, arity grows | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*Catalog*"` → pass; then full `.\gradlew.bat test` to check nothing earlier broke.
+**How to test this Stage:** `.\gradlew.bat :test --tests "*Catalog*"` → pass; then full `.\gradlew.bat test` to check nothing earlier broke.
 **Out of scope:** reading rows (P5).
 
 ---

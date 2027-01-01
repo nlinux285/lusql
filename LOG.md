@@ -2105,3 +2105,76 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: tier mid chosen by the user.
+
+### 2027-01-01 15:22 | P4.S1 | storage-agent / mid
+- Action: Gated run STOPPED (STOPPED_BLOCKED). the model says it is blocked: The TypeTest cases all pass in the root project (6 of 6 PASSED). The gate fails in ':harness:test' with "No tests found for given includes: [*TypeTest]". The --tests filter is applied to the harness subproject too, and that subproject has no TypeTest. Type.java is correct, so no code change can fix this. The fix would be in the build scripts or the gate command (for example, passing --no-fail-on-no-tests-found or scoping the filter to the root :test task). Build scripts and the harness subproject are locked and out of scope for me. Changing Type.java would only be a fake change that gets rejected. Please adjust the gate or build configuration.
+- Files changed: src/main/java/com/algebra/lusql/catalog/Type.java, src/test/java/com/algebra/lusql/catalog/TypeTest.java
+- Test run: red at 'stage test': exit code 1
+  To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+  Daemon will be stopped at the end of the build 
+  > Task :cleanTest
+  > Task :harness:cleanTest
+  > Task :compileJava UP-TO-DATE
+  > Task :processResources NO-SOURCE
+  > Task :classes UP-TO-DATE
+  > Task :compileTestJava UP-TO-DATE
+  > Task :processTestResources NO-SOURCE
+  > Task :testClasses UP-TO-DATE
+  
+  > Task :test
+  
+  TypeTest > wrongCarrierIsRejected() PASSED
+  
+  TypeTest > carriersAreCorrect() PASSED
+  
+  TypeTest > rightCarrierIsAccepted() PASSED
+  
+  TypeTest > nullIsAcceptedByEveryType() PASSED
+  
+  TypeTest > hasExactlyFourConstantsInOrder() PASSED
+  
+  TypeTest > answerDoesNotDependOnContent() PASSED
+  
+  > Task :harness:compileJava UP-TO-DATE
+  > Task :harness:processResources NO-SOURCE
+  > Task :harness:classes UP-TO-DATE
+  > Task :harness:compileTestJava UP-TO-DATE
+  > Task :harness:processTestResources NO-SOURCE
+  > Task :harness:testClasses UP-TO-DATE
+  > Task :harness:test FAILED
+  8 actionable tasks: 4 executed, 4 up-to-date
+  
+  
+  FAILURE: Build failed with an exception.
+  
+  * What went wrong:
+  Execution failed for task ':harness:test'.
+  > No tests found for given includes: [*TypeTest](--tests filter)
+  
+  * Try:
+  > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+  
+  BUILD FAILED in 50s
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2027-01-01 15:22 | P4.S1 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-151918.jsonl, Stage report reports/P4.S1-run-20270101-151918.md. Totals from the trace: 31848 tokens, $0.1023.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P4.S1 (red run 1) | storage-agent (mid writer)
+- Action: harness run run-20270101-151918 ended STOPPED_BLOCKED (cost $0.10, 175 s). The mid-tier writer (Sonnet 5.5) wrote Type.java and TypeTest.java; TypeTest passed 6 of 6 in the root project. The gate failed because MY test command .\gradlew.bat cleanTest test --tests *TypeTest also ran the filter in the harness subproject, which has no TypeTest ('No tests found for given includes'). The writer correctly used the blocked action and did not fake a change.
+- Files changed: none committed; uncommitted leftovers of the red run: src/main/java/com/algebra/lusql/catalog/Type.java, src/test/java/com/algebra/lusql/catalog/TypeTest.java; evidence: reports/P4.S1-run-20270101-151918.md, traces/run-20270101-151918.jsonl
+- Test run: corrected command .\gradlew.bat :cleanTest :test --tests *TypeTest --no-daemon on the leftover files - 6 tests, 0 failed
+- Attempts: 1
+- Decisions or deviations: cause is my contract, not the model tier, so no escalation to strong is needed. Proposed (waiting for user approval): testCommand with the root project tasks :cleanTest :test; reset the two leftover files before the rerun (the test lock would treat TypeTest.java as an existing test); also use :test in the test commands of the Phase 4 lines of PLAN.md (the same problem would hit every engine Stage).
+
+### 2027-01-01 | P4.S1 (reset, contract fix and plan fix) | claude-code
+- Action: user approved. Deleted the two leftover files of the red run (src/main/java/com/algebra/lusql/catalog/Type.java and the folder src/test/java/com/algebra/lusql/catalog); testCommand of P4.S1 now uses the root project tasks (:cleanTest :test); in PLAN.md the Phase 4 test commands now use :test (later Phases get the same fix when their Stage list is confirmed); red run trace, report and LOG entry kept and committed.
+- Files changed: contracts/P4.S1.json, PLAN.md, LOG.md, reports/P4.S1-run-20270101-151918.md, traces/run-20270101-151918.jsonl
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: rerun stays on the mid tier (the cause was the test command, not the tier).
