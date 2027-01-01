@@ -826,11 +826,11 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S2.T1 | Skill `stage-gate`: run Stage test + regression, write LOG entry, update PLAN status | `harness/skills/` | todo |
-| P3.S2.T2 | Version number + changelog + tests | — | todo |
-| P3.S2.T3 | Trigger: explicit command (and optional CI/scheduled run if approved) | — | todo |
-| P3.S2.T4 | Idempotency: second run adds no duplicate LOG entry | — | todo |
-| P3.S2.T5 | Failure notification + manual recovery notes | docs | todo |
+| P3.S2.T1 | Skill `stage-gate`: run Stage test + regression, write LOG entry, update PLAN status | `harness/skills/` | done |
+| P3.S2.T2 | Version number + changelog + tests | — | done |
+| P3.S2.T3 | Trigger: explicit command (and optional CI/scheduled run if approved) | — | done |
+| P3.S2.T4 | Idempotency: second run adds no duplicate LOG entry | — | done |
+| P3.S2.T5 | Failure notification + manual recovery notes | docs | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Skill*"` → run twice, same result, one LOG entry; failure produces notice.
 **Out of scope:** external schedulers (network → approval).

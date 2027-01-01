@@ -1518,3 +1518,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: CI/scheduled runs left out of scope (need network and approval).
+
+### 2027-01-01 11:04 | P3.S2 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: StageGateSkill, SKILL.md, CHANGELOG.md, the three HarnessCli edits and P3S2SkillTest all match the spec: the step order, plan-before-log, idempotency, notice file handling, exit codes and every listed test case are present. The tests are real assertions with no disabled or weakened tests, nothing outside the scope was touched, and the controller's gate was green.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/skills/StageGateSkill.java, harness/skills/stage-gate/SKILL.md, harness/src/test/java/com/algebra/lusql/harness/skills/P3S2SkillTest.java, harness/src/main/java/com/algebra/lusql/harness/approval/HarnessCli.java, harness/skills/stage-gate/CHANGELOG.md
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S2).
+
+### 2027-01-01 11:04 | P3.S2 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-105554.jsonl, Stage report reports/P3.S2-run-20270101-105554.md. Totals from the trace: 133193 tokens, $1.0362.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S2 | harness-agent (strong) + reviewer (mid)
+- Action: harness run run-20270101-105554: writer produced skills/stage-gate/SKILL.md and CHANGELOG.md, StageGateSkill, three edits of HarnessCli (--skill stage-gate ID) and P3S2SkillTest; gate green first try (no fix attempt); reviewer yes. Claude Code read the HarnessCli diff and the skill code and ran the full build: 680 tests, 0 failed, 0 skipped.
+- Files changed: harness/skills/stage-gate/SKILL.md, harness/skills/stage-gate/CHANGELOG.md, skills/StageGateSkill.java, approval/HarnessCli.java, P3S2SkillTest.java, PLAN.md (T1-T5 done), traces/run-20270101-105554.jsonl, reports/P3.S2-run-20270101-105554.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon - BUILD SUCCESSFUL, 680 tests
+- Attempts: 0 fix attempts (1 run, about 1.04 USD, 519 s)
+- Decisions or deviations: trigger is the explicit command only; CI or scheduled runs not done (need network and approval). The skill is not yet used by StageRunner. installDist must be rebuilt after approval so the installed harness has --skill.
+
+### 2027-01-01 12:08 | P3.S2 | human (via harness)
+- Action: Approved P3.S2.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S2 with --approve.
+
+### 2027-01-01 | P3.S2 (approval and commit) | claude-code
+- Action: user approved P3.S2; approved via the harness desk; rebuilt the installed harness (installDist) so --skill stage-gate works; code, skill files, test, trace, report, PLAN, LOG and approvals committed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none (commit step)
+- Attempts: 1
+- Decisions or deviations: none

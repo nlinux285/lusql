@@ -37,7 +37,8 @@ public final class HarnessCli {
             "  --reject ID --note \"text\"          reject it and say what must change",
             "  --accept-dispute ID --note \"text\"  the disputed test was wrong and you fixed it: renew the test lock",
             "  --keep-test ID --note \"text\"       the disputed test is right: the agent must fix the code",
-            "  --dry-run                          practice run of a toy Stage with a fake model in a temp folder");
+            "  --dry-run                          practice run of a toy Stage with a fake model in a temp folder",
+            "  --skill stage-gate ID              run the reusable stage-gate skill: Stage test and all tests, mark Tasks done, one LOG entry");
 
     private HarnessCli() {
     }
@@ -61,6 +62,9 @@ public final class HarnessCli {
         String command = args[0];
         if (command.equals("--stage")) {
             return stage(args, root, out, err, services);
+        }
+        if (command.equals("--skill")) {
+            return skill(args, root, out, err, clock, services);
         }
         if (command.equals("--dry-run")) {
             return dryRun(args, out, err);
@@ -123,6 +127,34 @@ public final class HarnessCli {
             out.println("Stage report file: " + summary.reportPath());
             out.println("Outcome: " + summary.result().outcome());
             return summary.result().outcome().isGreen() ? 0 : 1;
+        } catch (HarnessException | IOException e) {
+            err.println("error: " + e.getMessage());
+            return 1;
+        }
+    }
+
+    /** Runs the reusable stage-gate skill for one Stage: --skill stage-gate ID. */
+    private static int skill(String[] args, Path root, PrintStream out, PrintStream err, Clock clock, ServicesFactory services) {
+        if (args.length != 3 || args[1].startsWith("--") || args[2].startsWith("--")) {
+            err.println("error: --skill needs: --skill stage-gate ID");
+            return 2;
+        }
+        if (!args[1].equals(com.algebra.lusql.harness.skills.StageGateSkill.NAME)) {
+            err.println("error: unknown skill '" + args[1] + "' (known: stage-gate)");
+            return 2;
+        }
+        try {
+            HarnessServices harness = services.create(root);
+            LogWriter log = new LogWriter(root.resolve("LOG.md"), root.resolve("state").resolve("log.checkpoint.json"), clock);
+            com.algebra.lusql.harness.skills.StageGateSkill skill = new com.algebra.lusql.harness.skills.StageGateSkill(
+                    root, harness.shell(), harness.commands(), new PlanFile(root.resolve("PLAN.md")), log, clock);
+            com.algebra.lusql.harness.skills.StageGateSkill.Result result = skill.run(args[2]);
+            if (result.ok()) {
+                out.println(result.message());
+                return 0;
+            }
+            err.println(result.message());
+            return 1;
         } catch (HarnessException | IOException e) {
             err.println("error: " + e.getMessage());
             return 1;
