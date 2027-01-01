@@ -2098,3 +2098,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P3 - approved again
 - Attempts: 1
 - Decisions or deviations: none. Next: P4.S1 contract (tier mid or strong to be decided by the user).
+
+### 2027-01-01 | P4.S1 (contract) | claude-code
+- Action: user approved the P4.S1 contract: Type enum (INTEGER, BIGINT, TEXT, BOOLEAN) with carrier() and accepts(); agent storage-agent; writer model tier MID (Sonnet 5.5) on purpose, the first use of routing on engine work. Plan if red: show the result and ask once before changing the contract to strong and rerunning.
+- Files changed: contracts/P4.S1.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: tier mid chosen by the user.
