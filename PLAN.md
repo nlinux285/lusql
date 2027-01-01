@@ -786,6 +786,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P3.S6 | Writer honesty | A `blocked` action (instead of misusing the dispute) and "done" with nothing written is refused (fix group) |
 | P3.S7 | Bad answers are retried | An unreadable model answer is retried up to 2 times before the run stops (fix group) |
 | P3.S8 | Approval desk can re-approve | After a rejection a Phase or Stage can be approved again without editing files by hand (fix group) |
+| P3.S10 | Routing comparison on real models | The 3 to 5 toy-task comparison moved out of P3.S1 (costs real money; runs last in Phase 3) |
 
 ### Stage P3.S9: Edit by replacement
 **In plain words.** Today the writer can only rewrite a whole file. Later Stages change big existing files (parser, binder, executor), and rewriting a 20,000-character file for a three-line change burns the writer's budget (this stopped P2.S6). This Stage adds an `edit_file` action: "in this file, replace this exact text by that text". It must find the old text exactly once, otherwise it refuses, and it goes through the same file door and policy as a write.
@@ -812,10 +813,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P3.S1.T1 | Routing table (role × difficulty → tier) in a config file | `harness/` | todo |
 | P3.S1.T2 | Escalation: after failed attempt, retry on stronger tier and log it | — | todo |
 | P3.S1.T3 | Fallback when a model is unavailable | — | todo |
-| P3.S1.T4 | Small comparison on 3–5 fixed toy tasks (correctness, tool use, cost, latency) recorded in `docs/routing.md` | model service | todo |
 
-**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Routing*"`. Tests: hard task routes strong; failure escalates once and is logged; unavailable model falls back. Comparison table exists with numbers.
-**Out of scope:** large benchmarks.
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Routing*"`. Tests: hard task routes strong; failure escalates once and is logged; unavailable model falls back.
+**Note:** Task T4 (the real-model comparison) moved to the new Stage P3.S10 because it costs real money and a writer with tools off cannot call models. The routing adapter is built here but is not wired into real runs yet.
+**Out of scope:** large benchmarks, the real-model comparison (P3.S10), wiring the adapter into StageRunner.
 
 ### Stage P3.S2: Reusable skill and trigger
 **In plain words.** A **skill** is a saved recipe you can run again. Ours is `stage-gate`: run this Stage's test, run all earlier tests, write the `LOG.md` entry, update the status in `PLAN.md`. You would otherwise do these by hand after every Stage. **Idempotent** = running it twice has the same effect as once: the second run must not add a duplicate log entry. The **trigger** is how it starts: here, a command such as `stage-gate P4.S1`.
@@ -923,6 +924,20 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S8*"`. Expected: all green.
 **Out of scope:** the start guard rules.
+
+### Stage P3.S10: Routing comparison on real models
+**In plain words.** Try the same 3 to 5 small toy tasks with a light, a mid and a strong model and write down: correct? how many tokens? how much money? how many seconds? The result goes into `docs/routing.md`. This costs real money (about 1 to 3 dollars), so it runs only after you approve it. Runs last in Phase 3.
+
+**Goal:** A small table of real numbers backs the routing table from P3.S1.
+**Owner:** harness-agent (strong) for the comparison command; the real run is started by the human · budget 3 / 20.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S10.T1 | A fixed set of 3 to 5 toy tasks with an automatic correctness check, and a harness command that runs them on each tier (model service) and records correctness, tokens, cost and latency | `harness/` | todo |
+| P3.S10.T2 | Tests with the fake model (no money); a real run approved by the human writes the table to `docs/routing.md` | `docs/` | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*RoutingCompare*"` (fake model, free). Then the real run, after approval; expected: `docs/routing.md` has a table with numbers for each tier.
+**Out of scope:** large benchmarks, changing the routing table by itself.
 ---
 
 ## Phase 4: Catalog and types (foundation)

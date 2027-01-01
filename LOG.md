@@ -1469,3 +1469,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (645 tests passed in the entry above)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 | P3.S1 (plan change and contract) | claude-code
+- Action: user approved the P3.S1 contract and a plan change: task T4 (real-model comparison) moved out of P3.S1 into a new Stage P3.S10 (costs real money; writer has tools off). P3.S1 now builds the routing table (harness/routing.json), RoutingPolicy and RoutingModel (fallback + one-step escalation + notes), not yet wired into real runs.
+- Files changed: PLAN.md, contracts/P3.S1.json
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: P3.S10 added at the end of Phase 3 (plan change approved by the user).
