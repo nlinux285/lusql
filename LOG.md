@@ -1511,3 +1511,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (commit step)
 - Attempts: 1
 - Decisions or deviations: none
+
+### 2027-01-01 | P3.S2 (contract) | claude-code
+- Action: user approved the P3.S2 contract (reusable skill stage-gate: Stage test + all tests, mark Tasks done, one idempotent LOG entry, failure notice, trigger harness --skill stage-gate ID). Added state/notices/ to .gitignore (runtime notices).
+- Files changed: contracts/P3.S2.json, .gitignore, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: CI/scheduled runs left out of scope (need network and approval).
