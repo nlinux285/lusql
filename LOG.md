@@ -2297,3 +2297,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P4.S3 - approved
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 | P4.S4 (contract) | claude-code
+- Action: user approved the P4.S4 contract: Catalog.addColumn(table, column) appends a column at the end, keeps the table's place and its index definitions, checks everything before changing; agent storage-agent, writer tier mid. DECISION recorded: rows stored before the change show NULL in the new column (padding on read, Phase 5), therefore a column that may not be NULL cannot be added later and is refused. Check order: null column, unknown table, not-nullable column, duplicate name.
+- Files changed: contracts/P4.S4.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: the not-nullable rule is new (not in PLAN.md); confirmed by the user.
