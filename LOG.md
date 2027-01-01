@@ -2339,3 +2339,24 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: full build before approval, 835 tests, 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: none. One commit for the Stage.
+
+### 2027-01-01 | P4 Phase report | orchestrator
+- Action: wrote the Phase 4 report and the PROGRESS.md entry (status row P4: done, waiting for approval).
+- Files changed: PROGRESS.md, LOG.md
+- Test run: :cleanTest :test --tests com.algebra.lusql.catalog.* -> 40 tests, 0 failed, 0 skipped; full build earlier 835 tests, 0 failed
+- Attempts: 1
+- Decisions or deviations: none. Waiting for user approval of Phase 4.
+
+### 2027-01-01 19:14 | P4 | human (via harness)
+- Action: Approved P4.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P4 with --approve.
+
+### 2027-01-01 | P4 approval and commit | orchestrator
+- Action: user approved Phase 4. Approved in the harness desk (--approve P4). PROGRESS.md status row P4 stays as written; Phase 5 Stage list is next to be confirmed.
+- Files changed: PROGRESS.md, LOG.md, state/approvals.json
+- Test run: none new (catalog tests 40 passed, full build 835 passed, 0 failed)
+- Attempts: 1
+- Decisions or deviations: none.

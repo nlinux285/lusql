@@ -15,6 +15,7 @@ Older entries are never rewritten. For the detail behind an entry, see `LOG.md` 
 | P1 | Harness core | done, approved (P1.S5 added and Phase re-approved 2026-12-31) | 2026-12-31 |
 | P2 | Harness safety and tools | done, approved | 2026-12-31 |
 | P3 | Harness automation and evaluation | done, approved | 2027-01-01 |
+| P4 | Catalog and types | done, approved | 2027-01-01 |
 
 ---
 
@@ -337,3 +338,49 @@ After the Phase 3 report the user pointed out that every contract named only `ha
 - `harness-agent` stays one of the seven: it is the specialist for harness code. From Phase 4 on, contracts name the matching specialist (P4.S1 uses storage-agent).
 - Model routing stays switched off in real runs: the contract's `model` field picks the tier and the agent's tier is only a minimum. Choosing mid for easy Stages is a per-contract decision.
 - The Phase had to be approved again after the new Stage (re-approval through the desk, built in P3.S8).
+
+---
+
+## Phase 4: Catalog and types (built and approved 2027-01-01)
+
+### 1. Summary of the Phase
+
+**Goal:** one place that remembers which tables exist and what columns they have. It holds no rows, only the shape of the data. All 4 Stages were built **by the harness**, by the specialist `storage-agent` on the **mid tier** (Sonnet 5.5), with an independent mid reviewer. Only the contracts, my checks and the commits were done by hand.
+
+| Stage | What it built | Tests added | Cost (Stage report) |
+|-------|---------------|-------------|---------------------|
+| P4.S1 | `Type`: INTEGER, BIGINT, TEXT, BOOLEAN, the Java class each one holds, NULL accepted | 6 | $0.20 (2 runs, first red) |
+| P4.S2 | `Column`, `IndexDef`, `TableSchema` (immutable, checked on creation), `indexOf`, `NoSuchColumnException` | 10 | $0.22 |
+| P4.S3 | `Catalog`: create, get, exists, list, drop; a failed change leaves the catalog as it was | 12 | $0.17 |
+| P4.S4 | `Catalog.addColumn`: append a column at the end; it must allow NULL | 12 | $0.15 |
+
+Total new tests in Phase 4: 40 (795 before, 835 now). Cost of Phase 4: about $0.74. Project total so far: about $33.4 (estimate at list prices).
+
+Decisions made in this Phase: names of tables and columns are case-sensitive; a column added later must allow NULL (old rows will read NULL there; the padding is done in Phase 5 when rows are read).
+
+### 2. How to test the whole Phase
+
+Run these in `C:\Users\ninaf\Desktop\AAIA` in PowerShell.
+
+| Step | Command | Expected result |
+|------|---------|-----------------|
+| 1 | `.\gradlew.bat :cleanTest :test --tests "com.algebra.lusql.catalog.*" --no-daemon` | Passes: 40 tests (TypeTest 6, TableSchemaTest 10, CatalogTest 12, CatalogAlterTest 12). |
+| 2 | `.\gradlew.bat cleanTest build --no-daemon` | `BUILD SUCCESSFUL`: 835 tests, 0 failed, 0 skipped. |
+
+**Results on 2027-01-01:** step 1 passed (40 tests, 0 failed, 0 skipped). Step 2 was run after P4.S4 (835 tests, 0 failed, 0 skipped).
+
+### 3. Current state of the project
+
+The catalog works through the Java API: a table's shape can be defined, altered (add a column), dropped and looked up. Nothing stores rows yet. Phase 5 (storage) is next. Phases 5 to 11 are not started.
+
+### 4. Issues that arose
+
+| Issue | What happened | Result |
+|-------|---------------|--------|
+| P4.S1 needed 2 runs | Run 1 was red: my test command also ran the filter in the harness subproject, which has no such tests. The writer correctly said it was blocked. | Contract fixed (`:cleanTest :test --tests ...`), leftover files removed with approval, run 2 green. Red trace and report kept. |
+| Mid tier first | You chose to try the mid tier first and escalate only if a run fails. | All 4 Stages were green on mid; no escalation needed. |
+
+**Known limits (stated honestly):**
+- The catalog is not thread-safe (one user at a time is enough for now).
+- Only ALTER ADD COLUMN exists; there is no drop or rename of columns (not in the plan).
+- Hand-built Phases 0 and 1 are labelled as such, and `CLAUDE.md` is still in git history (commit `c7bb79c`); both are questions for the lecturer.
