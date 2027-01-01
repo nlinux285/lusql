@@ -2360,3 +2360,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (catalog tests 40 passed, full build 835 passed, 0 failed)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 | P5 Stage list confirmed | orchestrator
+- Action: user confirmed the Phase 5 Stage list (P5.S1, P5.S2, P5.S3, no new Stages) and that all three start on the mid tier (strong only if a run fails). PLAN.md test commands of Phase 5 changed to root-project tasks (:cleanTest :test --tests ...).
+- Files changed: PLAN.md, LOG.md
+- Test run: none (text change)
+- Attempts: 1
+- Decisions or deviations: P5.S3 is planned as strong in PLAN.md; by the user's rule it starts on mid and escalates only on a failed run.

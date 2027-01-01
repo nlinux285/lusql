@@ -1068,7 +1068,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **Goal:** `StorageEngine` interface + `InMemoryStorage` with stable RIDs and tombstones, tested through the Java API.
 
-**Phase test:** `.\gradlew.bat test --tests "com.algebra.lusql.storage.*"` and all earlier tests → pass.
+**Phase test:** `.\gradlew.bat :cleanTest :test --tests "com.algebra.lusql.storage.*" --no-daemon` and all earlier tests (`.\gradlew.bat cleanTest build --no-daemon`) → pass.
 
 **Resources:**
 | Resource | Type | Used for |
@@ -1094,7 +1094,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P5.S1.T1 | `RID` record, `Row(rid, values)` | — | todo |
 | P5.S1.T2 | `StorageEngine` interface with Javadoc contract (incl. scan skips tombstones) | — | todo |
 
-**How to test this Stage:** `.\gradlew.bat build` compiles; contract reviewed by reviewer-agent.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*StorageContractTest" --no-daemon` → pass (tests RID and Row, and checks the 7 methods of the interface); contract reviewed by reviewer-agent.
 **Out of scope:** implementation.
 
 ### Stage P5.S2: InMemory insert/get/scan
@@ -1110,7 +1110,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P5.S2.T3 | Pad pre-ALTER rows with NULL on read | — | todo |
 | P5.S2.T4 | Round-trip tests incl. NULL and value > 127 | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*InMemoryStorageTest"` → pass; wrong arity/type rejected; old row reads new column as NULL.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*InMemoryStorageTest" --no-daemon` → pass; wrong arity/type rejected; old row reads new column as NULL.
 **Out of scope:** delete/update.
 
 ### Stage P5.S3: Delete/update with tombstones
@@ -1126,7 +1126,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P5.S3.T3 | Test: rows A,B,C → delete B → C keeps its RID | JUnit | todo |
 | P5.S3.T4 | Hook point for index notifications (used in P9) | — | todo |
 
-**How to test this Stage:** `.\gradlew.bat test` (all) → pass; `get` on a deleted RID returns "no row" cleanly.
+**How to test this Stage:** `.\gradlew.bat cleanTest build --no-daemon` (all) → pass; `get` on a deleted RID returns "no row" cleanly.
 **Out of scope:** indexes, disk.
 
 ---
