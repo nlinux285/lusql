@@ -2458,3 +2458,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
 - Attempts: 0
 - Decisions or deviations: writer reads only InMemoryStorage.java and rewrites it; addListener is on InMemoryStorage only (StorageEngine keeps exactly 7 methods); update checks table, rid, live row, then values; starts on mid although PLAN says strong (escalate only if a run fails).
+
+### 2027-01-01 23:45 | P5.S3 | storage-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: InMemoryStorage implements tombstone delete, update and listener notification as specified: the check helper, the order of checks, padded rows, and no slot reuse. StorageListener has exactly three methods, StorageEngine is untouched, and TombstoneTest covers cases (a) to (n) with real assertions and exact messages. The gate is green.
+- Files changed: src/test/java/com/algebra/lusql/storage/TombstoneTest.java, src/main/java/com/algebra/lusql/storage/InMemoryStorage.java, src/main/java/com/algebra/lusql/storage/StorageListener.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P5.S3).
+
+### 2027-01-01 23:45 | P5.S3 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-233554.jsonl, Stage report reports/P5.S3-run-20270101-233554.md. Totals from the trace: 79752 tokens, $0.3098.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-02 | P5.S3 | storage-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: the harness ran P5.S3 (run-20270101-233554): tombstone delete, validated update, StorageListener hook (addListener on InMemoryStorage), TombstoneTest. Gate green on the first try, reviewer said yes. I read the diff: it matches the contract (check helper moved out of insert unchanged; get/scan skip null slots; delete sets null; update checks table, rid, live row, then values). StorageEngine untouched.
+- Files changed: src/main/java/com/algebra/lusql/storage/InMemoryStorage.java, StorageListener.java, src/test/java/com/algebra/lusql/storage/TombstoneTest.java, PLAN.md, reports/P5.S3-run-20270101-233554.md, traces/run-20270101-233554.jsonl, LOG.md
+- Test run: gradlew cleanTest build -> 878 tests, 0 failed, 0 skipped (864 before plus 14 new); InMemoryStorageTest 18 and StorageContractTest 11 still pass unchanged
+- Attempts: 1
+- Decisions or deviations: none. Mid tier was enough although PLAN said strong. Cost 0.3098 USD, 555 s. Waiting for user approval. Last Stage of Phase 5.
+
+### 2027-01-02 00:52 | P5.S3 | human (via harness)
+- Action: Approved P5.S3.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P5.S3 with --approve.
+
+### 2027-01-02 | P5.S3 approval and commit | orchestrator
+- Action: user approved P5.S3. Approved in the harness desk (--approve P5.S3). All Stages of Phase 5 are now approved; the Phase 5 report is next.
+- Files changed: storage/InMemoryStorage.java, StorageListener.java, TombstoneTest.java, PLAN.md, LOG.md, state/approvals.json, reports/P5.S3-run-20270101-233554.md, traces/run-20270101-233554.jsonl
+- Test run: full build before approval, 878 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: none.

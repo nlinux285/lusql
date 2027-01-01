@@ -1121,10 +1121,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P5.S3.T1 | `delete(rid)` sets tombstone; scan skips it | — | todo |
-| P5.S3.T2 | `update(rid,row)` validated then applied | — | todo |
-| P5.S3.T3 | Test: rows A,B,C → delete B → C keeps its RID | JUnit | todo |
-| P5.S3.T4 | Hook point for index notifications (used in P9) | — | todo |
+| P5.S3.T1 | `delete(rid)` sets tombstone; scan skips it | — | done |
+| P5.S3.T2 | `update(rid,row)` validated then applied | — | done |
+| P5.S3.T3 | Test: rows A,B,C → delete B → C keeps its RID | JUnit | done |
+| P5.S3.T4 | Hook point for index notifications (used in P9) | — | done |
 
 **How to test this Stage:** `.\gradlew.bat cleanTest build --no-daemon` (all) → pass; `get` on a deleted RID returns "no row" cleanly.
 **Out of scope:** indexes, disk.
