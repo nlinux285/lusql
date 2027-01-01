@@ -1937,3 +1937,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check (StateContractFiles, StatePlanFile) - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 13:55 | P3.S8 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: The edits match the spec: Phases replace their record in place via approveAgain (LinkedHashMap keeps position), the log text and note are as required, and Stages still throw 'already approved' because the desk routes them to approve(). The seven new tests are real and cover every case, no existing test was touched, and the gate was green.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/approval/ApprovalStore.java, harness/src/test/java/com/algebra/lusql/harness/approval/P3S8ReapproveTest.java, harness/src/main/java/com/algebra/lusql/harness/approval/ApprovalDesk.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S8).
+
+### 2027-01-01 13:55 | P3.S8 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-134750.jsonl, Stage report reports/P3.S8-run-20270101-134750.md. Totals from the trace: 86935 tokens, $0.5421.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S8 | harness-agent (strong writer), reviewer (mid)
+- Action: rerun run-20270101-134750 finished GREEN on the first try. A Phase can be approved again through the desk (record replaced in place, note and LOG name the earlier approval time); a Stage stays approve-once.
+- Files changed: harness/.../approval/ApprovalDesk.java, ApprovalStore.java, P3S8ReapproveTest.java, PLAN.md, reports/P3.S8-run-20270101-134750.md, traces/run-20270101-134750.jsonl
+- Test run: .\gradlew.bat cleanTest build --no-daemon - 774 tests, 0 failed, 0 skipped
+- Attempts: 1 (this rerun; the first run was red, see the red run entry). Cost $0.54, 487 s, reviewer: yes
+- Decisions or deviations: contract corrected after the red run. Waiting for user approval.
+
+### 2027-01-01 15:01 | P3.S8 | human (via harness)
+- Action: Approved P3.S8.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S8 with --approve.
+
+### 2027-01-01 | P3.S8 (approval and commit) | claude-code
+- Action: user approved P3.S8; ran harness --approve P3.S8; rebuilt installDist; committed and pushed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: harness --approve P3.S8 - approved
+- Attempts: 1
+- Decisions or deviations: none.

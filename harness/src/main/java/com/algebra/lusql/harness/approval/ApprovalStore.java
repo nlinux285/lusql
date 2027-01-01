@@ -102,10 +102,19 @@ public final class ApprovalStore {
 
     /** Adds one approval. Fails if the ID is not a Stage or Phase ID or is already approved. */
     public void approve(String id, String source, Instant at, String note) throws IOException {
+        store(id, source, at, note, false);
+    }
+
+    /** Replaces the record of an ID that is already approved (approved again by the human). Fails if the ID was never approved. */
+    public void approveAgain(String id, String source, Instant at, String note) throws IOException {
+        store(id, source, at, note, true);
+    }
+
+    private void store(String id, String source, Instant at, String note, boolean again) throws IOException {
         requireValidId(id);
         Map<String, Approval> approvals = load();
-        if (approvals.containsKey(id)) {
-            throw new ApprovalException(id + " is already approved");
+        if (approvals.containsKey(id) != again) {
+            throw new ApprovalException(again ? id + " has not been approved before" : id + " is already approved");
         }
         approvals.put(id, new Approval(id, source, at, note));
         JsonArray list = new JsonArray();

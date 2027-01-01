@@ -53,7 +53,14 @@ public final class ApprovalDesk {
     public String approve(String id) throws IOException {
         RunState state = requireWaiting(id);
         Instant now = clock.instant();
-        approvals.approve(id, ApprovalStore.SOURCE_HARNESS, now, "approved by the human with --approve");
+        boolean again = !STAGE_ID.matcher(id).matches() && approvals.isApproved(id);
+        String earlier = again ? approvals.load().get(id).recordedAt().toString() : "";
+        if (again) {
+            approvals.approveAgain(id, ApprovalStore.SOURCE_HARNESS, now,
+                    "approved again by the human with --approve (earlier approval at " + earlier + " is kept in LOG.md)");
+        } else {
+            approvals.approve(id, ApprovalStore.SOURCE_HARNESS, now, "approved by the human with --approve");
+        }
         String message;
         RunState next;
         if (STAGE_ID.matcher(id).matches()) {
@@ -70,7 +77,7 @@ public final class ApprovalDesk {
             message = "Phase " + id + " approved. The next Phase may start.";
         }
         stateStore.save(next);
-        log.append(new LogEntry(id, HUMAN, "Approved " + id + ".", List.of(), "not applicable (human decision)", 0,
+        log.append(new LogEntry(id, HUMAN, "Approved " + id + (again ? " again (earlier approval at " + earlier + ")." : "."), List.of(), "not applicable (human decision)", 0,
                 "The human approved " + id + " with --approve."));
         return message;
     }

@@ -934,8 +934,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S8.T1 | After a rejection (or a new Stage in an approved Phase) the Phase can be approved again; the old approval stays in the history | `harness/approval/` | todo |
-| P3.S8.T2 | Tests: reject then approve works; approving twice without a reason is still refused | — | todo |
+| P3.S8.T1 | After a rejection (or a new Stage in an approved Phase) the Phase can be approved again; the old approval stays in the history | `harness/approval/` | done |
+| P3.S8.T2 | Tests: reject then approve works; approving twice without a reason is still refused | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S8*"`. Expected: all green.
 **Out of scope:** the start guard rules.
