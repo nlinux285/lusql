@@ -1763,3 +1763,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (commit step)
 - Attempts: 1
 - Decisions or deviations: none
+
+### 2027-01-01 | P3.S7 (contract) | claude-code
+- Action: user approved the P3.S7 contract (retry an unreadable answer up to 2 times in a row with a short reminder; every retry uses one round; switched on only for real runs through AgentLoop.retryingBadAnswers used by BoundedFix; the normal constructor keeps the stop-at-once behaviour that an existing test requires).
+- Files changed: contracts/P3.S7.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: opt-in design chosen because the existing test anAnswerThatIsGibberishStopsAtOnce cannot be changed.
