@@ -1035,10 +1035,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P4.S3.T1 | `create`, `get`, `exists`, `tables()` | — | todo |
-| P4.S3.T2 | `drop` + `NoSuchTableException` | — | todo |
-| P4.S3.T3 | Validate fully **before** mutating (atomic DDL) | — | todo |
-| P4.S3.T4 | Tests incl. failed create leaves catalog unchanged | JUnit | todo |
+| P4.S3.T1 | `create`, `get`, `exists`, `tables()` | — | done |
+| P4.S3.T2 | `drop` + `NoSuchTableException` | — | done |
+| P4.S3.T3 | Validate fully **before** mutating (atomic DDL) | — | done |
+| P4.S3.T4 | Tests incl. failed create leaves catalog unchanged | JUnit | done |
 
 **How to test this Stage:** `.\gradlew.bat :test --tests "*CatalogTest"` → pass.
 **Out of scope:** ALTER, storage.

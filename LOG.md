@@ -2262,3 +2262,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: see above (decided with the user).
+
+### 2027-01-01 16:11 | P4.S3 | storage-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: Catalog and both exceptions match the spec exactly (messages, null handling, check-before-mutate, creation order, unmodifiable copy), and CatalogTest covers all cases (a)-(l) with real assertions; the gate was green and no out-of-scope files were touched.
+- Files changed: src/main/java/com/algebra/lusql/catalog/TableAlreadyExistsException.java, src/main/java/com/algebra/lusql/catalog/Catalog.java, src/main/java/com/algebra/lusql/catalog/NoSuchTableException.java, src/test/java/com/algebra/lusql/catalog/CatalogTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P4.S3).
+
+### 2027-01-01 16:11 | P4.S3 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-160421.jsonl, Stage report reports/P4.S3-run-20270101-160421.md. Totals from the trace: 52352 tokens, $0.1720.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P4.S3 | storage-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: harness run run-20270101-160421 finished GREEN on the first try. Catalog (create, get, exists, tables in creation order, drop), NoSuchTableException, TableAlreadyExistsException; every check happens before any change.
+- Files changed: src/main/java/com/algebra/lusql/catalog/{Catalog,NoSuchTableException,TableAlreadyExistsException}.java, src/test/java/com/algebra/lusql/catalog/CatalogTest.java, PLAN.md (T1 to T4 done), reports/P4.S3-run-20270101-160421.md, traces/run-20270101-160421.jsonl
+- Test run: .\gradlew.bat cleanTest build --no-daemon - 823 tests, 0 failed, 0 skipped (CatalogTest 12)
+- Attempts: 1 (cost $0.17, 434 s, reviewer: yes)
+- Decisions or deviations: none. Waiting for user approval.
+
+### 2027-01-01 17:18 | P4.S3 | human (via harness)
+- Action: Approved P4.S3.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P4.S3 with --approve.
+
+### 2027-01-01 | P4.S3 (approval and commit) | claude-code
+- Action: user approved P4.S3; ran harness --approve P4.S3; committed and pushed code, trace, report. No harness code changed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: harness --approve P4.S3 - approved
+- Attempts: 1
+- Decisions or deviations: none.
