@@ -133,7 +133,7 @@ public final class BoundedFix {
             this.phase = c.id().substring(0, c.id().indexOf('.'));
             this.budget = Duration.ofMinutes(c.timeLimitMinutes());
             this.files = new ProjectFiles(root, c.allowedFiles());
-            this.gatewayFiles = GatewayFiles.forContract(root, c);
+            this.gatewayFiles = GatewayFiles.forContract(root, c, com.algebra.lusql.harness.agents.AgentRegistry.toolsFor(root, c.agent()));
             this.filesExist = new FilesExistCheck(files);
             this.ownsTop = parent == null;
             this.top = parent != null ? parent : trace.open(null, "stage", c.agent(), c.model().label());

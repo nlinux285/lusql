@@ -40,25 +40,41 @@ public final class GatewayFiles implements FileAccess {
     }
 
     /** Builds the whole route for a Stage contract. */
+    public static GatewayFiles forContract(Path root, StageContract contract, Set<String> tools) {
+        return forPatterns(root, contract.agent(), contract.allowedFiles(), tools);
+    }
+
+    /** Builds the whole route for a Stage contract with all three file tools. */
     public static GatewayFiles forContract(Path root, StageContract contract) {
         return forPatterns(root, contract.agent(), contract.allowedFiles());
     }
 
     /** Builds the whole route for an agent name and its writable patterns. */
     public static GatewayFiles forPatterns(Path root, String agentName, List<String> writablePatterns) {
+        return forPatterns(root, agentName, writablePatterns, Set.of("read_file", "write_file", "edit_file"));
+    }
+
+    /** The same route with only the named tools registered. */
+    public static GatewayFiles forPatterns(Path root, String agentName, List<String> writablePatterns, Set<String> toolNames) {
         McpClient client;
         boolean ready;
         try {
             PathGuard guard = new PathGuard(root);
             AgentPolicy policy = AgentPolicy.builder()
-                    .agent(agentName, Set.of("read_file", "write_file", "edit_file"), writablePatterns, List.of())
+                    .agent(agentName, toolNames, writablePatterns, List.of())
                     .build();
             StandardTools tools = new StandardTools(guard, policy, ProcessRunner.system(),
                     StandardTools.defaultGradleTestCommand(), Map.of(), 60);
             ToolRegistry registry = new ToolRegistry(policy);
-            registry.register(tools.readFile());
-            registry.register(tools.writeFile());
-            registry.register(new EditFileTool(guard, policy));
+            if (toolNames.contains("read_file")) {
+                registry.register(tools.readFile());
+            }
+            if (toolNames.contains("write_file")) {
+                registry.register(tools.writeFile());
+            }
+            if (toolNames.contains("edit_file")) {
+                registry.register(new EditFileTool(guard, policy));
+            }
             McpServer server = new McpServer(registry, agentName);
             InProcessTransport transport = new InProcessTransport(server);
             client = new McpClient(transport, 30000, 100000);

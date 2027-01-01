@@ -2049,3 +2049,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: plan change approved by the user; routing stays off in real runs, the agent tier is only a minimum.
+
+### 2027-01-01 15:04 | P3.S12 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All ten dictated changes are present and match the spec: the strict AgentRegistry with check, enforce and toolsFor, the 7-agent agents.json, the six GatewayFiles overload and tool-gating edits, and one-line hooks in StageRunner and BoundedFix. The test class covers cases (a) to (i) with real assertions, including all real contracts, and the controller's gate was green with no existing tests touched or weakened.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/connect/GatewayFiles.java, harness/src/main/java/com/algebra/lusql/harness/gate/BoundedFix.java, harness/src/test/java/com/algebra/lusql/harness/agents/P3S12AgentsTest.java, harness/src/main/java/com/algebra/lusql/harness/orchestrator/StageRunner.java, harness/src/main/java/com/algebra/lusql/harness/agents/AgentRegistry.java, harness/agents.json
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S12).
+
+### 2027-01-01 15:04 | P3.S12 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-145608.jsonl, Stage report reports/P3.S12-run-20270101-145608.md. Totals from the trace: 190874 tokens, $1.3504.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S12 | harness-agent (strong writer), reviewer (mid)
+- Action: harness run run-20270101-145608 finished GREEN on the first try. harness/agents.json defines the 7 writing specialists; AgentRegistry (strict loader, check, enforce, toolsFor); StageRunner refuses a contract that breaks the agent's rules; the gateway offers only the agent's tools (docs-agent has no edit_file). No agents.json in a folder means no check (toy folders and dry run).
+- Files changed: harness/agents.json, harness/.../agents/AgentRegistry.java, GatewayFiles.java, StageRunner.java, BoundedFix.java, harness/src/test/.../agents/P3S12AgentsTest.java, PLAN.md, reports/P3.S12-run-20270101-145608.md, traces/run-20270101-145608.jsonl
+- Test run: .\gradlew.bat cleanTest build --no-daemon - 795 tests, 0 failed, 0 skipped
+- Attempts: 1 (cost $1.35, 513 s, reviewer: yes)
+- Decisions or deviations: none. Waiting for user approval. After approval Phase 3 waits for approval again (re-approval via the desk).
+
+### 2027-01-01 16:11 | P3.S12 | human (via harness)
+- Action: Approved P3.S12.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S12 with --approve.
+
+### 2027-01-01 | P3.S12 (approval and commit) | claude-code
+- Action: user approved P3.S12; ran harness --approve P3.S12; rebuilt installDist (the enforcement is live in real runs); added an addendum about P3.S12 to the Phase 3 entry of PROGRESS.md; committed and pushed. Phase 3 now waits for the Phase decision again.
+- Files changed: state/approvals.json, PROGRESS.md, LOG.md
+- Test run: harness --approve P3.S12 - approved
+- Attempts: 1
+- Decisions or deviations: none.

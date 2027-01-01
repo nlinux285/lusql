@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "name": "parser-agent",
+      "role": "Writes the tokenizer, the syntax tree and the parser, and their tests.",
+      "minTier": "mid",
+      "tools": ["read_file", "write_file", "edit_file"],
+      "writable": [
+        "src/main/java/com/algebra/lusql/lexer/**",
+        "src/main/java/com/algebra/lusql/parser/**",
+        "src/test/java/com/algebra/lusql/lexer/**",
+        "src/test/java/com/algebra/lusql/parser/**"
+      ]
+    },
+    {
+      "name": "engine-agent",
+      "role": "Writes the analyzer, planner, executor and NULL logic, and their tests.",
+      "minTier": "strong",
+      "tools": ["read_file", "write_file", "edit_file"],
+      "writable": [
+        "src/main/java/com/algebra/lusql/analyzer/**",
+        "src/main/java/com/algebra/lusql/planner/**",
+        "src/main/java/com/algebra/lusql/executor/**",
+        "src/main/java/com/algebra/lusql/engine/**",
+        "src/test/java/com/algebra/lusql/analyzer/**",
+        "src/test/java/com/algebra/lusql/planner/**",
+        "src/test/java/com/algebra/lusql/executor/**",
+        "src/test/java/com/algebra/lusql/engine/**"
+      ]
+    },
+    {
+      "name": "storage-agent",
+      "role": "Writes the catalog, the storage engines, the indexes and persistence, and their tests.",
+      "minTier": "mid",
+      "tools": ["read_file", "write_file", "edit_file"],
+      "writable": [
+        "src/main/java/com/algebra/lusql/catalog/**",
+        "src/main/java/com/algebra/lusql/storage/**",
+        "src/main/java/com/algebra/lusql/index/**",
+        "src/test/java/com/algebra/lusql/catalog/**",
+        "src/test/java/com/algebra/lusql/storage/**",
+        "src/test/java/com/algebra/lusql/index/**"
+      ]
+    },
+    {
+      "name": "harness-agent",
+      "role": "Writes the harness itself: loop, gateway, policy, evaluation, and the documents about it.",
+      "minTier": "strong",
+      "tools": ["read_file", "write_file", "edit_file"],
+      "writable": [
+        "harness/**",
+        "docs/**"
+      ]
+    },
+    {
+      "name": "test-agent",
+      "role": "Writes test suites, golden scripts and benchmarks for existing code.",
+      "minTier": "mid",
+      "tools": ["read_file", "write_file", "edit_file"],
+      "writable": [
+        "src/test/**"
+      ]
+    },
+    {
+      "name": "ui-agent",
+      "role": "Writes the console shell and the user interface, and their tests.",
+      "minTier": "light",
+      "tools": ["read_file", "write_file", "edit_file"],
+      "writable": [
+        "src/main/java/com/algebra/lusql/cli/**",
+        "src/main/java/com/algebra/lusql/ui/**",
+        "src/test/java/com/algebra/lusql/cli/**",
+        "src/test/java/com/algebra/lusql/ui/**"
+      ]
+    },
+    {
+      "name": "docs-agent",
+      "role": "Writes documents: grammar, rationale, demo script.",
+      "minTier": "light",
+      "tools": ["read_file", "write_file"],
+      "writable": [
+        "docs/**"
+      ]
+    }
+  ]
+}

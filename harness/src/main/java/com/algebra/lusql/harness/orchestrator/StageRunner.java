@@ -57,6 +57,7 @@ public final class StageRunner {
         Path state = root.resolve("state");
         RunStateStore stateStore = new RunStateStore(state.resolve("run.json"));
         new StartGuard(new ApprovalStore(state.resolve("approvals.json"))).check(contract, stateStore.load());
+        com.algebra.lusql.harness.agents.AgentRegistry.enforce(root, contract);
 
         String runId = services.runIds().get();
         Path tracePath = root.resolve("traces").resolve(runId + ".jsonl");

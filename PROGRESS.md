@@ -327,3 +327,13 @@ The harness can now run a Stage with real models and score itself. New since Pha
 - A stale checkpoint is only reported; the time limit still uses the wall clock (a sleeping PC can end a run).
 - Hand-built Phases 0 and 1 are labelled as such (question for the lecturer).
 - `CLAUDE.md` is still in git history (commit `c7bb79c`); history was not rewritten (question for the lecturer).
+
+### Addendum to Phase 3 (added 2027-01-01): P3.S12 Specialist agents
+
+After the Phase 3 report the user pointed out that every contract named only `harness-agent`, while the plan and the spec want several specialists, each with its own tools. A new Stage P3.S12 was added with the user's approval and built by the harness (green on the first try, $1.35, 9 new tests, 795 tests in total, 0 failed).
+
+- `harness/agents.json` defines the 7 writing specialists (parser-agent, engine-agent, storage-agent, harness-agent, test-agent, ui-agent, docs-agent): role, minimum model tier, tools, and the folders each may write. The reviewer is a separate read-only role; the orchestrator is the controller.
+- When a Stage starts, the harness refuses a contract whose agent is unknown, whose files are outside the agent's folders, or whose model tier is below the agent's minimum. The file gateway gives the writer only its agent's tools (docs-agent has no edit_file).
+- `harness-agent` stays one of the seven: it is the specialist for harness code. From Phase 4 on, contracts name the matching specialist (P4.S1 uses storage-agent).
+- Model routing stays switched off in real runs: the contract's `model` field picks the tier and the agent's tier is only a minimum. Choosing mid for easy Stages is a per-contract decision.
+- The Phase had to be approved again after the new Stage (re-approval through the desk, built in P3.S8).

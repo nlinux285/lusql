@@ -963,9 +963,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S12.T1 | `harness/agents.json` with the 7 writing specialists and a strict loader with the contract check (`AgentRegistry`) | `harness/agents/` | todo |
-| P3.S12.T2 | The start of a Stage refuses a contract that breaks the agent's rules; the gateway offers only the agent's tools | `harness/orchestrator/`, `harness/connect/`, `harness/gate/` | todo |
-| P3.S12.T3 | Tests: every existing contract passes; unknown agent, wrong folder, too weak a tier, bad file and missing file are handled; docs-agent cannot edit | - | todo |
+| P3.S12.T1 | `harness/agents.json` with the 7 writing specialists and a strict loader with the contract check (`AgentRegistry`) | `harness/agents/` | done |
+| P3.S12.T2 | The start of a Stage refuses a contract that breaks the agent's rules; the gateway offers only the agent's tools | `harness/orchestrator/`, `harness/connect/`, `harness/gate/` | done |
+| P3.S12.T3 | Tests: every existing contract passes; unknown agent, wrong folder, too weak a tier, bad file and missing file are handled; docs-agent cannot edit | - | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S12*"`. Expected: all green, and the full build stays green.
 **Out of scope:** choosing the agent automatically, a different model per agent (routing stays off in real runs), role text in the prompt.
