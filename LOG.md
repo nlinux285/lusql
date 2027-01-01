@@ -1412,3 +1412,25 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness test build could not run (tree does not compile, as found); contract JSON parses
 - Attempts: 1
 - Decisions or deviations: human approved the re-run. Weakness found: the time limit uses the wall clock and is fooled by sleep (candidate for a robustness Stage). The human is told to keep the computer awake during runs.
+
+### 2027-01-01 10:18 | P3.S9 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_WRITE_PHASE). the write phase did not finish: the model's answer cannot be used: model answer is not valid JSON: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 1 column 7 path $
+  See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+- Files changed: none
+- Test run: the gate was not run
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2027-01-01 10:18 | P3.S9 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-101720.jsonl, Stage report reports/P3.S9-run-20270101-101720.md. Totals from the trace: 17780 tokens, $0.1177.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S9 (run 2 evidence and contract line) | claude-code
+- Action: run 2 of P3.S9 (trace traces/run-20270101-101720.jsonl, report reports/P3.S9-run-20270101-101720.md) stopped with STOPPED_WRITE_PHASE after 60 seconds and $0.1177: the writer ran run_test first as told, then its next answer was not valid JSON, which the loop treats as fatal (the weakness that Stage P3.S7 will fix; same as P2.S7 run 2). The trace shows the first real stale check: 'STALE: checkpoint P3.S9.T1 was made for another plan (plan hash differs)'. Added one sentence to contracts/P3.S9.json: the reply must start with { and end with }, and after errors the model must not comment but answer with the next JSON action.
+- Files changed: contracts/P3.S9.json, LOG.md
+- Test run: none (contract JSON parses)
+- Attempts: 1
+- Decisions or deviations: human approved option 1. If this re-run also fails on an unreadable answer, propose doing P3.S7 first (park the P3.S9 files, with approval).
