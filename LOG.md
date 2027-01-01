@@ -1391,3 +1391,24 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests "*StatePlanFile*" --tests "*StateContractFiles*" --no-daemon: BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: risk is higher than for recent Stages (5 existing files rewritten whole, about 16 of 20 rounds planned). If the first run is red I report it and propose a split; nothing is split without the human's approval.
+
+### 2027-01-01 10:13 | P3.S9 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_WRITE_PHASE). the write phase did not finish: the time limit of 1499 seconds was reached
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/runtime/PromptBuilder.java, harness/src/test/java/com/algebra/lusql/harness/connect/P3S9EditTest.java, harness/src/main/java/com/algebra/lusql/harness/runtime/AgentLoop.java, harness/src/main/java/com/algebra/lusql/harness/runtime/FileAccess.java, harness/src/main/java/com/algebra/lusql/harness/connect/GatewayFiles.java, harness/src/main/java/com/algebra/lusql/harness/runtime/ActionParser.java, harness/src/main/java/com/algebra/lusql/harness/runtime/Action.java, harness/src/main/java/com/algebra/lusql/harness/tools/EditFileTool.java
+- Test run: the gate was not run
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2027-01-01 10:13 | P3.S9 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20261231-162653.jsonl, Stage report reports/P3.S9-run-20261231-162653.md. Totals from the trace: 249261 tokens, $2.0249.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S9 (run 1 evidence and re-run contract) | claude-code
+- Action: run 1 of P3.S9 (trace traces/run-20261231-162653.jsonl, report reports/P3.S9-run-20261231-162653.md) stopped with STOPPED_WRITE_PHASE after the write phase: the time limit is measured with the wall clock and the computer slept while the last model call ran (the trace shows 63,881,754 ms for one write; real working time about 2.5 minutes). The writer had written all 8 files (about $2.02). My check: the code does not compile, caused by my contract: FileAccess.exists lost 'throws IOException' (I told the writer not to read the file and only described it) and EditFileTool called ToolSpec builder methods that do not exist (I did not show the real API). Fix by re-run, not by hand: prepended RE-RUN RULES to contracts/P3.S9.json (first action run_test, fix only what the errors name, exact known fixes included). The run left state/checkpoints/P3.S9.T1.json (fail) and a resume event: first real use of the memory.
+- Files changed: contracts/P3.S9.json, LOG.md
+- Test run: harness test build could not run (tree does not compile, as found); contract JSON parses
+- Attempts: 1
+- Decisions or deviations: human approved the re-run. Weakness found: the time limit uses the wall clock and is fooled by sleep (candidate for a robustness Stage). The human is told to keep the computer awake during runs.
