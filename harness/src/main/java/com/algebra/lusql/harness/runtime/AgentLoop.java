@@ -103,6 +103,11 @@ public final class AgentLoop {
                         steps, tokens, cost, start, written, null);
             }
 
+            if (action instanceof Action.Blocked blocked) {
+                steps.add(new StepRecord(round, action.describe(), "blocked: the run stops and the reason is reported to the human", reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
+                return end(RunOutcome.BLOCKED, "the model says it is blocked: " + blocked.reason(), steps, tokens, cost, start, written, null);
+            }
+
             if (action instanceof Action.DisputeTest dispute) {
                 steps.add(new StepRecord(round, action.describe(), "test dispute filed; the run stops and waits for the human",
                         reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
@@ -166,6 +171,7 @@ public final class AgentLoop {
                 case Action.RunTest test -> runTest(contract, limits);
                 case Action.DisputeTest dispute -> throw new IllegalStateException("a dispute is handled by the loop");
                 case Action.Done done -> throw new IllegalStateException("done is handled by the loop");
+                case Action.Blocked blocked -> throw new IllegalStateException("blocked is handled by the loop");
             };
         } catch (IOException e) {
             return "error: " + e.getMessage();

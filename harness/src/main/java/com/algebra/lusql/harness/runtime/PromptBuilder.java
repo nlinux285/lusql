@@ -44,6 +44,8 @@ public final class PromptBuilder {
         text.append("{\"action\":\"dispute_test\",\"test\":\"path of the test\",\"reason\":\"why you think the test is wrong\"}   ");
         text.append("(use this instead of changing a test: you must never change a locked test)\n");
         text.append("{\"action\":\"done\",\"summary\":\"what you did\"}\n");
+        text.append("{\"action\":\"blocked\",\"reason\":\"why you cannot continue\"}   ");
+        text.append("(use this when you are stuck and cannot finish honestly: the run stops and your reason is shown to the human; never pretend to be done)\n");
         text.append("Paths are relative, use '/' and never contain '..'. After 'done' the controller checks the result itself. ");
         text.append("Any other answer stops the run.\n\n");
         text.append(economyRules()).append("\n\n");

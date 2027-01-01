@@ -66,6 +66,7 @@ public final class StageReport {
             case STOPPED_DISPUTE -> "The agent says a locked test is wrong and asked you to decide.";
             case STOPPED_WRITE_PHASE -> "The write phase did not finish.";
             case STOPPED_MODEL_FAILURE -> "The model failed in a way that trying again cannot fix.";
+            case STOPPED_BLOCKED -> "The agent said it is blocked and explained why.";
         };
     }
 

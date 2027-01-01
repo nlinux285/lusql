@@ -906,8 +906,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S6.T1 | New action `blocked` with a reason; the run stops with that reason in the report | `harness/runtime/` | todo |
-| P3.S6.T3 | Prompt text explains the `blocked` action; tests | `harness/runtime/` | todo |
+| P3.S6.T1 | New action `blocked` with a reason; the run stops with that reason in the report | `harness/runtime/` | done |
+| P3.S6.T3 | Prompt text explains the `blocked` action; tests | `harness/runtime/` | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S6*"`. Expected: all green.
 **Out of scope:** the test dispute flow itself.

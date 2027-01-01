@@ -28,8 +28,9 @@ public final class ActionParser {
             case "run_test" -> action = new Action.RunTest();
             case "dispute_test" -> action = new Action.DisputeTest(nonBlank(fields.string("test"), "test"), nonBlank(fields.string("reason"), "reason"));
             case "done" -> action = new Action.Done(fields.string("summary"));
+            case "blocked" -> action = new Action.Blocked(nonBlank(fields.string("reason"), "reason"));
             default -> throw new ActionException("unknown action '" + kind
-                    + "' (allowed: read_file, write_file, edit_file, run_test, dispute_test, done)");
+                    + "' (allowed: read_file, write_file, edit_file, run_test, dispute_test, blocked, done)");
         }
         fields.finish();
         return action;

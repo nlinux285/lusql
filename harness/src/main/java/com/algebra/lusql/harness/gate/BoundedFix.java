@@ -147,6 +147,9 @@ public final class BoundedFix {
             writeResult = new AgentLoop(model, gatewayFiles, new FixedCommandRunner(shell, c.testCommand()), filesExist, clock).run(c, capped(), WRITE_NOTE);
             traceSteps(current, writeResult);
             written.addAll(writeResult.filesWritten());
+            if (writeResult.outcome() == RunOutcome.BLOCKED) {
+                return end(StageOutcome.STOPPED_BLOCKED, writeResult.message(), RunStatus.STOPPED);
+            }
             if (writeResult.outcome() == RunOutcome.TEST_DISPUTE) {
                 return disputed(writeResult.dispute());
             }
@@ -191,6 +194,9 @@ public final class BoundedFix {
                     switch (fix.outcome()) {
                         case TEST_LOCK_VIOLATED -> {
                             return end(StageOutcome.STOPPED_TEST_LOCK, fix.message(), RunStatus.STOPPED);
+                        }
+                        case BLOCKED -> {
+                            return end(StageOutcome.STOPPED_BLOCKED, fix.message(), RunStatus.STOPPED);
                         }
                         case TEST_DISPUTE -> {
                             return disputed(fix.dispute());

@@ -17,7 +17,9 @@ public enum StageOutcome {
     /** The model failed in a way that trying again cannot fix. Not counted as an attempt. */
     STOPPED_MODEL_FAILURE,
     /** The gate was green but the independent reviewer said no. A reviewer's no blocks done. */
-    STOPPED_REVIEW_REJECTED;
+    STOPPED_REVIEW_REJECTED,
+    /** The agent said it is blocked and gave a reason. Not counted as an attempt. */
+    STOPPED_BLOCKED;
 
     public boolean isGreen() {
         return this == GREEN;

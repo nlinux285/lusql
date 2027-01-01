@@ -1728,3 +1728,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: remaining work agreed with the user: P3.S6, S7, S8, S10, then Phases 4 to 11 (41 Stages); no further Stages are added unless a real run fails.
+
+### 2027-01-01 12:44 | P3.S6 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All 12 edits match the spec (Blocked action, parser, prompt, loop, enum values, report, BoundedFix write-phase and fix-attempt handling, all without counting an attempt), and the new test class covers every required parser, prompt, loop and outcome case with real assertions. No existing tests or out-of-scope files were touched, and the gate was green.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/gate/StageOutcome.java, harness/src/main/java/com/algebra/lusql/harness/runtime/RunOutcome.java, harness/src/main/java/com/algebra/lusql/harness/runtime/Action.java, harness/src/main/java/com/algebra/lusql/harness/runtime/PromptBuilder.java, harness/src/main/java/com/algebra/lusql/harness/runtime/ActionParser.java, harness/src/main/java/com/algebra/lusql/harness/runtime/AgentLoop.java, harness/src/test/java/com/algebra/lusql/harness/runtime/P3S6BlockedTest.java, harness/src/main/java/com/algebra/lusql/harness/gate/BoundedFix.java, harness/src/main/java/com/algebra/lusql/harness/report/StageReport.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S6).
+
+### 2027-01-01 12:44 | P3.S6 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-123720.jsonl, Stage report reports/P3.S6-run-20270101-123720.md. Totals from the trace: 168458 tokens, $1.0280.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S6 | harness-agent (strong) + reviewer (mid)
+- Action: harness run run-20270101-123720: writer made the 12 contracted edits (Action.Blocked, parser case and message, prompt line, loop branch, RunOutcome.BLOCKED, StageOutcome.STOPPED_BLOCKED, report line, two BoundedFix handlers) and P3S6BlockedTest; gate green first try (no fix attempt); reviewer yes. Claude Code read the full diff of the main code (exactly the 12 edits) and ran the full build.
+- Files changed: runtime/RunOutcome.java, runtime/Action.java, runtime/ActionParser.java, runtime/PromptBuilder.java, runtime/AgentLoop.java, gate/StageOutcome.java, report/StageReport.java, gate/BoundedFix.java, P3S6BlockedTest.java, PLAN.md (T1 and T3 done), traces/run-20270101-123720.jsonl, reports/P3.S6-run-20270101-123720.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon - BUILD SUCCESSFUL, 757 tests, 0 failed, 0 skipped
+- Attempts: 0 fix attempts (1 run, about 1.03 USD, 437 s)
+- Decisions or deviations: none. installDist must be rebuilt after approval.
+
+### 2027-01-01 13:50 | P3.S6 | human (via harness)
+- Action: Approved P3.S6.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S6 with --approve.
+
+### 2027-01-01 | P3.S6 (approval and commit) | claude-code
+- Action: user approved P3.S6; approved via the harness desk; rebuilt the installed harness (installDist) so real runs know the blocked action; code, test, trace, report, PLAN, LOG and approvals committed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none (commit step)
+- Attempts: 1
+- Decisions or deviations: none

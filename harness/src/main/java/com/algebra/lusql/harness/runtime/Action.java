@@ -23,6 +23,10 @@ public sealed interface Action {
     record DisputeTest(String test, String reason) implements Action {
     }
 
+    /** The model says it is stuck and cannot finish honestly. It gives a reason, and the run stops. */
+    record Blocked(String reason) implements Action {
+    }
+
     /** The model says it is finished. The controller checks for itself. */
     record Done(String summary) implements Action {
     }
@@ -37,6 +41,7 @@ public sealed interface Action {
             case RunTest a -> "run_test";
             case DisputeTest a -> "dispute_test " + a.test() + ": " + a.reason();
             case Done a -> "done: " + a.summary();
+            case Blocked a -> "blocked: " + a.reason();
         };
     }
 }
