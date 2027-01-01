@@ -1805,3 +1805,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P3.S7 - 'Stage P3.S7 approved'
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 | P3.S8 (contract) | claude-code
+- Action: user approved the P3.S8 contract (approve again through the desk after a rejection or a new Stage; earlier approval time kept in the note and LOG.md; 5 edits in ApprovalStore and ApprovalDesk plus a new test).
+- Files changed: contracts/P3.S8.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: none.
