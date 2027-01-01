@@ -1979,3 +1979,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: the real-model run is not part of the Stage test and needs its own approval.
+
+### 2027-01-01 14:12 | P3.S10 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All four new classes, the two HarnessCli edits and the test class match the dictated interface, report formats, exit codes and no-file/file rules, and the controller's gate was green. The tests exercise real behavior with a fake model, and nothing outside the stated scope was touched.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/compare/RoutingCompareReport.java, harness/src/test/java/com/algebra/lusql/harness/compare/P3S10CompareTest.java, harness/src/main/java/com/algebra/lusql/harness/compare/CompareTask.java, harness/src/main/java/com/algebra/lusql/harness/compare/RoutingCompareCommand.java, harness/src/main/java/com/algebra/lusql/harness/compare/RoutingCompare.java, harness/src/main/java/com/algebra/lusql/harness/approval/HarnessCli.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S10).
+
+### 2027-01-01 14:12 | P3.S10 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-140459.jsonl, Stage report reports/P3.S10-run-20270101-140459.md. Totals from the trace: 121138 tokens, $0.8800.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S10 | harness-agent (strong writer), reviewer (mid)
+- Action: harness run run-20270101-140459 finished GREEN on the first try. New command --routing-compare (free demo with a fake model) and --routing-compare --real (real models via claude -p, writes docs/routing.md; NOT run yet, needs separate approval). New package harness/compare (CompareTask, RoutingCompare, RoutingCompareReport, RoutingCompareCommand) and 2 edits in HarnessCli.
+- Files changed: harness/.../compare/*.java (4), harness/.../approval/HarnessCli.java, harness/src/test/.../compare/P3S10CompareTest.java, PLAN.md (T1 done; T2 stays todo until the real run), reports/P3.S10-run-20270101-140459.md, traces/run-20270101-140459.jsonl
+- Test run: .\gradlew.bat cleanTest build --no-daemon - 786 tests, 0 failed, 0 skipped
+- Attempts: 1 (cost $0.88, 473 s, reviewer: yes)
+- Decisions or deviations: T2 (real run writes docs/routing.md) is left todo on purpose. Waiting for user approval.
+
+### 2027-01-01 15:17 | P3.S10 | human (via harness)
+- Action: Approved P3.S10.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S10 with --approve.
+
+### 2027-01-01 | P3.S10 (approval and commit) | claude-code
+- Action: user approved P3.S10; ran harness --approve P3.S10; rebuilt installDist; checked the free demo --routing-compare prints the fake table; committed and pushed. The real run (--routing-compare --real) is not started: waiting for a separate user decision.
+- Files changed: state/approvals.json, LOG.md
+- Test run: harness --approve P3.S10 and harness --routing-compare (demo) - ok
+- Attempts: 1
+- Decisions or deviations: none.

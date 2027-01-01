@@ -41,7 +41,8 @@ public final class HarnessCli {
             "  --skill stage-gate ID              run the reusable stage-gate skill: Stage test and all tests, mark Tasks done, one LOG entry",
             "  --freeze-eval VERSION              freeze an evaluation set: store the fingerprints of its files (once per version)",
             "  --verify-eval VERSION              check that a frozen evaluation set is unchanged",
-            "  --eval-demo VERSION [N]            score the frozen exam N times (default 5) with a scripted fake source and print the metrics table (no model, no cost)");
+            "  --eval-demo VERSION [N]            score the frozen exam N times (default 5) with a scripted fake source and print the metrics table (no model, no cost)",
+            "  --routing-compare [--real]         compare the three model tiers on 5 toy tasks: without --real a free demo with a fake model; with --real the real models answer (costs a little money) and docs/routing.md is written");
 
     private HarnessCli() {
     }
@@ -65,6 +66,9 @@ public final class HarnessCli {
         String command = args[0];
         if (command.equals("--stage")) {
             return stage(args, root, out, err, services);
+        }
+        if (command.equals("--routing-compare")) {
+            return com.algebra.lusql.harness.compare.RoutingCompareCommand.run(args, root, out, err, clock);
         }
         if (command.equals("--eval-demo")) {
             return evalDemo(args, root, out, err);
