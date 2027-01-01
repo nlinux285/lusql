@@ -27,12 +27,15 @@ import java.util.Set;
 public final class AgentLoop {
 
     static final int TEST_OUTPUT_TAIL_CHARS = 6_000;
+    /** How many unreadable answers in a row are forgiven when retrying is switched on. */
+    static final int MAX_BAD_ANSWERS_IN_A_ROW = 2;
 
     private final ModelAdapter model;
     private final FileAccess files;
     private final TestRunner tests;
     private final FinalStateCheck finalCheck;
     private final Clock clock;
+    private boolean retryBadAnswers;
 
     public AgentLoop(ModelAdapter model, FileAccess files, TestRunner tests, FinalStateCheck finalCheck,
             Clock clock) {
@@ -41,6 +44,17 @@ public final class AgentLoop {
         this.tests = tests;
         this.finalCheck = finalCheck;
         this.clock = clock;
+    }
+
+    /**
+     * The same loop, but an answer that cannot be read is answered with a short reminder and asked again
+     * (at most twice in a row; every retry uses one round). Used by real runs.
+     */
+    public static AgentLoop retryingBadAnswers(ModelAdapter model, FileAccess files, TestRunner tests,
+            FinalStateCheck finalCheck, Clock clock) {
+        AgentLoop loop = new AgentLoop(model, files, tests, finalCheck, clock);
+        loop.retryBadAnswers = true;
+        return loop;
     }
 
     public LoopResult run(StageContract contract, LoopLimits limits) {
@@ -57,6 +71,7 @@ public final class AgentLoop {
         Set<String> written = new LinkedHashSet<>();
         long tokens = 0;
         double cost = 0;
+        int badAnswersInARow = 0;
 
         for (int round = 1; round <= limits.maxRounds(); round++) {
             Instant roundStart = clock.instant();
@@ -98,10 +113,18 @@ public final class AgentLoop {
             try {
                 action = ActionParser.parse(reply.text());
             } catch (ActionException e) {
-                steps.add(new StepRecord(round, "(answer not understood)", e.getMessage(), reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
+                boolean forgive = retryBadAnswers && badAnswersInARow < MAX_BAD_ANSWERS_IN_A_ROW;
+                String note = forgive ? e.getMessage() + ". Reminder: answer with exactly ONE JSON action and nothing else; your reply must start with { and end with }." : e.getMessage();
+                steps.add(new StepRecord(round, "(answer not understood)", note, reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));
+                if (forgive) {
+                    badAnswersInARow++;
+                    continue;
+                }
                 return end(RunOutcome.FATAL_FAILURE, "the model's answer cannot be used: " + e.getMessage(),
                         steps, tokens, cost, start, written, null);
             }
+
+            badAnswersInARow = 0;
 
             if (action instanceof Action.Blocked blocked) {
                 steps.add(new StepRecord(round, action.describe(), "blocked: the run stops and the reason is reported to the human", reply.totalTokens(), retries, reply.costUsd(), took(roundStart)));

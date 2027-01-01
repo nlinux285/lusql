@@ -1770,3 +1770,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: opt-in design chosen because the existing test anAnswerThatIsGibberishStopsAtOnce cannot be changed.
+
+### 2027-01-01 13:02 | P3.S7 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: AgentLoop gets the retryingBadAnswers factory, the MAX_BAD_ANSWERS_IN_A_ROW constant, the reminder note, the in-a-row counter reset and continue-on-forgive, and the normal constructor keeps stop-at-once; BoundedFix uses the factory in both places, and the new test covers cases a-i with real assertions and the gate was green. The edits match the dictated text and nothing out of scope or existing tests appears touched.
+- Files changed: harness/src/test/java/com/algebra/lusql/harness/runtime/P3S7RetryTest.java, harness/src/main/java/com/algebra/lusql/harness/gate/BoundedFix.java, harness/src/main/java/com/algebra/lusql/harness/runtime/AgentLoop.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S7).
+
+### 2027-01-01 13:02 | P3.S7 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-125448.jsonl, Stage report reports/P3.S7-run-20270101-125448.md. Totals from the trace: 117194 tokens, $0.7181.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S7 | harness-agent (strong writer), reviewer (mid)
+- Action: harness run run-20270101-125448 finished GREEN on the first try. Unreadable answers are forgiven up to 2 times in a row in real runs (AgentLoop.retryingBadAnswers, used by BoundedFix); normal constructor unchanged.
+- Files changed: harness/.../runtime/AgentLoop.java, harness/.../gate/BoundedFix.java, harness/.../runtime/P3S7RetryTest.java, PLAN.md, reports/P3.S7-run-20270101-125448.md, traces/run-20270101-125448.jsonl
+- Test run: .\gradlew.bat cleanTest build --no-daemon - 767 tests, 0 failed, 0 skipped
+- Attempts: 1 (cost $0.72, 435 s, reviewer: yes)
+- Decisions or deviations: none. Waiting for user approval.
+
+### 2027-01-01 14:10 | P3.S7 | human (via harness)
+- Action: Approved P3.S7.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S7 with --approve.
+
+### 2027-01-01 | P3.S7 (approval and commit) | claude-code
+- Action: user approved P3.S7; ran harness --approve P3.S7; rebuilt installDist (real runs now use retryingBadAnswers); committed and pushed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: harness --approve P3.S7 - 'Stage P3.S7 approved'
+- Attempts: 1
+- Decisions or deviations: none.

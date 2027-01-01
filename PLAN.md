@@ -920,8 +920,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S7.T1 | Retry an unreadable answer up to 2 times with a short reminder, counted in the run limits | `harness/runtime/` | todo |
-| P3.S7.T2 | Tests: one bad answer then a good one works; three bad answers stop the run with a clear message | — | todo |
+| P3.S7.T1 | Retry an unreadable answer up to 2 times with a short reminder, counted in the run limits | `harness/runtime/` | done |
+| P3.S7.T2 | Tests: one bad answer then a good one works; three bad answers stop the run with a clear message | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S7*"`. Expected: all green.
 **Out of scope:** changing the model or the prompt wording.
