@@ -2409,3 +2409,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: full build before approval, 846 tests, 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P5.S2 contract | orchestrator
+- Action: user approved the P5.S2 contract (storage-agent, mid tier: InMemoryStorage with insert/get/scan, NULL padding; delete and update only throw UnsupportedOperationException; InMemoryStorageTest). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P5.S2.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
+- Attempts: 0
+- Decisions or deviations: createTable does not consult the catalog; only Long accepted for INTEGER/BIGINT; no test may call delete or update (P5.S3 builds them).
