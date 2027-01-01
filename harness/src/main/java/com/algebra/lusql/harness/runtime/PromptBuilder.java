@@ -37,6 +37,9 @@ public final class PromptBuilder {
         text.append("Answer with exactly ONE JSON object and nothing else. The allowed answers are:\n");
         text.append("{\"action\":\"read_file\",\"path\":\"relative/path\"}\n");
         text.append("{\"action\":\"write_file\",\"path\":\"relative/path\",\"content\":\"the complete new file content\"}\n");
+        text.append("{\"action\":\"edit_file\",\"path\":\"relative/path\",\"old_text\":\"exact text that occurs exactly once in the file\",\"new_text\":\"the replacement\"}   ");
+        text.append("(use it for a small change to an existing file instead of rewriting the whole file; ");
+        text.append("if old_text is not found exactly once nothing changes and you get an error)\n");
         text.append("{\"action\":\"run_test\"}   (runs this Stage's test; you cannot choose the command)\n");
         text.append("{\"action\":\"dispute_test\",\"test\":\"path of the test\",\"reason\":\"why you think the test is wrong\"}   ");
         text.append("(use this instead of changing a test: you must never change a locked test)\n");

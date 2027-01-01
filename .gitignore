@@ -31,3 +31,4 @@ Thumbs.db
 state/run.json
 state/dispute.json
 state/log.checkpoint.json
+state/checkpoints/

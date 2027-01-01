@@ -156,6 +156,13 @@ public final class AgentLoop {
                     written.add(write.path());
                     yield confirmation;
                 }
+                case Action.EditFile edit -> {
+                    String confirmation = files.edit(edit.path(), edit.oldText(), edit.newText());
+                    if (!confirmation.startsWith("error:")) {
+                        written.add(edit.path());
+                    }
+                    yield confirmation;
+                }
                 case Action.RunTest test -> runTest(contract, limits);
                 case Action.DisputeTest dispute -> throw new IllegalStateException("a dispute is handled by the loop");
                 case Action.Done done -> throw new IllegalStateException("done is handled by the loop");

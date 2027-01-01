@@ -10,6 +10,7 @@ import com.algebra.lusql.harness.policy.ProposedAction;
 import com.algebra.lusql.harness.runtime.ActionException;
 import com.algebra.lusql.harness.runtime.FileAccess;
 import com.algebra.lusql.harness.tools.AgentPolicy;
+import com.algebra.lusql.harness.tools.EditFileTool;
 import com.algebra.lusql.harness.tools.PathGuard;
 import com.algebra.lusql.harness.tools.ProcessRunner;
 import com.algebra.lusql.harness.tools.StandardTools;
@@ -23,7 +24,7 @@ import java.util.Set;
 
 /**
  * The loop's file hands routed through the gateway: McpClient -> McpServer -> ToolRegistry.
- * Only read_file and write_file are registered (least privilege). Denied or invalid requests throw
+ * Only read_file, write_file and edit_file are registered (least privilege). Denied or invalid requests throw
  * {@link ActionException}, exactly like {@code ProjectFiles}; a normal failure is reported as text.
  * Every read and write is first checked by the policy layer; during an automatic run nobody can be
  * asked, so anything that needs approval is refused (the safe default).
@@ -50,13 +51,14 @@ public final class GatewayFiles implements FileAccess {
         try {
             PathGuard guard = new PathGuard(root);
             AgentPolicy policy = AgentPolicy.builder()
-                    .agent(agentName, Set.of("read_file", "write_file"), writablePatterns, List.of())
+                    .agent(agentName, Set.of("read_file", "write_file", "edit_file"), writablePatterns, List.of())
                     .build();
             StandardTools tools = new StandardTools(guard, policy, ProcessRunner.system(),
                     StandardTools.defaultGradleTestCommand(), Map.of(), 60);
             ToolRegistry registry = new ToolRegistry(policy);
             registry.register(tools.readFile());
             registry.register(tools.writeFile());
+            registry.register(new EditFileTool(guard, policy));
             McpServer server = new McpServer(registry, agentName);
             InProcessTransport transport = new InProcessTransport(server);
             client = new McpClient(transport, 30000, 100000);
@@ -125,6 +127,26 @@ public final class GatewayFiles implements FileAccess {
             throw new ActionException("writing '" + path + "' is forbidden: " + result.output());
         }
         throw new IOException(result.output());
+    }
+
+    @Override
+    public String edit(String path, String oldText, String newText) throws IOException {
+        checkPlainPath(path);
+        var decision = flow.decide(new ProposedAction(ProposedAction.Kind.WRITE_FILE, path));
+        if (!decision.allowed()) {
+            throw new ActionException("the policy refuses to edit '" + path + "': " + decision.reason());
+        }
+        var result = client.callTool("edit_file", Map.of("path", path,
+                "old_text", oldText == null ? "" : oldText,
+                "new_text", newText == null ? "" : newText));
+        if (result.isOk()) {
+            return result.output();
+        }
+        String kind = String.valueOf(result.error());
+        if (kind.equals("DENIED") || kind.equals("INVALID_ARGS") || kind.equals("UNKNOWN_TOOL")) {
+            throw new ActionException("editing '" + path + "' is forbidden: " + result.output());
+        }
+        return "error: " + result.output();
     }
 
     @Override

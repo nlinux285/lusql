@@ -1,6 +1,6 @@
 package com.algebra.lusql.harness.runtime;
 
-/** The four things a model may ask the controller to do. Anything else is a fatal failure. */
+/** The five things a model may ask the controller to do. Anything else is a fatal failure. */
 public sealed interface Action {
 
     /** Read one project file. */
@@ -9,6 +9,10 @@ public sealed interface Action {
 
     /** Replace (or create) one file inside the Stage's allowed files. */
     record WriteFile(String path, String content) implements Action {
+    }
+
+    /** Replace one exact piece of text (that occurs exactly once) in an existing file inside the Stage's allowed files. */
+    record EditFile(String path, String oldText, String newText) implements Action {
     }
 
     /** Run the Stage's test command. The model cannot choose the command. */
@@ -28,6 +32,8 @@ public sealed interface Action {
         return switch (this) {
             case ReadFile a -> "read_file " + a.path();
             case WriteFile a -> "write_file " + a.path() + " (" + a.content().length() + " characters)";
+            case EditFile a -> "edit_file " + a.path() + " (old " + a.oldText().length() + " characters, new "
+                    + a.newText().length() + " characters)";
             case RunTest a -> "run_test";
             case DisputeTest a -> "dispute_test " + a.test() + ": " + a.reason();
             case Done a -> "done: " + a.summary();

@@ -24,11 +24,12 @@ public final class ActionParser {
         switch (kind) {
             case "read_file" -> action = new Action.ReadFile(fields.string("path"));
             case "write_file" -> action = new Action.WriteFile(fields.string("path"), fields.string("content"));
+            case "edit_file" -> action = new Action.EditFile(fields.string("path"), nonBlank(fields.string("old_text"), "old_text"), fields.string("new_text"));
             case "run_test" -> action = new Action.RunTest();
             case "dispute_test" -> action = new Action.DisputeTest(nonBlank(fields.string("test"), "test"), nonBlank(fields.string("reason"), "reason"));
             case "done" -> action = new Action.Done(fields.string("summary"));
             default -> throw new ActionException("unknown action '" + kind
-                    + "' (allowed: read_file, write_file, run_test, dispute_test, done)");
+                    + "' (allowed: read_file, write_file, edit_file, run_test, dispute_test, done)");
         }
         fields.finish();
         return action;

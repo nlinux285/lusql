@@ -1434,3 +1434,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (contract JSON parses)
 - Attempts: 1
 - Decisions or deviations: human approved option 1. If this re-run also fails on an unreadable answer, propose doing P3.S7 first (park the P3.S9 files, with approval).
+
+### 2027-01-01 10:27 | P3.S9 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All eight files match the requested interface: EditFileTool steps and messages, the default FileAccess.edit, GatewayFiles.edit, the Action, ActionParser, AgentLoop and PromptBuilder changes. The new P3S9EditTest covers the listed tool and loop cases with real assertions, and the gate passed with no existing tests changed.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/tools/EditFileTool.java, harness/src/main/java/com/algebra/lusql/harness/runtime/FileAccess.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S9).
+
+### 2027-01-01 10:27 | P3.S9 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-101934.jsonl, Stage report reports/P3.S9-run-20270101-101934.md. Totals from the trace: 101624 tokens, $0.6195.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S9 (my checks, run 3 green) | claude-code
+- Action: run 3 (trace traces/run-20270101-101934.jsonl, report reports/P3.S9-run-20270101-101934.md): run_test first, two fixes (FileAccess.java, EditFileTool.java), run_test PASSED, done; gate green on the first run, reviewer yes, $0.6195. Stage total over three runs: $2.0249 + $0.1177 + $0.6195 = about $2.76. I read the full diff of the six changed existing files and the whole EditFileTool: as contracted (FileAccess.exists restored with throws IOException; the Javadoc wording of FileAccess differs from the old text, comments only). The trace shows a resume event each run (STALE after the contract changed).
+- Files changed: PLAN.md (T1-T3 done by hand), LOG.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon: BUILD SUCCESSFUL, 645 tests, 0 failed, 0 skipped; P3S9EditTest 22 tests
+- Attempts: 3 runs
+- Decisions or deviations: two red runs were caused by my thin contract and by the wall-clock time limit (computer asleep), and one by an unreadable answer (P3.S7 weakness). state/checkpoints/ is not committed (proposal: add it to .gitignore like the other state files). Awaiting the human's approval.
+
+### 2027-01-01 11:32 | P3.S9 | human (via harness)
+- Action: Approved P3.S9.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S9 with --approve.
+
+### 2027-01-01 | P3.S9 (approval and commit) | claude-code
+- Action: human approved P3.S9; recorded with --approve (source harness); rebuilt installDist so later runs have the edit_file action; added state/checkpoints/ to .gitignore (changes on every run, like the other state files); committing code, three traces, three reports, PLAN.md, LOG.md, approvals.
+- Files changed: state/approvals.json, .gitignore, LOG.md
+- Test run: none new (645 tests passed in the entry above)
+- Attempts: 1
+- Decisions or deviations: none.

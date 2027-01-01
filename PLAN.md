@@ -795,9 +795,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S9.T1 | New action `edit_file` (path, old text, new text); old text must occur exactly once | `harness/runtime/` | todo |
-| P3.S9.T2 | It reads and writes only through `FileAccess` (gateway and policy), so the same permissions apply | `harness/runtime/` | todo |
-| P3.S9.T3 | Prompt text explains it; tests: one match works, zero or several matches are refused, a forbidden path is refused | — | todo |
+| P3.S9.T1 | New action `edit_file` (path, old text, new text); old text must occur exactly once | `harness/runtime/` | done |
+| P3.S9.T2 | It reads and writes only through `FileAccess` (gateway and policy), so the same permissions apply | `harness/runtime/` | done |
+| P3.S9.T3 | Prompt text explains it; tests: one match works, zero or several matches are refused, a forbidden path is refused | — | done |
 
 **How to test this Stage:** `.\gradlew.bat test --tests "*P3S9*"` → all green.
 **Out of scope:** changing how the test lock or the gate work.
