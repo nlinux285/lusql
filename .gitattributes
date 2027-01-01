@@ -5,3 +5,5 @@
 # Gradle wrapper scripts: the Unix one needs LF, the Windows one needs CRLF.
 gradlew text eol=lf
 *.bat text eol=crlf
+# Frozen evaluation sets are fingerprinted byte for byte: git must never change their line endings
+harness/eval/** -text

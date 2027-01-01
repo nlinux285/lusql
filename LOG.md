@@ -1560,3 +1560,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: P3.S11 added (plan change approved by the user); manifest.json is created by the freeze command, not by the writer.
+
+### 2027-01-01 11:23 | P3.S3 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All the requested pieces are present and match the spec: 12 valid tasks, SCORING.md with the exact headings, the EvalTask, EvalSet and EvalFreeze classes, the three HarnessCli edits, and a test class covering every listed case with real assertions. No manifest.json or out-of-scope files are shown, and the gate was green.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/eval/EvalFreeze.java, harness/src/test/java/com/algebra/lusql/harness/eval/P3S3EvalTest.java, harness/src/main/java/com/algebra/lusql/harness/approval/HarnessCli.java, harness/src/main/java/com/algebra/lusql/harness/eval/EvalSet.java, harness/src/main/java/com/algebra/lusql/harness/eval/EvalTask.java, harness/eval/v1/tasks.json, harness/eval/v1/SCORING.md
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S3).
+
+### 2027-01-01 11:23 | P3.S3 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-111417.jsonl, Stage report reports/P3.S3-run-20270101-111417.md. Totals from the trace: 166348 tokens, $1.2938.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S3 | harness-agent (strong) + reviewer (mid)
+- Action: harness run run-20270101-111417: writer produced eval set v1 (tasks.json with 12 tasks, SCORING.md), EvalTask, EvalSet, EvalFreeze, HarnessCli commands --freeze-eval and --verify-eval, and P3S3EvalTest; gate green first try (no fix attempt); reviewer yes. Claude Code read the task file, scoring rules, EvalFreeze and the HarnessCli diff and ran the full build: 707 tests, 0 failed, 0 skipped. manifest.json does not exist yet: the freeze is run by the human side after approval.
+- Files changed: harness/eval/v1/tasks.json, harness/eval/v1/SCORING.md, eval/EvalTask.java, eval/EvalSet.java, eval/EvalFreeze.java, approval/HarnessCli.java, P3S3EvalTest.java, PLAN.md (T1 and T2 done, T3 in progress), traces/run-20270101-111417.jsonl, reports/P3.S3-run-20270101-111417.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon - BUILD SUCCESSFUL, 707 tests
+- Attempts: 0 fix attempts (1 run, about 1.29 USD, 576 s)
+- Decisions or deviations: none in the run. Note: the tasks name fixture files (Version.java, Adder.java, ...) that do not exist yet; building the fixtures belongs to P11.S4 (real evaluation run).
+
+### 2027-01-01 12:34 | P3.S3 | human (via harness)
+- Action: Approved P3.S3.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S3 with --approve.
+
+### 2027-01-01 | P3.S3 (approval, freeze and commit) | claude-code
+- Action: user approved P3.S3. Rebuilt the installed harness, ran harness --freeze-eval v1 (set hash ab7926861e35115b42abbe755716237884ad1e4199eb31f9b2d82c78e7328329) and harness --verify-eval v1 (frozen and unchanged). Added .gitattributes so git never changes the line endings of harness/eval/** (otherwise the fingerprints could differ on another Windows clone). PLAN.md: P3.S3.T3 done.
+- Files changed: harness/eval/v1/manifest.json, .gitattributes, PLAN.md, state/approvals.json, LOG.md
+- Test run: harness --verify-eval v1 - frozen and unchanged
+- Attempts: 1
+- Decisions or deviations: .gitattributes line added (not in the plan; needed to keep the freeze valid across clones).

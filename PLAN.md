@@ -844,9 +844,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S3.T1 | Evaluation set v1: ≥10 fixed tasks (incl. adversarial and metamorphic cases) | `harness/eval/v1/` | todo |
-| P3.S3.T2 | Scoring rules written **before** any run: task success, policy compliance, retries, iterations, cost, latency | docs | todo |
-| P3.S3.T3 | Freeze: store content hash; any change needs a new version `v2` | — | todo |
+| P3.S3.T1 | Evaluation set v1: ≥10 fixed tasks (incl. adversarial and metamorphic cases) | `harness/eval/v1/` | done |
+| P3.S3.T2 | Scoring rules written **before** any run: task success, policy compliance, retries, iterations, cost, latency | docs | done |
+| P3.S3.T3 | Freeze: store content hash; any change needs a new version `v2` | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S3*"`. Tests: the real v1 set loads (12 tasks); editing a v1 file changes the hash and is flagged; a second freeze is refused. After approval the human freezes the set once with `harness --freeze-eval v1` and checks it with `harness --verify-eval v1`.
 **Note:** Tasks T4 (repeat-run runner, metrics report, regression thresholds) and T5 (failure-analysis template) moved to the new Stage P3.S11 so that this Stage stays small. Scoring rules are written here as text (T2); the scoring code comes in P3.S11.

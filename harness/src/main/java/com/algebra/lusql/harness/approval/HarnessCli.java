@@ -38,7 +38,9 @@ public final class HarnessCli {
             "  --accept-dispute ID --note \"text\"  the disputed test was wrong and you fixed it: renew the test lock",
             "  --keep-test ID --note \"text\"       the disputed test is right: the agent must fix the code",
             "  --dry-run                          practice run of a toy Stage with a fake model in a temp folder",
-            "  --skill stage-gate ID              run the reusable stage-gate skill: Stage test and all tests, mark Tasks done, one LOG entry");
+            "  --skill stage-gate ID              run the reusable stage-gate skill: Stage test and all tests, mark Tasks done, one LOG entry",
+            "  --freeze-eval VERSION              freeze an evaluation set: store the fingerprints of its files (once per version)",
+            "  --verify-eval VERSION              check that a frozen evaluation set is unchanged");
 
     private HarnessCli() {
     }
@@ -62,6 +64,9 @@ public final class HarnessCli {
         String command = args[0];
         if (command.equals("--stage")) {
             return stage(args, root, out, err, services);
+        }
+        if (command.equals("--freeze-eval") || command.equals("--verify-eval")) {
+            return eval(args, root, out, err, clock);
         }
         if (command.equals("--skill")) {
             return skill(args, root, out, err, clock, services);
@@ -128,6 +133,34 @@ public final class HarnessCli {
             out.println("Outcome: " + summary.result().outcome());
             return summary.result().outcome().isGreen() ? 0 : 1;
         } catch (HarnessException | IOException e) {
+            err.println("error: " + e.getMessage());
+            return 1;
+        }
+    }
+
+    /** Freezes or checks an evaluation set: --freeze-eval v1 or --verify-eval v1. */
+    private static int eval(String[] args, Path root, PrintStream out, PrintStream err, Clock clock) {
+        if (args.length != 2 || !args[1].matches("v[0-9]+")) {
+            err.println("error: " + args[0] + " needs a version like v1");
+            return 2;
+        }
+        Path dir = root.resolve("harness").resolve("eval").resolve(args[1]);
+        try {
+            if (args[0].equals("--freeze-eval")) {
+                out.println(com.algebra.lusql.harness.eval.EvalFreeze.freeze(dir, clock));
+                return 0;
+            }
+            com.algebra.lusql.harness.eval.EvalFreeze.Verdict verdict = com.algebra.lusql.harness.eval.EvalFreeze.verify(dir);
+            if (verdict.ok()) {
+                out.println("eval set " + args[1] + " is frozen and unchanged");
+                return 0;
+            }
+            err.println("eval set " + args[1] + " FAILED the freeze check:");
+            for (String problem : verdict.problems()) {
+                err.println("  " + problem);
+            }
+            return 1;
+        } catch (IllegalArgumentException | IllegalStateException | IOException e) {
             err.println("error: " + e.getMessage());
             return 1;
         }
