@@ -2451,3 +2451,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: full build before approval, 864 tests, 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P5.S3 contract | orchestrator
+- Action: user approved the P5.S3 contract (storage-agent, mid tier: tombstone delete, validated update, StorageListener hook on InMemoryStorage, TombstoneTest). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P5.S3.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
+- Attempts: 0
+- Decisions or deviations: writer reads only InMemoryStorage.java and rewrites it; addListener is on InMemoryStorage only (StorageEngine keeps exactly 7 methods); update checks table, rid, live row, then values; starts on mid although PLAN says strong (escalate only if a run fails).
