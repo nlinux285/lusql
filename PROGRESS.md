@@ -16,6 +16,7 @@ Older entries are never rewritten. For the detail behind an entry, see `LOG.md` 
 | P2 | Harness safety and tools | done, approved | 2026-12-31 |
 | P3 | Harness automation and evaluation | done, approved | 2027-01-01 |
 | P4 | Catalog and types | done, approved | 2027-01-01 |
+| P5 | Storage engine | done, approved | 2027-01-02 |
 
 ---
 
@@ -383,4 +384,50 @@ The catalog works through the Java API: a table's shape can be defined, altered 
 **Known limits (stated honestly):**
 - The catalog is not thread-safe (one user at a time is enough for now).
 - Only ALTER ADD COLUMN exists; there is no drop or rename of columns (not in the plan).
+- Hand-built Phases 0 and 1 are labelled as such, and `CLAUDE.md` is still in git history (commit `c7bb79c`); both are questions for the lecturer.
+---
+
+## Phase 5: Storage engine (built and approved 2027-01-02)
+
+### 1. Summary of the Phase
+
+**Goal:** rows are stored and fetched through one fixed set of operations (insert, get, delete, update, scan), with an in-memory version that can later be swapped for a disk version. All 3 Stages were built **by the harness**, by the specialist `storage-agent` on the **mid tier** (Sonnet 5.5), with an independent mid reviewer. All three were green on the first try. Only the contracts, my checks and the commits were done by hand.
+
+| Stage | What it built | Tests added | Cost (Stage report) |
+|-------|---------------|-------------|---------------------|
+| P5.S1 | The promises: `RID`, `Row`, `NoSuchRowException`, and the `StorageEngine` interface with 7 documented methods | 11 | $0.22 |
+| P5.S2 | `InMemoryStorage`: createTable, dropTable, insert (checked against the catalog), get, scan, NULL padding after ALTER | 18 | $0.20 |
+| P5.S3 | Delete with tombstones (no RID ever shifts or is reused), validated update, `StorageListener` hook for indexes | 14 | $0.31 |
+
+Total new tests in Phase 5: 43 (835 before, 878 now). Cost of Phase 5: about $0.73. Project total so far: about $34.1 (estimate at list prices).
+
+Decisions made in this Phase: unknown tables reuse the catalog's `NoSuchTableException`; `delete` of a missing row returns false (deleting twice is harmless); `update` checks table, RID, live row and only then the values; only `Long` numbers are accepted for INTEGER and BIGINT; the listener hook is on `InMemoryStorage` only, because an existing test fixes `StorageEngine` at exactly 7 methods. P5.S3 ran on mid although the plan said strong (you chose mid first); it was enough.
+
+### 2. How to test the whole Phase
+
+Run these in `C:\Users\ninaf\Desktop\AAIA` in PowerShell.
+
+| Step | Command | Expected result |
+|------|---------|-----------------|
+| 1 | `.\gradlew.bat :cleanTest :test --tests "com.algebra.lusql.storage.*" --no-daemon` | Passes: 43 tests (StorageContractTest 11, InMemoryStorageTest 18, TombstoneTest 14). |
+| 2 | `.\gradlew.bat cleanTest build --no-daemon` | `BUILD SUCCESSFUL`: 878 tests, 0 failed, 0 skipped. |
+
+**Results on 2027-01-02:** step 1 passed (43 tests, 0 failed, 0 skipped). Step 2 was run after P5.S3 (878 tests, 0 failed, 0 skipped).
+
+### 3. Current state of the project
+
+The catalog (Phase 4) holds the shapes of tables and the storage (Phase 5) holds the rows, through the Java API. Rows are checked against the catalog, old rows read NULL in columns added later, and RIDs stay stable through deletes. Nothing is saved to disk yet and no SQL is parsed yet. Phase 6 (tokenizer and parser) is next. Phases 6 to 11 are not started.
+
+### 4. Issues that arose
+
+| Issue | What happened | Result |
+|-------|---------------|--------|
+| No red runs | All three Stages were green on the first try on the mid tier. | No escalation to strong was needed. |
+| Contract traps avoided | A test expecting `delete` to throw in P5.S2 would have clashed with P5.S3, and adding the hook to `StorageEngine` would have broken an existing test. | Both were handled in the contracts, not by changing tests. |
+| Harness report wording | The "How it fits" line of the Stage report prints the whole contract text. | Cosmetic, left as is. |
+
+**Known limits (stated honestly):**
+- The storage is in memory only, and not thread-safe.
+- Dead slots are never reused or compacted, so a table that is updated and deleted a lot only grows (disk storage is Phase 10, Track A).
+- Listener exceptions are not handled: a listener that throws leaves the change in place (to be decided in Phase 9, when real indexes use the hook).
 - Hand-built Phases 0 and 1 are labelled as such, and `CLAUDE.md` is still in git history (commit `c7bb79c`); both are questions for the lecturer.
