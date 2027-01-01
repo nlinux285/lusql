@@ -1476,3 +1476,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: P3.S10 added at the end of Phase 3 (plan change approved by the user).
+
+### 2027-01-01 10:45 | P3.S1 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: The JSON file, RoutingPolicy, RoutingModel and the single new test class match the requested interface and behavior (fallback notes, one-step escalation, validation errors, unmodifiable copies, not-thread-safe comment), and the test covers every listed case, with real assertions, nothing disabled, and a hard failure if routing.json is missing. No existing files were touched and the gate was green.
+- Files changed: harness/routing.json, harness/src/main/java/com/algebra/lusql/harness/agents/RoutingPolicy.java, harness/src/main/java/com/algebra/lusql/harness/agents/RoutingModel.java, harness/src/test/java/com/algebra/lusql/harness/agents/P3S1RoutingTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S1).
+
+### 2027-01-01 10:45 | P3.S1 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-103743.jsonl, Stage report reports/P3.S1-run-20270101-103743.md. Totals from the trace: 73640 tokens, $0.5893.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S1 | harness-agent (strong) + reviewer (mid)
+- Action: harness run run-20270101-103743: writer produced harness/routing.json, RoutingPolicy, RoutingModel and P3S1RoutingTest; gate green first try (no fix attempt); reviewer yes. Claude Code then read the code and ran the full build: 664 tests, 0 failed, 0 skipped. RoutingModel is not wired into real runs yet (out of scope).
+- Files changed: harness/routing.json, agents/RoutingPolicy.java, agents/RoutingModel.java, P3S1RoutingTest.java, PLAN.md (T1-T3 done), traces/run-20270101-103743.jsonl, reports/P3.S1-run-20270101-103743.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon - BUILD SUCCESSFUL, 664 tests
+- Attempts: 0 fix attempts (1 run, cost about 0.59 USD, 491 s)
+- Decisions or deviations: none. Waiting for user approval of the Stage.
+
+### 2027-01-01 11:51 | P3.S1 | human (via harness)
+- Action: Approved P3.S1.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S1 with --approve.
+
+### 2027-01-01 | P3.S1 (approval and commit) | claude-code
+- Action: user approved P3.S1; approved via the harness desk; code, test, trace, report, PLAN, LOG and approvals committed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none (commit step)
+- Attempts: 1
+- Decisions or deviations: none

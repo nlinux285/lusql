@@ -1,0 +1,1 @@
+{"roles": {"writer": {"easy": "mid", "normal": "strong", "hard": "strong"}, "reviewer": {"easy": "light", "normal": "mid", "hard": "mid"}, "docs": {"easy": "light", "normal": "light", "hard": "mid"}}, "escalation": {"light": "mid", "mid": "strong"}, "fallback": {"strong": ["mid", "light"], "mid": ["light"], "light": ["mid"]}}

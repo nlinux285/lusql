@@ -810,9 +810,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S1.T1 | Routing table (role × difficulty → tier) in a config file | `harness/` | todo |
-| P3.S1.T2 | Escalation: after failed attempt, retry on stronger tier and log it | — | todo |
-| P3.S1.T3 | Fallback when a model is unavailable | — | todo |
+| P3.S1.T1 | Routing table (role × difficulty → tier) in a config file | `harness/` | done |
+| P3.S1.T2 | Escalation: after failed attempt, retry on stronger tier and log it | — | done |
+| P3.S1.T3 | Fallback when a model is unavailable | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Routing*"`. Tests: hard task routes strong; failure escalates once and is logged; unavailable model falls back.
 **Note:** Task T4 (the real-model comparison) moved to the new Stage P3.S10 because it costs real money and a writer with tools off cannot call models. The routing adapter is built here but is not wired into real runs yet.
