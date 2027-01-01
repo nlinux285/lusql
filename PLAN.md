@@ -1091,8 +1091,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P5.S1.T1 | `RID` record, `Row(rid, values)` | — | todo |
-| P5.S1.T2 | `StorageEngine` interface with Javadoc contract (incl. scan skips tombstones) | — | todo |
+| P5.S1.T1 | `RID` record, `Row(rid, values)` | — | done |
+| P5.S1.T2 | `StorageEngine` interface with Javadoc contract (incl. scan skips tombstones) | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*StorageContractTest" --no-daemon` → pass (tests RID and Row, and checks the 7 methods of the interface); contract reviewed by reviewer-agent.
 **Out of scope:** implementation.

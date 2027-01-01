@@ -2374,3 +2374,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
 - Attempts: 0
 - Decisions or deviations: unknown table reuses catalog NoSuchTableException; delete of a missing row returns false; storage gets the catalog through its constructor in P5.S2.
+
+### 2027-01-01 18:25 | P5.S1 | storage-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All four main files and the test match the spec: messages are exact, Row copies via Collections.unmodifiableList(new ArrayList<>), StorageEngine has exactly 7 abstract methods with promise Javadocs (stable RIDs, every storage keeps them), no implementation added, and the test covers cases (a)-(k) with real assertions. The gate was green and nothing out of scope was touched.
+- Files changed: src/main/java/com/algebra/lusql/storage/Row.java, src/main/java/com/algebra/lusql/storage/RID.java, src/main/java/com/algebra/lusql/storage/StorageEngine.java, src/test/java/com/algebra/lusql/storage/StorageContractTest.java, src/main/java/com/algebra/lusql/storage/NoSuchRowException.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P5.S1).
+
+### 2027-01-01 18:25 | P5.S1 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-181758.jsonl, Stage report reports/P5.S1-run-20270101-181758.md. Totals from the trace: 65190 tokens, $0.2191.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P5.S1 | storage-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: the harness ran P5.S1 (run-20270101-181758): RID, Row, NoSuchRowException and the StorageEngine interface (7 promises) plus StorageContractTest. Gate green on the first try, reviewer said yes. I read all four files and they match the contract.
+- Files changed: src/main/java/com/algebra/lusql/storage/RID.java, Row.java, NoSuchRowException.java, StorageEngine.java, src/test/java/com/algebra/lusql/storage/StorageContractTest.java, PLAN.md, reports/P5.S1-run-20270101-181758.md, traces/run-20270101-181758.jsonl, LOG.md
+- Test run: gradlew cleanTest build -> 846 tests, 0 failed, 0 skipped (835 before plus 11 new)
+- Attempts: 1
+- Decisions or deviations: none. Cost 0.2191 USD, 442 s. Waiting for user approval.
+
+### 2027-01-01 19:30 | P5.S1 | human (via harness)
+- Action: Approved P5.S1.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P5.S1 with --approve.
+
+### 2027-01-01 | P5.S1 approval and commit | orchestrator
+- Action: user approved P5.S1. Approved in the harness desk (--approve P5.S1). One commit for the Stage.
+- Files changed: storage/RID.java, Row.java, NoSuchRowException.java, StorageEngine.java, StorageContractTest.java, PLAN.md, LOG.md, state/approvals.json, reports/P5.S1-run-20270101-181758.md, traces/run-20270101-181758.jsonl
+- Test run: full build before approval, 846 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: none.
