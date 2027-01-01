@@ -2213,3 +2213,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P4.S1 - approved
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 | P4.S2 (contract) | claude-code
+- Action: user approved the P4.S2 contract: immutable Column and TableSchema records, IndexDef placeholder, NoSuchColumnException, indexOf; agent storage-agent, writer tier mid. DECISION recorded: column names are compared exactly as written (case-sensitive), as in the spec sketch; case-insensitive names would be a later change.
+- Files changed: contracts/P4.S2.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: case-sensitive column names (decided with the user).
