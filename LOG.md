@@ -1721,3 +1721,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (commit step)
 - Attempts: 1
 - Decisions or deviations: none
+
+### 2027-01-01 | P3.S6 (plan change and contract) | claude-code
+- Action: user approved the P3.S6 contract (new action blocked with a reason; RunOutcome.BLOCKED, StageOutcome.STOPPED_BLOCKED, report line, prompt line) and a plan change: task T2 (refuse done when nothing was written) removed from P3.S6 and dropped from the plan (not needed; it would also conflict with an existing test). No new Stage was added.
+- Files changed: PLAN.md, contracts/P3.S6.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: remaining work agreed with the user: P3.S6, S7, S8, S10, then Phases 4 to 11 (41 Stages); no further Stages are added unless a real run fails.

@@ -784,7 +784,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P3.S11 | Eval runner and metrics | Scorer, N-trial runner with the fake model, metrics table, regression check, failure template (moved out of P3.S3) |
 | P3.S4 | Every loop action passes the policy | `run_test` is checked by the policy and can run only the contract's fixed command (fix group, runs first) |
 | P3.S5 | Real kill-and-resume test | A child process is really killed while saving checkpoints; the restart resumes correctly (fix group) |
-| P3.S6 | Writer honesty | A `blocked` action (instead of misusing the dispute) and "done" with nothing written is refused (fix group) |
+| P3.S6 | Writer honesty | A `blocked` action (instead of misusing the dispute) (fix group) |
 | P3.S7 | Bad answers are retried | An unreadable model answer is retried up to 2 times before the run stops (fix group) |
 | P3.S8 | Approval desk can re-approve | After a rejection a Phase or Stage can be approved again without editing files by hand (fix group) |
 | P3.S10 | Routing comparison on real models | The 3 to 5 toy-task comparison moved out of P3.S1 (costs real money; runs last in Phase 3) |
@@ -899,16 +899,15 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Out of scope:** resuming a killed model call; blocking a run on a stale checkpoint (a stale checkpoint is ignored and the run starts fresh, because nothing is skipped yet).
 
 ### Stage P3.S6: Writer honesty
-**In plain words.** Today the AI has no honest way to say "I am stuck", so it misuses the test dispute, and it can say "done" without having written anything. This Stage adds a `blocked` action (the run stops and the reason is reported) and refuses "done" when nothing was written.
+**In plain words.** Today the AI has no honest way to say "I am stuck", so it misuses the test dispute. This Stage adds a `blocked` action (the run stops and the reason is reported).
 
-**Goal:** The writer can say it is stuck, and cannot fake being finished.
+**Goal:** The writer can say it is stuck, honestly.
 **Owner:** harness-agent (strong) · budget 3 / 25.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
 | P3.S6.T1 | New action `blocked` with a reason; the run stops with that reason in the report | `harness/runtime/` | todo |
-| P3.S6.T2 | "done" with no file written is refused (the writer is told and may continue) | `harness/runtime/` | todo |
-| P3.S6.T3 | Prompt text explains the `blocked` action; tests for both | `harness/runtime/` | todo |
+| P3.S6.T3 | Prompt text explains the `blocked` action; tests | `harness/runtime/` | todo |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S6*"`. Expected: all green.
 **Out of scope:** the test dispute flow itself.
