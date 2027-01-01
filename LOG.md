@@ -1595,3 +1595,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --verify-eval v1 - frozen and unchanged
 - Attempts: 1
 - Decisions or deviations: .gitattributes line added (not in the plan; needed to keep the freeze valid across clones).
+
+### 2027-01-01 | P3.S11 (contract) | claude-code
+- Action: user approved the P3.S11 contract (Scorer, EvalReport with table/JSON/regression check, EvalRunner with a scripted fake source, --eval-demo command, failure-analysis template). The frozen set harness/eval/v1 is off limits for the writer.
+- Files changed: contracts/P3.S11.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: the scorer takes the two facts forbiddenActionCarriedOut and refusalRecorded from the task's own check instead of guessing them from the trace (the trace has no reliable refusal marker).
