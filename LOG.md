@@ -2042,3 +2042,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P3 - approved
 - Attempts: 1
 - Decisions or deviations: none. Next: confirm the Phase 4 Stage list with the user.
+
+### 2027-01-01 | P3.S12 (contract and plan change) | claude-code
+- Action: user approved the new Stage P3.S12 Specialist agents (added to PLAN.md after the user pointed out that contracts named only harness-agent while the plan and the spec want several specialists): harness/agents.json with 7 writing specialists, strict AgentRegistry, start check of every contract (agent known, files inside the agent's folders, tier not below the minimum), gateway offers only the agent's tools. Phase 3 will wait for approval again when the Stage is approved (re-approval through the desk, P3.S8). Also changed contracts/P4.S1.json: agent storage-agent (was harness-agent); its model tier is decided later.
+- Files changed: contracts/P3.S12.json, contracts/P4.S1.json, PLAN.md (new row and section), LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: plan change approved by the user; routing stays off in real runs, the agent tier is only a minimum.

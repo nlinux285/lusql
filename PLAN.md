@@ -788,6 +788,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P3.S7 | Bad answers are retried | An unreadable model answer is retried up to 2 times before the run stops (fix group) |
 | P3.S8 | Approval desk can re-approve | After a rejection a Phase or Stage can be approved again without editing files by hand (fix group) |
 | P3.S10 | Routing comparison on real models | The 3 to 5 toy-task comparison moved out of P3.S1 (costs real money; runs last in Phase 3) |
+| P3.S12 | Specialist agents | harness/agents.json defines the 7 writing specialists (own tools, own folders, minimum tier); the harness checks every contract against it and gives the writer only its agent's tools (added after the user pointed out that contracts named only harness-agent) |
 
 ### Stage P3.S9: Edit by replacement
 **In plain words.** Today the writer can only rewrite a whole file. Later Stages change big existing files (parser, binder, executor), and rewriting a 20,000-character file for a three-line change burns the writer's budget (this stopped P2.S6). This Stage adds an `edit_file` action: "in this file, replace this exact text by that text". It must find the old text exactly once, otherwise it refuses, and it goes through the same file door and policy as a write.
@@ -953,6 +954,21 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*RoutingCompare*"` (fake model, free). Then the real run, after approval; expected: `docs/routing.md` has a table with numbers for each tier.
 **Out of scope:** large benchmarks, changing the routing table by itself.
+
+### Stage P3.S12: Specialist agents
+**In plain words.** The spec wants several specialist agents, each with its own tools and its own area (parser-agent, storage-agent, and so on). Until now the agent name in a contract was only a label. This Stage writes the specialists down in `harness/agents.json` (role, minimum model tier, tools, folders it may write). When a Stage starts, the harness checks the contract against that file: unknown agent, a file outside the agent's folders, or a model tier below the agent's minimum, and the Stage is refused. The file gateway then gives the writer only its agent's tools (docs-agent gets no `edit_file`). Contracts still name the agent; the harness verifies it. Phases 4 to 11 use the matching specialist.
+
+**Goal:** Every Stage runs as a named specialist whose folders, tools and tier are defined in one file and enforced by the harness.
+**Owner:** harness-agent (strong) - budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S12.T1 | `harness/agents.json` with the 7 writing specialists and a strict loader with the contract check (`AgentRegistry`) | `harness/agents/` | todo |
+| P3.S12.T2 | The start of a Stage refuses a contract that breaks the agent's rules; the gateway offers only the agent's tools | `harness/orchestrator/`, `harness/connect/`, `harness/gate/` | todo |
+| P3.S12.T3 | Tests: every existing contract passes; unknown agent, wrong folder, too weak a tier, bad file and missing file are handled; docs-agent cannot edit | - | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S12*"`. Expected: all green, and the full build stays green.
+**Out of scope:** choosing the agent automatically, a different model per agent (routing stays off in real runs), role text in the prompt.
 ---
 
 ## Phase 4: Catalog and types (foundation)
