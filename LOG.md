@@ -1637,3 +1637,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (commit step)
 - Attempts: 1
 - Decisions or deviations: none
+
+### 2027-01-01 | P3.S4 (contract) | claude-code
+- Action: user approved the P3.S4 contract (run_test goes through the file door and the policy: FileAccess.checkRunTest, GatewayFiles override with kind RUN_TEST; FixedCommandRunner lets only the approved command run, wired into BoundedFix for the agent loop; every run_test observation ends with 'command run: <command>').
+- Files changed: contracts/P3.S4.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: found that the model already cannot choose the command (RunTest has no fields, unknown fields are rejected); the Stage adds the policy check, a second lock on the command and the trace record. The policy still answers AUTO for RUN_TEST, so the visible effect in real runs is the command lock and the trace line.
