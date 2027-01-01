@@ -1553,3 +1553,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (commit step)
 - Attempts: 1
 - Decisions or deviations: none
+
+### 2027-01-01 | P3.S3 (plan change and contract) | claude-code
+- Action: user approved the P3.S3 contract and a plan change: tasks T4 (repeat-run runner, metrics, regression thresholds) and T5 (failure-analysis template) moved out of P3.S3 into a new Stage P3.S11 (Eval runner and metrics, placed right after P3.S3). P3.S3 now builds eval set v1 (12 tasks), SCORING.md, freeze/verify commands (--freeze-eval, --verify-eval). The human freezes v1 after approval.
+- Files changed: PLAN.md, contracts/P3.S3.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: P3.S11 added (plan change approved by the user); manifest.json is created by the freeze command, not by the writer.

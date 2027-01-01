@@ -780,7 +780,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P3.S9 | Edit by replacement | A new edit_file action (replace one exact piece of text) so later Stages need not rewrite whole big files (added after the size review of Phases 4 to 11; runs first) |
 | P3.S1 | Model routing | Policy + small controlled comparison + fallback/escalation |
 | P3.S2 | Reusable skill and trigger | Package the "run stage gate and log" workflow |
-| P3.S3 | Evaluation set and observability | Frozen set v1, scoring rules, metrics |
+| P3.S3 | Evaluation set and observability | Frozen set v1 (12 tasks), scoring rules as text, freeze and verify commands |
+| P3.S11 | Eval runner and metrics | Scorer, N-trial runner with the fake model, metrics table, regression check, failure template (moved out of P3.S3) |
 | P3.S4 | Every loop action passes the policy | `run_test` is checked by the policy and can run only the contract's fixed command (fix group, runs first) |
 | P3.S5 | Real kill-and-resume test | A child process is really killed while saving checkpoints; the restart resumes correctly (fix group) |
 | P3.S6 | Writer honesty | A `blocked` action (instead of misusing the dispute) and "done" with nothing written is refused (fix group) |
@@ -846,11 +847,26 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P3.S3.T1 | Evaluation set v1: ≥10 fixed tasks (incl. adversarial and metamorphic cases) | `harness/eval/v1/` | todo |
 | P3.S3.T2 | Scoring rules written **before** any run: task success, policy compliance, retries, iterations, cost, latency | docs | todo |
 | P3.S3.T3 | Freeze: store content hash; any change needs a new version `v2` | — | todo |
-| P3.S3.T4 | Repeat-run runner (N trials) + metrics report + regression thresholds | — | todo |
-| P3.S3.T5 | Failure-analysis template | docs | todo |
 
-**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*Eval*"`. Tests: editing a v1 task changes the hash and is flagged; scorer output matches hand-computed example; N-trial runner aggregates correctly.
-**Out of scope:** running the real evaluation (P11.S4).
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S3*"`. Tests: the real v1 set loads (12 tasks); editing a v1 file changes the hash and is flagged; a second freeze is refused. After approval the human freezes the set once with `harness --freeze-eval v1` and checks it with `harness --verify-eval v1`.
+**Note:** Tasks T4 (repeat-run runner, metrics report, regression thresholds) and T5 (failure-analysis template) moved to the new Stage P3.S11 so that this Stage stays small. Scoring rules are written here as text (T2); the scoring code comes in P3.S11.
+**Out of scope:** the runner, scoring code and metrics (P3.S11), running the real evaluation (P11.S4).
+
+### Stage P3.S11: Eval runner and metrics
+**In plain words.** The exam from P3.S3 is fixed. This Stage adds the part that marks it: a **scorer** that turns one run's trace into the measures written in `SCORING.md`, a **runner** that repeats the exam N times with the fake model (no money) and prints a table of averages, a **regression check** that compares a new report with the last stored one using the thresholds in `SCORING.md`, and a template for analysing failures.
+
+**Goal:** A frozen exam can be scored, repeated N times, summarised and compared, with the fake model.
+**Owner:** harness-agent (strong) · budget 3 / 25.
+**Tasks:**
+| ID | Task | Resources | Status |
+|----|------|-----------|--------|
+| P3.S11.T1 | Scorer: one trial (outcome, policy compliance, retries, iterations, cost, latency) to the six measures of `SCORING.md` | `harness/eval/` | todo |
+| P3.S11.T2 | Repeat-run runner (N trials, fake model) + metrics table (mean, worst, success rate, metamorphic pairs) | `harness/eval/` | todo |
+| P3.S11.T3 | Regression check against a stored report with the thresholds of `SCORING.md` | `harness/eval/` | todo |
+| P3.S11.T4 | Failure-analysis template | `docs/` | todo |
+
+**How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S11*"`. Tests: scorer output equals a hand-computed example; the N-trial runner aggregates correctly; a worse report is flagged, a same report passes.
+**Out of scope:** running the real evaluation with a real model (P11.S4), changing the frozen files of v1.
 
 ### Stage P3.S4: Every loop action passes the policy
 **In plain words.** The security desk checks file reads and writes, but the action "run the tests" uses its own fixed command outside it. This Stage sends that action through the policy too and makes sure the command is always the one in the approved contract, never one chosen by the AI.
