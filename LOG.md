@@ -2014,3 +2014,31 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: harness --approve P3.S10 and harness --routing-compare (demo) - ok
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 | P3.S10.T2 (real run) | human-approved, run by claude-code via harness
+- Action: user approved; ran harness --routing-compare --real (15 calls, claude -p, tools off). Result written to docs/routing.md. light (Haiku 5.5) 4/5, 20050 tokens, $0.0014, 1.8 s avg; mid (Sonnet 5.5) 5/5, 15925 tokens, $0.0217, 1.9 s; strong (Opus 5.5) 5/5, 16285 tokens, $0.0439, 2.2 s. Total about $0.067. Light missed t5 (2^10 vs 10^3).
+- Files changed: docs/routing.md, PLAN.md (P3.S10.T2 done), LOG.md
+- Test run: harness --routing-compare --real - exit 0
+- Attempts: 1
+- Decisions or deviations: single measurements, not averages; tokens include Claude Code's own prompt overhead (about 3000 tokens per call). Not committed yet: will be committed with the Phase 3 report.
+
+### 2027-01-01 | P3 (Phase report and PROGRESS.md) | claude-code
+- Action: wrote the Phase 3 report (in chat) and the Phase 3 entry plus a status row in PROGRESS.md. Regression check: cleanTest build - 786 tests, 0 failed, 0 skipped; P3S tests 163; --verify-eval v1 ok; --eval-demo v1 5 and --routing-compare printed their tables.
+- Files changed: PROGRESS.md, LOG.md, PLAN.md (P3.S10.T2 done), docs/routing.md (from the real run)
+- Test run: .\gradlew.bat cleanTest build --no-daemon - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: Phase 3 cost about $12.8, project about $32. Waiting for the human to approve Phase 3 (--approve P3).
+
+### 2027-01-01 15:32 | P3 | human (via harness)
+- Action: Approved P3.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3 with --approve.
+
+### 2027-01-01 | P3 (approval and commit) | claude-code
+- Action: user approved Phase 3; ran harness --approve P3; PROGRESS.md status set to done, approved; committed and pushed PROGRESS.md, PLAN.md, LOG.md, docs/routing.md, state/approvals.json.
+- Files changed: state/approvals.json, PROGRESS.md, LOG.md
+- Test run: harness --approve P3 - approved
+- Attempts: 1
+- Decisions or deviations: none. Next: confirm the Phase 4 Stage list with the user.

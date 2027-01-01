@@ -14,6 +14,7 @@ Older entries are never rewritten. For the detail behind an entry, see `LOG.md` 
 | P0 | Project setup | done, approved | 2026-12-30 |
 | P1 | Harness core | done, approved (P1.S5 added and Phase re-approved 2026-12-31) | 2026-12-31 |
 | P2 | Harness safety and tools | done, approved | 2026-12-31 |
+| P3 | Harness automation and evaluation | done, approved | 2027-01-01 |
 
 ---
 
@@ -265,3 +266,64 @@ The harness can run a Stage end to end with real models: contract, start guard, 
 - The first run of P2.S3 (green gate, reviewer NO, then crashed at the final log write) cost about $0.51 (sum of its leaf lines), not "about $1".
 - Corrected totals: Phase 2 runs about $17.5, the whole project so far about $19.2 (sum of the root lines of all traces, plus the $0.51 run that has no root line).
 - The row "Trace cost sums differ from the Stage report" in the issues table above is therefore closed.
+
+---
+
+## Phase 3: Harness automation and evaluation (built and approved 2027-01-01)
+
+### 1. Summary of the Phase
+
+**Goal:** choose which model does which job, package one repeated chore as a skill, score the harness on a frozen exam, and fix the weak spots found in Phase 2. All 11 Stages were built **by the harness** (strong writer Opus 5.5, independent mid reviewer Sonnet 5.5) and approved one by one. Only the contracts, my checks and the commits were done by hand.
+
+| Stage | What it built | Tests added | Cost (Stage report) |
+|-------|---------------|-------------|---------------------|
+| P3.S9 | `edit_file` action: replace one exact piece of text, checked like a write | 22 | $2.76 (3 runs, first two red) |
+| P3.S1 | Model routing: policy file, fallback to another tier, one-step escalation, notes | 19 | $0.59 |
+| P3.S2 | Skill `stage-gate` (versioned, changelog, idempotent) and the command `--skill stage-gate ID` | 16 | $1.04 |
+| P3.S3 | Frozen evaluation set v1 (12 tasks), scoring rules as text, `--freeze-eval` and `--verify-eval` | 27 | $1.29 |
+| P3.S11 | Scorer, N-trial runner with a fake source, metrics table, regression check, `--eval-demo`, failure template | 23 | $1.35 |
+| P3.S4 | `run_test` goes through the policy and can only run the contract's fixed command | 10 | $0.88 |
+| P3.S5 | Real kill-and-resume test: a child process is really killed while saving checkpoints | 6 | $0.47 |
+| P3.S6 | `blocked` action: the writer can say it is stuck instead of misusing a dispute | 11 | $1.03 |
+| P3.S7 | An unreadable model answer is retried up to 2 times in a row before the run stops | 10 | $0.72 |
+| P3.S8 | The approval desk can approve a Phase again (Stages stay approve-once) | 7 | $1.68 (2 runs, first red) |
+| P3.S10 | `--routing-compare` (free demo) and `--routing-compare --real` (real models) | 12 | $0.88 |
+
+Total new tests in Phase 3: 163 (623 before, 786 now). The real routing run cost about $0.07 more. Cost of Phase 3: about $12.8 (estimate from the Stage reports). Project total so far: about $32.
+
+Real routing numbers (docs/routing.md, 5 toy tasks, one answer each, single measurements): light (Haiku 5.5) 4/5 correct, $0.0014; mid (Sonnet 5.5) 5/5, $0.0217; strong (Opus 5.5) 5/5, $0.0439; about 2 seconds each.
+
+### 2. How to test the whole Phase
+
+Run these in `C:\Users\ninaf\Desktop\AAIA` in PowerShell.
+
+| Step | Command | Expected result |
+|------|---------|-----------------|
+| 1 | `.\gradlew.bat cleanTest build --no-daemon` | `BUILD SUCCESSFUL`: 786 tests, 0 failed, 0 skipped (44 engine, 742 harness). |
+| 2 | `.\gradlew.bat :harness:cleanTest :harness:test --tests "*P3S*" --no-daemon` | The 163 tests of this Phase pass (edit, routing, skill and idempotency, eval, policy, kill and resume, blocked, retry, re-approval, comparison). |
+| 3 | `.\harness\build\install\harness\bin\harness.bat --verify-eval v1` | `eval set v1 is frozen and unchanged` (stored hash ab7926861e35115b42abbe755716237884ad1e4199eb31f9b2d82c78e7328329). |
+| 4 | `.\harness\build\install\harness\bin\harness.bat --eval-demo v1 5` | A metrics table for 12 tasks over 5 trials (numbers from a scripted fake source, not real results). |
+| 5 | `.\harness\build\install\harness\bin\harness.bat --routing-compare` | A demo table with a fake model (light 4/5, mid 5/5, strong 5/5); no file is written. |
+
+**Results on 2027-01-01:** steps 1 to 5 behaved as expected (786 tests passed, 0 failed; 163 in step 2; the set is frozen and unchanged; the demo table and the routing demo printed).
+
+### 3. Current state of the project
+
+The harness can now run a Stage with real models and score itself. New since Phase 2: the writer can edit a file by exact replacement, say it is stuck, and survive up to two unreadable answers; every loop action (including `run_test`) is checked by the policy; the desk can approve a Phase again; a frozen exam with a scorer exists; the skill `stage-gate` runs the Stage chores in one command; the routing policy is built and backed by real numbers. Phases 4 to 11 (the database itself) are not started.
+
+### 4. Issues that arose
+
+| Issue | What happened | Result |
+|-------|---------------|--------|
+| P3.S9 needed 3 runs | Run 1: my contract was too thin and the time limit used the wall clock, so the computer going to sleep ended it. Run 2: an unreadable model answer ended the run. Run 3 green. | Both red runs kept as evidence. The unreadable-answer weakness became P3.S7. Keep the PC awake during runs. |
+| Fix group added after the Phase 2 review | P3.S4 to P3.S8 fix known weak spots (policy for `run_test`, real kill test, honest "blocked" action, retry, re-approval) | All done by the harness. |
+| Contracts contradicted existing tests | P3.S8 run 1 was red: my contract allowed a Stage to be approved twice, but an existing test forbids it. Earlier, a planned "refuse done with nothing written" would have broken an existing test and was dropped. | Contract fixed (Phases only); no test was changed. The writer used the new `blocked` action correctly. Red trace and report kept. |
+| Writer has only 20 rounds per loop | Big contracts failed until they dictated exact `edit_file` edits and planned at most about 16 rounds | Contracts now list exact edits and the round count. |
+| Routing is built but not used | Real runs still use strong writer and mid reviewer fixed | Reported; wiring `RoutingModel` into real runs needs your decision. |
+| Reviewer verdicts are not always consistent | Seen in Phase 2, not fixed | Reported. |
+
+**Known limits (stated honestly):**
+- The skill, the eval scorer and the routing comparison were tested with fake models; only `docs/routing.md` is from real models, and it is small (5 toy tasks, single measurements).
+- A stale checkpoint is only reported; the time limit still uses the wall clock (a sleeping PC can end a run).
+- Hand-built Phases 0 and 1 are labelled as such (question for the lecturer).
+- `CLAUDE.md` is still in git history (commit `c7bb79c`); history was not rewritten (question for the lecturer).

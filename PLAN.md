@@ -949,7 +949,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
 | P3.S10.T1 | A fixed set of 3 to 5 toy tasks with an automatic correctness check, and a harness command that runs them on each tier (model service) and records correctness, tokens, cost and latency | `harness/` | done |
-| P3.S10.T2 | Tests with the fake model (no money); a real run approved by the human writes the table to `docs/routing.md` | `docs/` | todo |
+| P3.S10.T2 | Tests with the fake model (no money); a real run approved by the human writes the table to `docs/routing.md` | `docs/` | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*RoutingCompare*"` (fake model, free). Then the real run, after approval; expected: `docs/routing.md` has a table with numbers for each tier.
 **Out of scope:** large benchmarks, changing the routing table by itself.
