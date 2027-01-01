@@ -1051,9 +1051,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P4.S4.T1 | `addColumn(table, column)` append-only | — | todo |
-| P4.S4.T2 | Reject duplicate name / unknown table; catalog unchanged on failure | — | todo |
-| P4.S4.T3 | Tests: order `a,b,c` kept, arity grows | JUnit | todo |
+| P4.S4.T1 | `addColumn(table, column)` append-only | — | done |
+| P4.S4.T2 | Reject duplicate name / unknown table; catalog unchanged on failure | — | done |
+| P4.S4.T3 | Tests: order `a,b,c` kept, arity grows | JUnit | done |
 
 **How to test this Stage:** `.\gradlew.bat :test --tests "*Catalog*"` → pass; then full `.\gradlew.bat test` to check nothing earlier broke.
 **Out of scope:** reading rows (P5).

@@ -2304,3 +2304,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: the not-nullable rule is new (not in PLAN.md); confirmed by the user.
+
+### 2027-01-01 16:30 | P4.S4 | storage-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: addColumn matches the spec exactly (check order, message texts, append at end, put into the existing LinkedHashMap slot keeps creation order, indexDefs preserved, all-or-nothing), and the 12 tests cover cases (a)-(l) with real assertions, including assertSame for unchanged state; the gate was green and no out-of-scope files were touched.
+- Files changed: src/test/java/com/algebra/lusql/catalog/CatalogAlterTest.java, src/main/java/com/algebra/lusql/catalog/Catalog.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P4.S4).
+
+### 2027-01-01 16:30 | P4.S4 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-162334.jsonl, Stage report reports/P4.S4-run-20270101-162334.md. Totals from the trace: 43399 tokens, $0.1539.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P4.S4 | storage-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: harness run run-20270101-162334 finished GREEN on the first try. Catalog.addColumn(table, column): appends at the end, keeps the table's place and index definitions, all checks before any change; a column that may not be NULL is refused (rows stored earlier read NULL there, padding on read in Phase 5).
+- Files changed: src/main/java/com/algebra/lusql/catalog/Catalog.java (one method added), src/test/java/com/algebra/lusql/catalog/CatalogAlterTest.java, PLAN.md (T1 to T3 done), reports/P4.S4-run-20270101-162334.md, traces/run-20270101-162334.jsonl
+- Test run: .\gradlew.bat cleanTest build --no-daemon - 835 tests, 0 failed, 0 skipped (CatalogAlterTest 12)
+- Attempts: 1 (cost $0.15, 435 s, reviewer: yes)
+- Decisions or deviations: none. Waiting for user approval. Last Stage of Phase 4.
+
+### 2027-01-01 19:11 | P4.S4 | human (via harness)
+- Action: Approved P4.S4.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P4.S4 with --approve.
+
+### 2027-01-01 | P4.S4 approval and commit | orchestrator
+- Action: user approved P4.S4 (Catalog.addColumn). Approved in the harness desk (--approve P4.S4). All Stages of Phase 4 are now approved; the Phase 4 report is next.
+- Files changed: src/main/java/com/algebra/lusql/catalog/Catalog.java, src/test/java/com/algebra/lusql/catalog/CatalogAlterTest.java, PLAN.md, LOG.md, state/approvals.json, reports/P4.S4-run-20270101-162334.md, traces/run-20270101-162334.jsonl
+- Test run: full build before approval, 835 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: none. One commit for the Stage.

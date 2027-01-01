@@ -82,4 +82,28 @@ public final class Catalog {
         }
         tables.remove(name);
     }
+
+    /**
+     * Appends a column at the end of a table. Rows stored before the change read NULL in the new
+     * column (the padding is done when rows are read), so a column that may not be NULL is refused.
+     * Everything is checked before anything changes; the table keeps its place in the creation order.
+     *
+     * @param table the table name
+     * @param column the new column
+     * @throws IllegalArgumentException if the column is null, may not be NULL, or its name is already used
+     * @throws NoSuchTableException if there is no such table (also for null)
+     */
+    public void addColumn(String table, Column column) {
+        if (column == null) {
+            throw new IllegalArgumentException("column must not be null");
+        }
+        TableSchema old = get(table);
+        if (!column.nullable()) {
+            throw new IllegalArgumentException("a column added later must allow NULL: '" + column.name() + "'");
+        }
+        java.util.List<Column> columns = new java.util.ArrayList<>(old.columns());
+        columns.add(column);
+        TableSchema changed = new TableSchema(old.name(), columns, old.indexDefs());
+        tables.put(table, changed);
+    }
 }
