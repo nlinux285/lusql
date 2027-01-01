@@ -1812,3 +1812,128 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-01 13:37 | P3.S8 | harness-agent / strong
+- Action: Gated run STOPPED (STOPPED_BLOCKED). the model says it is blocked: The gate reports 1 failed test out of 730, but the gate output shown to me is cut off before the failing test's name. The HTML report and the test-results folder were overwritten by the Stage-only run in round 1, where all 7 P3S8ReapproveTest cases passed. Guessing test file names in rounds 3 to 5 found nothing. My most likely explanation is that an existing locked test expects the old behaviour, where desk.approve on an already-approved ID fails with 'is already approved' while the desk is waiting. This Stage's goal deliberately replaces that behaviour, so if that is the case the correct step is dispute_test on that file, not a code change. I cannot tell which test failed, so I cannot honestly fix the code or file a dispute. Please give me the name of the failing test, or the '[test] FAILED' lines and the assertion message from the full gate output, so I can either fix the code or dispute the test.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/approval/ApprovalStore.java, harness/src/main/java/com/algebra/lusql/harness/approval/ApprovalDesk.java, harness/src/test/java/com/algebra/lusql/harness/approval/P3S8ReapproveTest.java
+- Test run: red at 'all tests': exit code 1
+  [start cut off]
+  d(Path) PASSED
+  
+  StateRunStoreTest > aStateWithoutAStageComesBackIdentical(Path) PASSED
+  
+  StateRunStoreTest > theFingerprintsAreKeptInSortedOrder() PASSED
+  
+  StateRunStoreTest > anInvalidStateCannotBeCreated() PASSED
+  
+  StateRunStoreTest > saveCreatesMissingFoldersAndLeavesNoTemporaryFile(Path) PASSED
+  
+  StateRunStoreTest > aMissingFileMeansNothingSavedYet(Path) PASSED
+  
+  ToolGatewayToolTest > toolResultShape() PASSED
+  
+  ToolGatewayToolTest > runGradleTestRejectsInjection() PASSED
+  
+  ToolGatewayToolTest > parserAgentWritesParserButNotStorage() PASSED
+  
+  ToolGatewayToolTest > pathGuardRefusesEscapes() PASSED
+  
+  ToolGatewayToolTest > schemaTypes() PASSED
+  
+  ToolGatewayToolTest > invalidArgsMissingExtraOrWrongType() PASSED
+  
+  ToolGatewayToolTest > standardPolicyWriteRules() PASSED
+  
+  ToolGatewayToolTest > readFileInsideProject() PASSED
+  
+  ToolGatewayToolTest > unknownToolComesFirst() PASSED
+  
+  ToolGatewayToolTest > pathGuardResolvesInsideRoot() PASSED
+  
+  ToolGatewayToolTest > docsAgentWritesDocsButNotSrc() PASSED
+  
+  ToolGatewayToolTest > onlyTheFourStandardToolsAreRegistered() PASSED
+  
+  ToolGatewayToolTest > deniedBeforeArgumentCheck() PASSED
+  
+  ToolGatewayToolTest > failingProcessIsNotOk() PASSED
+  
+  ToolGatewayToolTest > runGradleTestRunsOnlyTheGradleCommandWithFilter() PASSED
+  
+  ToolGatewayToolTest > toolExceptionsAndNullResultsBecomeFailed() PASSED
+  
+  ToolGatewayToolTest > runScriptRunsOnlyAllowedScripts() PASSED
+  
+  TraceWriterReaderTest > twoRootsAreRefused() PASSED
+  
+  TraceWriterReaderTest > aCycleIsRefused() PASSED
+  
+  TraceWriterReaderTest > aDisabledWriterRecordsNothingAndNeverFails() PASSED
+  
+  TraceWriterReaderTest > tokensAndCostRollUpToTheRoot() PASSED
+  
+  TraceWriterReaderTest > aDuplicateIdIsRefused() PASSED
+  
+  TraceWriterReaderTest > aTraceHasExactlyOneRoot() PASSED
+  
+  TraceWriterReaderTest > twoRunsInOneFileAreRefused() PASSED
+  
+  TraceWriterReaderTest > aSpanCannotBeClosedTwice() PASSED
+  
+  TraceWriterReaderTest > childrenPointAtTheirParentAndFormOneTree() PASSED
+  
+  TraceWriterReaderTest > noRootIsRefused() PASSED
+  
+  TraceWriterReaderTest > aProperTreeIsAccepted() PASSED
+  
+  TraceWriterReaderTest > anEmptyTraceIsRefused() PASSED
+  
+  TraceWriterReaderTest > spanDurationComesFromTheClock() PASSED
+  
+  TraceWriterReaderTest > badLinesAreRefusedWithTheLineNumber() PASSED
+  
+  TraceWriterReaderTest > linesAreAppendedNeverRewritten() PASSED
+  
+  TraceWriterReaderTest > aParentThatDoesNotExistIsRefused() PASSED
+  
+  TraceWriterReaderTest > longResultsAreShortenedAndNewlinesFlattened() PASSED
+  
+  > Task :harness:test FAILED
+  6 actionable tasks: 1 executed, 5 up-to-date
+  
+  
+  730 tests completed, 1 failed
+  
+  FAILURE: Build failed with an exception.
+  
+  * What went wrong:
+  Execution failed for task ':harness:test'.
+  > There were failing tests. See the report at: file:///C:/Users/ninaf/Desktop/AAIA/harness/build/reports/tests/test/index.html
+  
+  * Try:
+  > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+  
+  BUILD FAILED in 3m 44s
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT done. The human must decide how to continue.
+
+### 2027-01-01 13:37 | P3.S8 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-132822.jsonl, Stage report reports/P3.S8-run-20270101-132822.md. Totals from the trace: 165411 tokens, $1.1351.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S8 (red run 1) | harness-agent (strong writer)
+- Action: harness run run-20270101-132822 ended STOPPED_BLOCKED (cost $1.14, 530 s). The writer used the new blocked action (P3.S6) correctly: the full test set showed 1 failed test. I found it: existing GateApprovalDeskTest.aStageCannotBeApprovedTwice expects a Stage approved twice to be refused, which contradicts contract edit (4) that allowed re-approval of any ID.
+- Files changed: none committed; uncommitted leftovers of the red run: ApprovalDesk.java, ApprovalStore.java, P3S8ReapproveTest.java; evidence kept: reports/P3.S8-run-20270101-132822.md, traces/run-20270101-132822.jsonl
+- Test run: .\gradlew.bat :harness:cleanTest :harness:test - 730 tests, 1 failed (the test above)
+- Attempts: 1
+- Decisions or deviations: the existing test is not touched. Proposed contract fix (waiting for user approval): re-approval only for Phase IDs, Stages stay approve-once (an approved Stage is never run again anyway). The red run's three leftover files must be reset before the rerun (needs user approval).
+
+### 2027-01-01 | P3.S8 (contract fix and reset) | claude-code
+- Action: user approved. Reset the 3 leftover files of the red run (git checkout of ApprovalDesk.java and ApprovalStore.java, deleted P3S8ReapproveTest.java). Corrected contract: re-approval for Phase IDs only; a Stage stays approve-once. Trace and report of the red run are kept and committed.
+- Files changed: contracts/P3.S8.json, LOG.md, reports/P3.S8-run-20270101-132822.md, traces/run-20270101-132822.jsonl
+- Test run: contract check (StateContractFiles, StatePlanFile) - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: none.
