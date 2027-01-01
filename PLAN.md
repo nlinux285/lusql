@@ -876,9 +876,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S4.T1 | Check the `run_test` action with the policy (kind RUN_TEST) and refuse it if the policy says no | `harness/runtime/` | todo |
-| P3.S4.T2 | The test command is taken only from the contract; add a record of it in the trace | `harness/runtime/`, `harness/gate/` | todo |
-| P3.S4.T3 | Tests: a run_test with another command is refused; the normal run still works | — | todo |
+| P3.S4.T1 | Check the `run_test` action with the policy (kind RUN_TEST) and refuse it if the policy says no | `harness/runtime/` | done |
+| P3.S4.T2 | The test command is taken only from the contract; add a record of it in the trace | `harness/runtime/`, `harness/gate/` | done |
+| P3.S4.T3 | Tests: a run_test with another command is refused; the normal run still works | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S4*"`. Expected: all green.
 **Out of scope:** human prompts during a run; other tools.

@@ -19,6 +19,13 @@ public interface FileAccess {
     boolean exists(String path) throws IOException;
 
     /**
+     * Called before every run_test. An implementation that checks a policy throws an ActionException to refuse.
+     * The default allows everything.
+     */
+    default void checkRunTest(String command) throws IOException {
+    }
+
+    /**
      * Replaces one exact piece of text in an existing file and returns a short confirmation, or a text
      * starting with "error:" for a normal problem. Not every implementation supports it.
      */

@@ -173,7 +173,9 @@ public final class AgentLoop {
     }
 
     private String runTest(StageContract contract, LoopLimits limits) throws IOException {
-        TestRunner.TestResult result = tests.run(contract.testCommand(), limits.testTimeout());
+        String command = contract.testCommand();
+        files.checkRunTest(command);
+        TestRunner.TestResult result = tests.run(command, limits.testTimeout());
         String output = result.output();
         if (output.length() > TEST_OUTPUT_TAIL_CHARS) {
             output = "[start cut off]\n" + output.substring(output.length() - TEST_OUTPUT_TAIL_CHARS);
@@ -181,7 +183,7 @@ public final class AgentLoop {
         String head = result.timedOut()
                 ? "the test command timed out after " + limits.testTimeout().toSeconds() + " seconds"
                 : "test " + (result.passed() ? "PASSED" : "FAILED") + " (exit code " + result.exitCode() + ")";
-        return head + "\n" + output;
+        return head + "\n" + output + "\ncommand run: " + command;
     }
 
     private long took(Instant roundStart) {

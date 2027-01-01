@@ -144,7 +144,7 @@ public final class BoundedFix {
 
             // 1. Write phase (not an attempt).
             current = trace.open(top, "write_phase", c.agent(), c.model().label());
-            writeResult = new AgentLoop(model, gatewayFiles, shell, filesExist, clock).run(c, capped(), WRITE_NOTE);
+            writeResult = new AgentLoop(model, gatewayFiles, new FixedCommandRunner(shell, c.testCommand()), filesExist, clock).run(c, capped(), WRITE_NOTE);
             traceSteps(current, writeResult);
             written.addAll(writeResult.filesWritten());
             if (writeResult.outcome() == RunOutcome.TEST_DISPUTE) {
@@ -184,7 +184,7 @@ public final class BoundedFix {
                     }
                     guard.verify();
                     current = trace.open(top, "attempt", c.agent(), c.model().label());
-                    LoopResult fix = new AgentLoop(model, gatewayFiles, new LockedTestRunner(shell, guard), filesExist, clock)
+                    LoopResult fix = new AgentLoop(model, gatewayFiles, new LockedTestRunner(new FixedCommandRunner(shell, c.testCommand()), guard), filesExist, clock)
                             .run(c, capped(), fixNote(k));
                     traceSteps(current, fix);
                     written.addAll(fix.filesWritten());

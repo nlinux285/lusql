@@ -1644,3 +1644,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: found that the model already cannot choose the command (RunTest has no fields, unknown fields are rejected); the Stage adds the policy check, a second lock on the command and the trace record. The policy still answers AUTO for RUN_TEST, so the visible effect in real runs is the command lock and the trace line.
+
+### 2027-01-01 12:09 | P3.S4 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All specified changes are present: FixedCommandRunner refuses non-approved commands with a FATAL_FAILURE stop, FileAccess gets the default checkRunTest, GatewayFiles checks RUN_TEST against the policy, AgentLoop calls it before each run and appends 'command run: <command>', and BoundedFix wraps only the loop runners (the green gate keeps the plain shell). The new tests cover every listed case with real assertions, and the gate was green.
+- Files changed: harness/src/main/java/com/algebra/lusql/harness/runtime/AgentLoop.java, harness/src/main/java/com/algebra/lusql/harness/runtime/FileAccess.java, harness/src/main/java/com/algebra/lusql/harness/gate/FixedCommandRunner.java, harness/src/main/java/com/algebra/lusql/harness/connect/GatewayFiles.java, harness/src/test/java/com/algebra/lusql/harness/runtime/P3S4PolicyTest.java, harness/src/main/java/com/algebra/lusql/harness/gate/BoundedFix.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S4).
+
+### 2027-01-01 12:09 | P3.S4 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-120147.jsonl, Stage report reports/P3.S4-run-20270101-120147.md. Totals from the trace: 136437 tokens, $0.8812.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S4 | harness-agent (strong) + reviewer (mid)
+- Action: harness run run-20270101-120147: writer added FixedCommandRunner, FileAccess.checkRunTest (default allow), the GatewayFiles override that asks the policy with kind RUN_TEST, two AgentLoop edits (check before every run_test; observation ends with 'command run: <command>') and two BoundedFix edits (FixedCommandRunner around the runner of the agent loop), plus P3S4PolicyTest; gate green first try (no fix attempt); reviewer yes. Claude Code read the full diff of the four edited files and the new class (exactly the six contracted changes) and ran the full build: 740 tests, 0 failed, 0 skipped.
+- Files changed: gate/FixedCommandRunner.java, runtime/FileAccess.java, connect/GatewayFiles.java, runtime/AgentLoop.java, gate/BoundedFix.java, P3S4PolicyTest.java, PLAN.md (T1-T3 done), traces/run-20270101-120147.jsonl, reports/P3.S4-run-20270101-120147.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon - BUILD SUCCESSFUL, 740 tests
+- Attempts: 0 fix attempts (1 run, about 0.88 USD, 433 s)
+- Decisions or deviations: none. installDist must be rebuilt after approval so the installed harness has the command lock.
+
+### 2027-01-01 13:12 | P3.S4 | human (via harness)
+- Action: Approved P3.S4.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S4 with --approve.
+
+### 2027-01-01 | P3.S4 (approval and commit) | claude-code
+- Action: user approved P3.S4; approved via the harness desk; rebuilt the installed harness (installDist) so real runs use the command lock; code, test, trace, report, PLAN, LOG and approvals committed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none (commit step)
+- Attempts: 1
+- Decisions or deviations: none

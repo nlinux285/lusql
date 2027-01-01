@@ -130,6 +130,14 @@ public final class GatewayFiles implements FileAccess {
     }
 
     @Override
+    public void checkRunTest(String command) throws IOException {
+        var decision = flow.decide(new ProposedAction(ProposedAction.Kind.RUN_TEST, null));
+        if (!decision.allowed()) {
+            throw new ActionException("the policy refuses to run the tests: " + decision.reason());
+        }
+    }
+
+    @Override
     public String edit(String path, String oldText, String newText) throws IOException {
         checkPlainPath(path);
         var decision = flow.decide(new ProposedAction(ProposedAction.Kind.WRITE_FILE, path));
