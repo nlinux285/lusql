@@ -1686,3 +1686,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: the kill in the tight-loop case lands at a random moment; the assertions hold for any moment. A stale checkpoint is only reported (STALE with a message), not enforced.
+
+### 2027-01-01 12:24 | P3.S5 | harness-agent / strong
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: Both new test-source files implement the requested modes and all six tests (a)-(f) with real child processes, destroyForcibly kills, disk checks and planner assertions. Nothing is weakened or disabled, no production code is touched, and the gate was green.
+- Files changed: harness/src/test/java/com/algebra/lusql/harness/memory/P3S5KillHelper.java, harness/src/test/java/com/algebra/lusql/harness/memory/P3S5KillResumeTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P3.S5).
+
+### 2027-01-01 12:24 | P3.S5 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-121653.jsonl, Stage report reports/P3.S5-run-20270101-121653.md. Totals from the trace: 57031 tokens, $0.4734.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P3.S5 | harness-agent (strong) + reviewer (mid)
+- Action: harness run run-20270101-121653: writer produced two test-source files only: P3S5KillHelper (a real child program with modes slow, tight and finish) and P3S5KillResumeTest (6 tests: kill after the second save, a second real process finishes the work, fresh start, stale checkpoint messages, kill while saving as fast as possible 3 times, broken file gives CONFLICT); gate green first try (no fix attempt); reviewer yes. Claude Code read both files and ran the full build: 746 tests, 0 failed, 0 skipped; then ran the P3S5 tests 3 more times to check for flakiness: all 6 passed each time.
+- Files changed: memory/P3S5KillHelper.java and memory/P3S5KillResumeTest.java (test sources), PLAN.md (T1-T3 done), traces/run-20270101-121653.jsonl, reports/P3.S5-run-20270101-121653.md
+- Test run: .\gradlew.bat cleanTest build --no-daemon - BUILD SUCCESSFUL, 746 tests
+- Attempts: 0 fix attempts (1 run, about 0.47 USD, 475 s)
+- Decisions or deviations: none. No production code changed; installDist does not need a rebuild.
+
+### 2027-01-01 13:30 | P3.S5 | human (via harness)
+- Action: Approved P3.S5.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P3.S5 with --approve.
+
+### 2027-01-01 | P3.S5 (approval and commit) | claude-code
+- Action: user approved P3.S5; approved via the harness desk; test helper, test, trace, report, PLAN, LOG and approvals committed. No production code changed, so installDist was not rebuilt.
+- Files changed: state/approvals.json, LOG.md
+- Test run: none (commit step)
+- Attempts: 1
+- Decisions or deviations: none

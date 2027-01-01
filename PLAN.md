@@ -891,9 +891,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P3.S5.T1 | A small helper program (test sources) that saves checkpoints T1..T4 slowly | `harness/src/test/` | todo |
-| P3.S5.T2 | A test that starts it as a child process, kills it mid-way, then resumes with the planner | `harness/memory/` | todo |
-| P3.S5.T3 | A stale checkpoint after a killed run is refused with a message | — | todo |
+| P3.S5.T1 | A small helper program (test sources) that saves checkpoints T1..T4 slowly | `harness/src/test/` | done |
+| P3.S5.T2 | A test that starts it as a child process, kills it mid-way, then resumes with the planner | `harness/memory/` | done |
+| P3.S5.T3 | A stale checkpoint after a killed run is refused with a message | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :harness:test --tests "*P3S5*"`. Expected: all green; the child process really ends by being killed.
 **Out of scope:** resuming a killed model call; blocking a run on a stale checkpoint (a stale checkpoint is ignored and the run starts fresh, because nothing is skipped yet).
