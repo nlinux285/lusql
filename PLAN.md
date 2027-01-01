@@ -1018,11 +1018,11 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P4.S2.T1 | Records + defensive copy of column list | — | todo |
-| P4.S2.T2 | `indexOf` throws `NoSuchColumnException` | — | todo |
-| P4.S2.T3 | Reject duplicate column names and empty column list | — | todo |
-| P4.S2.T4 | `IndexDef(name, column, kind)` placeholder record (used in P9) | — | todo |
-| P4.S2.T5 | Tests | JUnit | todo |
+| P4.S2.T1 | Records + defensive copy of column list | — | done |
+| P4.S2.T2 | `indexOf` throws `NoSuchColumnException` | — | done |
+| P4.S2.T3 | Reject duplicate column names and empty column list | — | done |
+| P4.S2.T4 | `IndexDef(name, column, kind)` placeholder record (used in P9) | — | done |
+| P4.S2.T5 | Tests | JUnit | done |
 
 **How to test this Stage:** `.\gradlew.bat :test --tests "*TableSchemaTest"` → order kept, duplicates rejected, unknown column rejected.
 **Out of scope:** Catalog map, ALTER.

@@ -2220,3 +2220,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* --tests *StatePlanFile* --tests *P3S12* - BUILD SUCCESSFUL
 - Attempts: 1
 - Decisions or deviations: case-sensitive column names (decided with the user).
+
+### 2027-01-01 15:47 | P4.S2 | storage-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All four main files match the specified interface, messages and check order exactly (including List.copyOf, null indexDefs handling, and case-sensitive indexOf), and the test covers every case (a)-(j) with real assertions; nothing out of scope was touched and the gate was green.
+- Files changed: src/main/java/com/algebra/lusql/catalog/Column.java, src/main/java/com/algebra/lusql/catalog/NoSuchColumnException.java, src/main/java/com/algebra/lusql/catalog/IndexDef.java, src/test/java/com/algebra/lusql/catalog/TableSchemaTest.java, src/main/java/com/algebra/lusql/catalog/TableSchema.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P4.S2).
+
+### 2027-01-01 15:47 | P4.S2 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270101-154017.jsonl, Stage report reports/P4.S2-run-20270101-154017.md. Totals from the trace: 64748 tokens, $0.2199.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-01 | P4.S2 | storage-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: harness run run-20270101-154017 finished GREEN on the first try. Immutable Column and TableSchema records, IndexDef placeholder, NoSuchColumnException, indexOf (case-sensitive), input checks and defensive list copies.
+- Files changed: src/main/java/com/algebra/lusql/catalog/{Column,IndexDef,NoSuchColumnException,TableSchema}.java, src/test/java/com/algebra/lusql/catalog/TableSchemaTest.java, PLAN.md (T1 to T5 done), reports/P4.S2-run-20270101-154017.md, traces/run-20270101-154017.jsonl
+- Test run: .\gradlew.bat cleanTest build --no-daemon - 811 tests, 0 failed, 0 skipped (TableSchemaTest 10)
+- Attempts: 1 (cost $0.22, 462 s, reviewer: yes)
+- Decisions or deviations: none. Waiting for user approval.
+
+### 2027-01-01 17:01 | P4.S2 | human (via harness)
+- Action: Approved P4.S2.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P4.S2 with --approve.
+
+### 2027-01-01 | P4.S2 (approval and commit) | claude-code
+- Action: user approved P4.S2; ran harness --approve P4.S2; committed and pushed code, trace, report. No harness code changed.
+- Files changed: state/approvals.json, LOG.md
+- Test run: harness --approve P4.S2 - approved
+- Attempts: 1
+- Decisions or deviations: none.
