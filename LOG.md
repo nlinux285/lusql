@@ -1679,3 +1679,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (commit step)
 - Attempts: 1
 - Decisions or deviations: none
+
+### 2027-01-01 | P3.S5 (contract) | claude-code
+- Action: user approved the P3.S5 contract (real kill-and-resume test: a helper program P3S5KillHelper started as a real child process and killed with destroyForcibly while saving checkpoints; the test checks the files, the resume planner and a second real process that finishes the work; test sources only, no production change).
+- Files changed: contracts/P3.S5.json, LOG.md
+- Test run: .\gradlew.bat :harness:test --tests *StateContractFiles* - BUILD SUCCESSFUL
+- Attempts: 1
+- Decisions or deviations: the kill in the tight-loop case lands at a random moment; the assertions hold for any moment. A stale checkpoint is only reported (STALE with a message), not enforced.
