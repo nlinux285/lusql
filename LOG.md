@@ -2521,3 +2521,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none (text change)
 - Attempts: 1
 - Decisions or deviations: P6.S3 is planned as strong in PLAN.md; by the user's rule it starts on mid.
+
+### 2027-01-02 | P6.S1 contract | orchestrator
+- Action: user approved the P6.S1 contract (parser-agent, mid tier: TokenType, Token, SqlSyntaxException, Lexer with 30 reserved words, LexerTest). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P6.S1.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
+- Attempts: 0
+- Decisions or deviations: positions are 1-based; negative numbers are part of the number token; reserved words include later-Phase words (JOIN, INNER, ON, INDEX, USING, AS); type names are identifiers; no != operator.
