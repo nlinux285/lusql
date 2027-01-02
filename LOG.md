@@ -2528,3 +2528,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
 - Attempts: 0
 - Decisions or deviations: positions are 1-based; negative numbers are part of the number token; reserved words include later-Phase words (JOIN, INNER, ON, INDEX, USING, AS); type names are identifiers; no != operator.
+
+### 2027-01-02 00:10 | P6.S1 | parser-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: All five files match the dictated interface: enum order, record validation order, exception message format, and the lexer rules for positions, keywords, integers, strings, operators and unexpected characters. LexerTest covers cases (a) to (u) with real assertions, none weakened or disabled, and only the five required files were written; the extra private positions() helper is harmless.
+- Files changed: src/main/java/com/algebra/lusql/lexer/Lexer.java, src/main/java/com/algebra/lusql/lexer/SqlSyntaxException.java, src/main/java/com/algebra/lusql/lexer/TokenType.java, src/test/java/com/algebra/lusql/lexer/LexerTest.java, src/main/java/com/algebra/lusql/lexer/Token.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P6.S1).
+
+### 2027-01-02 00:10 | P6.S1 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270102-000338.jsonl, Stage report reports/P6.S1-run-20270102-000338.md. Totals from the trace: 85351 tokens, $0.3293.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-02 | P6.S1 | parser-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: the harness ran P6.S1 (run-20270102-000338): TokenType, Token, SqlSyntaxException, Lexer (30 reserved words, 1-based positions) and LexerTest. Gate green on the first try, reviewer said yes. I read Lexer, Token and SqlSyntaxException: they match the contract.
+- Files changed: src/main/java/com/algebra/lusql/lexer/Lexer.java, Token.java, TokenType.java, SqlSyntaxException.java, src/test/java/com/algebra/lusql/lexer/LexerTest.java, PLAN.md, reports/P6.S1-run-20270102-000338.md, traces/run-20270102-000338.jsonl, LOG.md
+- Test run: gradlew cleanTest build -> 899 tests, 0 failed, 0 skipped (878 before plus 21 new)
+- Attempts: 1
+- Decisions or deviations: none in the run. Noticed while reading: Lexer uses word.toUpperCase() without a locale; on a computer with Turkish language settings a lower-case i would not upper-case to I, so some keywords (for example insert) would not be recognized. Contract did not ask for Locale.ROOT. Reported to the user as a known limit, not fixed. Cost 0.3293 USD, 424 s. Waiting for user approval.
+
+### 2027-01-02 01:20 | P6.S1 | human (via harness)
+- Action: Approved P6.S1.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P6.S1 with --approve.
+
+### 2027-01-02 | P6.S1 approval and commit | orchestrator
+- Action: user approved P6.S1. Approved in the harness desk (--approve P6.S1). One commit for the Stage.
+- Files changed: lexer/Lexer.java, Token.java, TokenType.java, SqlSyntaxException.java, LexerTest.java, PLAN.md, LOG.md, state/approvals.json, reports/P6.S1-run-20270102-000338.md, traces/run-20270102-000338.jsonl
+- Test run: full build before approval, 899 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: the Turkish-locale toUpperCase risk is kept as a known limit (not fixed).

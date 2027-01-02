@@ -1165,10 +1165,10 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P6.S1.T1 | Token types + reserved-word list (documented) | — | todo |
-| P6.S1.T2 | Scanner with position tracking | — | todo |
-| P6.S1.T3 | Errors: unterminated string, unknown character | — | todo |
-| P6.S1.T4 | Tests incl. `order`-style identifier vs keyword | JUnit | todo |
+| P6.S1.T1 | Token types + reserved-word list (documented) | — | done |
+| P6.S1.T2 | Scanner with position tracking | — | done |
+| P6.S1.T3 | Errors: unterminated string, unknown character | — | done |
+| P6.S1.T4 | Tests incl. `order`-style identifier vs keyword | JUnit | done |
 
 **How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*LexerTest" --no-daemon` → pass.
 **Out of scope:** grammar.
