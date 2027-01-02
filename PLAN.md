@@ -1139,7 +1139,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **Goal:** Hand-written tokenizer + recursive-descent parser for DDL, DML and single-table SELECT with clear errors; grammar documented.
 
-**Phase test:** `.\gradlew.bat test --tests "com.algebra.lusql.lexer.*" --tests "com.algebra.lusql.parser.*"` → pass; malformed inputs give errors with position.
+**Phase test:** `.\gradlew.bat :cleanTest :test --tests "com.algebra.lusql.lexer.*" --tests "com.algebra.lusql.parser.*" --no-daemon` → pass; malformed inputs give errors with position.
 
 **Resources:**
 | Resource | Type | Used for |
@@ -1170,7 +1170,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P6.S1.T3 | Errors: unterminated string, unknown character | — | todo |
 | P6.S1.T4 | Tests incl. `order`-style identifier vs keyword | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*LexerTest"` → pass.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*LexerTest" --no-daemon` → pass.
 **Out of scope:** grammar.
 
 ### Stage P6.S2: AST
@@ -1184,7 +1184,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P6.S2.T1 | Statement records: CreateTable, DropTable, AlterAddColumn, Insert, Update, Delete, Select | — | todo |
 | P6.S2.T2 | Expression records; exhaustive `switch` compile test | — | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*AstTest"` → pass; compiles with exhaustive switch.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*AstTest" --no-daemon` → pass; compiles with exhaustive switch.
 **Out of scope:** parsing.
 
 ### Stage P6.S3: Expression parser
@@ -1199,7 +1199,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P6.S3.T2 | Tests: `a OR b AND c` = `a OR (b AND c)`; parentheses; left associativity | JUnit | todo |
 | P6.S3.T3 | Errors for dangling operators with position | — | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*ExpressionParserTest"` → pass.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*ExpressionParserTest" --no-daemon` → pass.
 **Out of scope:** statements.
 
 ### Stage P6.S4: Statement rules: DDL
@@ -1214,7 +1214,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P6.S4.T2 | Malformed DDL tests (unknown type `FOO`, missing parenthesis, missing name) with positions | JUnit | todo |
 | P6.S4.T3 | Parser does **no** catalog lookups | — | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*DdlParserTest"` → one test per statement + malformed cases pass.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*DdlParserTest" --no-daemon` → one test per statement + malformed cases pass.
 **Out of scope:** row commands and SELECT (P6.S6), joins (P8), `CREATE INDEX` (P9).
 
 ### Stage P6.S6: Statement rules: DML and SELECT
@@ -1229,7 +1229,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P6.S6.T2 | `SELECT * \| cols FROM t [WHERE]` | — | todo |
 | P6.S6.T3 | Malformed-input tests (`SELET`, missing `FROM`) | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*DmlParserTest"` → pass; `SELECT foo FROM bar` parses.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*DmlParserTest" --no-daemon` → pass; `SELECT foo FROM bar` parses.
 **Out of scope:** joins (P8), DDL (P6.S4).
 ### Stage P6.S5: Grammar doc
 **In plain words.** A reference page listing exactly what lusql understands and what it does not. Each line on the page must have a passing test behind it, so the page cannot lie.
@@ -1242,7 +1242,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P6.S5.T1 | Write grammar (EBNF-style) + reserved words + escape rule | docs | todo |
 | P6.S5.T2 | Cross-check: each documented form has a passing parser test | tests | todo |
 
-**How to test this Stage:** Reviewer-agent checks each grammar line against a test name; `.\gradlew.bat test` green.
+**How to test this Stage:** Reviewer-agent checks each grammar line against a test name; `.\gradlew.bat cleanTest build --no-daemon` green.
 **Out of scope:** code changes.
 
 ---

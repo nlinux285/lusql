@@ -2514,3 +2514,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (storage tests 43 passed, full build 878 passed, 0 failed)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P6 Stage list confirmed | orchestrator
+- Action: user confirmed the Phase 6 Stage list (P6.S1, S2, S3, S4, S6, S5 in that order, no new Stages), with P6.S3 starting on mid (strong only if a run fails) and P6.S5 on the light tier with docs-agent. PLAN.md test commands of Phase 6 changed to root-project tasks (:cleanTest :test --tests ... --no-daemon; P6.S5 uses cleanTest build).
+- Files changed: PLAN.md, LOG.md
+- Test run: none (text change)
+- Attempts: 1
+- Decisions or deviations: P6.S3 is planned as strong in PLAN.md; by the user's rule it starts on mid.
