@@ -2654,3 +2654,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12); the 3 edit anchors were checked to occur exactly once in Parser.java
 - Attempts: 0
 - Decisions or deviations: edits instead of a rewrite; messages for CREATE users and DROP users are not asserted (Phase 9 adds INDEX forms); no test feeds SELECT/INSERT/UPDATE/DELETE to the parser; the fallback message unknown statement 'X' must stay in P6.S6; COLUMN is required in ALTER; only NOT NULL as column constraint; one statement per text in Parser.statement.
+
+### 2027-01-02 01:24 | P6.S4 | parser-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: Parser.java has the three specified edits in the right order and the DDL methods match the spec. DdlParserTest covers every listed case (a-n) with exact messages and positions, nothing is weakened or disabled, no out-of-scope files are touched, and the gate was green.
+- Files changed: src/main/java/com/algebra/lusql/parser/Parser.java, src/test/java/com/algebra/lusql/parser/DdlParserTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P6.S4).
+
+### 2027-01-02 01:24 | P6.S4 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270102-011726.jsonl, Stage report reports/P6.S4-run-20270102-011726.md. Totals from the trace: 78645 tokens, $0.2890.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-02 | P6.S4 | parser-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: the harness ran P6.S4 (run-20270102-011726): DDL statement rules (CREATE TABLE, DROP TABLE [IF EXISTS], ALTER TABLE ADD COLUMN) added to Parser.java with 3 edits, plus DdlParserTest. Gate green on the first try, reviewer said yes. I read the diff: only additions (imports, Javadoc sentence, new methods before current()); existing expression code untouched; Locale.ROOT used for type names.
+- Files changed: src/main/java/com/algebra/lusql/parser/Parser.java, src/test/java/com/algebra/lusql/parser/DdlParserTest.java, PLAN.md, reports/P6.S4-run-20270102-011726.md, traces/run-20270102-011726.jsonl, LOG.md
+- Test run: gradlew cleanTest build -> 944 tests, 0 failed, 0 skipped (929 before plus 15 new); ExpressionParserTest still 14
+- Attempts: 1
+- Decisions or deviations: none. Note for P6.S6: keep the fallback message unknown statement 'X'; do not change the messages asserted in DdlParserTest. Cost 0.2890 USD, 397 s. Waiting for user approval.
+
+### 2027-01-02 02:28 | P6.S4 | human (via harness)
+- Action: Approved P6.S4.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P6.S4 with --approve.
+
+### 2027-01-02 | P6.S4 approval and commit | orchestrator
+- Action: user approved P6.S4. Approved in the harness desk (--approve P6.S4). One commit for the Stage.
+- Files changed: parser/Parser.java, DdlParserTest.java, PLAN.md, LOG.md, state/approvals.json, reports/P6.S4-run-20270102-011726.md, traces/run-20270102-011726.jsonl
+- Test run: full build before approval, 944 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: none.

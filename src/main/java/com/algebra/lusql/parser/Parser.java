@@ -5,11 +5,16 @@ import com.algebra.lusql.lexer.SqlSyntaxException;
 import com.algebra.lusql.lexer.Token;
 import com.algebra.lusql.lexer.TokenType;
 
+import com.algebra.lusql.catalog.Column;
+import com.algebra.lusql.catalog.Type;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * A recursive descent parser for the tokens of LUSQL.
- * This version knows only the expression rules. The order of operations is:
+ * This version knows the expression rules and the DDL statement rules. The order of operations is:
  * comparisons and IS NULL bind tightest, then AND, then OR.
  */
 public final class Parser {
@@ -61,6 +66,135 @@ public final class Parser {
      */
     public Expr parseExpression() {
         return parseOr();
+    }
+
+    /** Parses one statement starting at the current token; does not consume a semicolon. */
+    public Statement parseStatement() {
+        Token t = current();
+        if (t.type() == TokenType.KEYWORD) {
+            switch (t.text()) {
+                case "CREATE":
+                    return parseCreateTable();
+                case "DROP":
+                    return parseDropTable();
+                case "ALTER":
+                    return parseAlterTable();
+                default:
+                    break;
+            }
+        }
+        if (t.type() == TokenType.EOF) {
+            throw unexpected(t);
+        }
+        throw new SqlSyntaxException("unknown statement '" + t.text() + "'", t.position());
+    }
+
+    /** Parses one statement from text, allowing one optional trailing semicolon. */
+    public static Statement statement(String sql) {
+        Parser parser = new Parser(Lexer.tokenize(sql));
+        Statement result = parser.parseStatement();
+        if (parser.current().type() == TokenType.SEMICOLON) {
+            parser.advance();
+        }
+        if (parser.current().type() != TokenType.EOF) {
+            throw parser.unexpected(parser.current());
+        }
+        return result;
+    }
+
+    private Statement parseCreateTable() {
+        advance();
+        expectKeyword("TABLE");
+        String name = expectIdentifier();
+        if (current().type() != TokenType.LPAREN) {
+            throw failure("'('");
+        }
+        advance();
+        List<Column> columns = new ArrayList<>();
+        while (true) {
+            columns.add(parseColumnDef());
+            if (current().type() == TokenType.COMMA) {
+                advance();
+            } else if (current().type() == TokenType.RPAREN) {
+                advance();
+                break;
+            } else {
+                throw failure("',' or ')'");
+            }
+        }
+        return new Statement.CreateTable(name, columns);
+    }
+
+    private Statement parseDropTable() {
+        advance();
+        expectKeyword("TABLE");
+        boolean ifExists = false;
+        if (isKeyword("IF")) {
+            advance();
+            expectKeyword("EXISTS");
+            ifExists = true;
+        }
+        String name = expectIdentifier();
+        return new Statement.DropTable(name, ifExists);
+    }
+
+    private Statement parseAlterTable() {
+        advance();
+        expectKeyword("TABLE");
+        String table = expectIdentifier();
+        expectKeyword("ADD");
+        expectKeyword("COLUMN");
+        Column column = parseColumnDef();
+        return new Statement.AlterAddColumn(table, column);
+    }
+
+    private Column parseColumnDef() {
+        String name = expectIdentifier();
+        Token typeToken = current();
+        if (typeToken.type() != TokenType.IDENTIFIER) {
+            throw unexpected(typeToken);
+        }
+        Type type;
+        try {
+            type = Type.valueOf(typeToken.text().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new SqlSyntaxException("unknown type '" + typeToken.text() + "'", typeToken.position());
+        }
+        advance();
+        boolean nullable = true;
+        if (isKeyword("NOT")) {
+            advance();
+            if (current().type() != TokenType.NULL) {
+                throw failure("NULL");
+            }
+            advance();
+            nullable = false;
+        }
+        return new Column(name, type, nullable);
+    }
+
+    private void expectKeyword(String word) {
+        if (isKeyword(word)) {
+            advance();
+            return;
+        }
+        throw failure(word);
+    }
+
+    private String expectIdentifier() {
+        Token t = current();
+        if (t.type() != TokenType.IDENTIFIER) {
+            throw unexpected(t);
+        }
+        advance();
+        return t.text();
+    }
+
+    private SqlSyntaxException failure(String expected) {
+        if (current().type() == TokenType.EOF) {
+            return unexpected(current());
+        }
+        return new SqlSyntaxException("expected " + expected, current().position());
     }
 
     private Token current() {

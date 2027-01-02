@@ -1210,9 +1210,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P6.S4.T1 | `CREATE TABLE`, `DROP TABLE [IF EXISTS]`, `ALTER TABLE ADD COLUMN` | — | todo |
-| P6.S4.T2 | Malformed DDL tests (unknown type `FOO`, missing parenthesis, missing name) with positions | JUnit | todo |
-| P6.S4.T3 | Parser does **no** catalog lookups | — | todo |
+| P6.S4.T1 | `CREATE TABLE`, `DROP TABLE [IF EXISTS]`, `ALTER TABLE ADD COLUMN` | — | done |
+| P6.S4.T2 | Malformed DDL tests (unknown type `FOO`, missing parenthesis, missing name) with positions | JUnit | done |
+| P6.S4.T3 | Parser does **no** catalog lookups | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*DdlParserTest" --no-daemon` → one test per statement + malformed cases pass.
 **Out of scope:** row commands and SELECT (P6.S6), joins (P8), `CREATE INDEX` (P9).
