@@ -1239,8 +1239,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P6.S5.T1 | Write grammar (EBNF-style) + reserved words + escape rule | docs | todo |
-| P6.S5.T2 | Cross-check: each documented form has a passing parser test | tests | todo |
+| P6.S5.T1 | Write grammar (EBNF-style) + reserved words + escape rule | docs | done |
+| P6.S5.T2 | Cross-check: each documented form has a passing parser test | tests | done |
 
 **How to test this Stage:** Reviewer-agent checks each grammar line against a test name; `.\gradlew.bat cleanTest build --no-daemon` green.
 **Out of scope:** code changes.

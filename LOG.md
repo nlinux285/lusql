@@ -2738,3 +2738,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
 - Attempts: 0
 - Decisions or deviations: light tier as in the plan (escalate to mid only if the run fails); the Turkish-locale keyword risk and the missing source positions in the AST are written into the doc as known limits; the doc uses no double quotes so the writer's JSON stays valid; no test can check the page itself (the Stage test proves the cited tests pass; the reviewer checks each table row).
+
+### 2027-01-02 01:52 | P6.S5 | docs-agent / light
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: docs/grammar.md has the nine required sections in order, the two grammar blocks match the spec, and the error table and test table use the dictated test names. It is plain ASCII, and only this one file was written. The gate was green. I could not confirm here that every named test method exists, and the document has no '(no test found)' markers, so that rests on the gate and on the author's reads of the four test files.
+- Files changed: docs/grammar.md
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P6.S5).
+
+### 2027-01-02 01:52 | P6.S5 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270102-014550.jsonl, Stage report reports/P6.S5-run-20270102-014550.md. Totals from the trace: 156460 tokens, $0.0783.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-02 | P6.S5 | docs-agent (light writer, Haiku 5.5), reviewer (mid)
+- Action: the harness ran P6.S5 (run-20270102-014550): docs/grammar.md with 9 sections (text rules, 30 reserved words, statement and expression grammar, precedence table, errors table, out of scope with known limits, form-to-test table). Gate green on the first try, reviewer said yes but said it could not confirm the test names. I checked them myself: all 42 distinct Class.method references exist as test methods; the reserved-word list in the doc equals Lexer.RESERVED_WORDS (30 words); the 6 error examples appear in the tests; no non-ASCII characters.
+- Files changed: docs/grammar.md, PLAN.md, reports/P6.S5-run-20270102-014550.md, traces/run-20270102-014550.jsonl, LOG.md
+- Test run: gate ran :cleanTest :test --tests lexer.* parser.* and the full test set (green); no code changed in this Stage, the last full build was 958 tests, 0 failed
+- Attempts: 1
+- Decisions or deviations: none. Light tier was enough. Cost 0.0783 USD, 392 s. Waiting for user approval. Last Stage of Phase 6.
+
+### 2027-01-02 02:56 | P6.S5 | human (via harness)
+- Action: Approved P6.S5.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P6.S5 with --approve.
+
+### 2027-01-02 | P6.S5 approval and commit | orchestrator
+- Action: user approved P6.S5. Approved in the harness desk (--approve P6.S5). All Stages of Phase 6 are now approved; the Phase 6 report is next.
+- Files changed: docs/grammar.md, PLAN.md, LOG.md, state/approvals.json, reports/P6.S5-run-20270102-014550.md, traces/run-20270102-014550.jsonl
+- Test run: gate green; my script check of the doc (42 test names exist, 30 reserved words identical, 6 error examples in tests)
+- Attempts: 1
+- Decisions or deviations: none.
