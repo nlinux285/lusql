@@ -2647,3 +2647,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: full build before approval, 929 tests, 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P6.S4 contract | orchestrator
+- Action: user approved the P6.S4 contract (parser-agent, mid tier: DDL statement rules added to Parser.java with 3 edit_file edits, DdlParserTest). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P6.S4.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12); the 3 edit anchors were checked to occur exactly once in Parser.java
+- Attempts: 0
+- Decisions or deviations: edits instead of a rewrite; messages for CREATE users and DROP users are not asserted (Phase 9 adds INDEX forms); no test feeds SELECT/INSERT/UPDATE/DELETE to the parser; the fallback message unknown statement 'X' must stay in P6.S6; COLUMN is required in ALTER; only NOT NULL as column constraint; one statement per text in Parser.statement.
