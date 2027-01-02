@@ -2563,3 +2563,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: full build before approval, 899 tests, 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: the Turkish-locale toUpperCase risk is kept as a known limit (not fixed).
+
+### 2027-01-02 | P6.S2 contract | orchestrator
+- Action: user approved the P6.S2 contract (parser-agent, mid tier: sealed Expr and Statement with nested records, AstTest). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P6.S2.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
+- Attempts: 0
+- Decisions or deviations: Select already has TableRef alias and a joins list (empty in Phase 6) so Phase 8 needs no change to existing records; no NOT node (spec has none; adding a kind later would break the exhaustive-switch test); CreateTable reuses catalog.Column; no positions in nodes; where is null when absent.
