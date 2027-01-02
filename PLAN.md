@@ -1181,8 +1181,8 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P6.S2.T1 | Statement records: CreateTable, DropTable, AlterAddColumn, Insert, Update, Delete, Select | — | todo |
-| P6.S2.T2 | Expression records; exhaustive `switch` compile test | — | todo |
+| P6.S2.T1 | Statement records: CreateTable, DropTable, AlterAddColumn, Insert, Update, Delete, Select | — | done |
+| P6.S2.T2 | Expression records; exhaustive `switch` compile test | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*AstTest" --no-daemon` → pass; compiles with exhaustive switch.
 **Out of scope:** parsing.

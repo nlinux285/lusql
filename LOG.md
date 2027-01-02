@@ -2570,3 +2570,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
 - Attempts: 0
 - Decisions or deviations: Select already has TableRef alias and a joins list (empty in Phase 6) so Phase 8 needs no change to existing records; no NOT node (spec has none; adding a kind later would break the exhaustive-switch test); CreateTable reuses catalog.Column; no positions in nodes; where is null when absent.
+
+### 2027-01-02 00:37 | P6.S2 | parser-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: Expr.java and Statement.java match the specified sealed interfaces, nested records, check order and exact messages, with List.copyOf copies and the helper records kept out of the permits lists. AstTest covers every case (a)-(p) with real assertions, including the exhaustive switches with no default branch, and the gate passed with no out-of-scope files touched.
+- Files changed: src/test/java/com/algebra/lusql/parser/AstTest.java, src/main/java/com/algebra/lusql/parser/Expr.java, src/main/java/com/algebra/lusql/parser/Statement.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P6.S2).
+
+### 2027-01-02 00:37 | P6.S2 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270102-002540.jsonl, Stage report reports/P6.S2-run-20270102-002540.md. Totals from the trace: 69572 tokens, $0.2864.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-02 | P6.S2 | parser-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: the harness ran P6.S2 (run-20270102-002540): sealed Expr (ColumnRef, Literal, BinaryExpr, IsNull, BinaryOp) and sealed Statement (CreateTable, DropTable, AlterAddColumn, Insert, Update, Delete, Select plus Assignment, TableRef, Join) as nested records, and AstTest. Gate green on the first try, reviewer said yes. I read both files: they match the contract (check order, exact messages, List.copyOf copies, helper records outside the permits lists).
+- Files changed: src/main/java/com/algebra/lusql/parser/Expr.java, Statement.java, src/test/java/com/algebra/lusql/parser/AstTest.java, PLAN.md, reports/P6.S2-run-20270102-002540.md, traces/run-20270102-002540.jsonl, LOG.md
+- Test run: gradlew cleanTest build -> 915 tests, 0 failed, 0 skipped (899 before plus 16 new)
+- Attempts: 1
+- Decisions or deviations: none in the run. Cost 0.2864 USD, 695 s. Waiting for user approval.
+
+### 2027-01-02 01:49 | P6.S2 | human (via harness)
+- Action: Approved P6.S2.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P6.S2 with --approve.
+
+### 2027-01-02 | P6.S2 approval and commit | orchestrator
+- Action: user approved P6.S2. Approved in the harness desk (--approve P6.S2). One commit for the Stage.
+- Files changed: parser/Expr.java, Statement.java, AstTest.java, PLAN.md, LOG.md, state/approvals.json, reports/P6.S2-run-20270102-002540.md, traces/run-20270102-002540.jsonl
+- Test run: full build before approval, 915 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: none.
