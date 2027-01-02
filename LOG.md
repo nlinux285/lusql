@@ -2731,3 +2731,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: full build before approval, 958 tests, 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P6.S5 contract | orchestrator
+- Action: user approved the P6.S5 contract (docs-agent, light tier: docs/grammar.md with 9 sections and a form-to-test table; the writer reads the four parser and lexer test files to confirm the test names). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P6.S5.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
+- Attempts: 0
+- Decisions or deviations: light tier as in the plan (escalate to mid only if the run fails); the Turkish-locale keyword risk and the missing source positions in the AST are written into the doc as known limits; the doc uses no double quotes so the writer's JSON stays valid; no test can check the page itself (the Stage test proves the cited tests pass; the reviewer checks each table row).
