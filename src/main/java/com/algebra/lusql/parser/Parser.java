@@ -14,7 +14,7 @@ import java.util.Locale;
 
 /**
  * A recursive descent parser for the tokens of LUSQL.
- * This version knows the expression rules and the DDL statement rules. The order of operations is:
+ * This version knows the expression rules and the statement rules for DDL and DML (CREATE, DROP, ALTER, INSERT, UPDATE, DELETE and a single-table SELECT). The order of operations is:
  * comparisons and IS NULL bind tightest, then AND, then OR.
  */
 public final class Parser {
@@ -77,6 +77,14 @@ public final class Parser {
                     return parseCreateTable();
                 case "DROP":
                     return parseDropTable();
+                case "INSERT":
+                    return parseInsert();
+                case "UPDATE":
+                    return parseUpdate();
+                case "DELETE":
+                    return parseDelete();
+                case "SELECT":
+                    return parseSelect();
                 case "ALTER":
                     return parseAlterTable();
                 default:
@@ -195,6 +203,130 @@ public final class Parser {
             return unexpected(current());
         }
         return new SqlSyntaxException("expected " + expected, current().position());
+    }
+
+    private Statement parseInsert() {
+        advance();
+        expectKeyword("INTO");
+        String table = expectIdentifier();
+        List<String> columns = new ArrayList<>();
+        if (current().type() == TokenType.LPAREN) {
+            advance();
+            while (true) {
+                columns.add(expectIdentifier());
+                if (current().type() == TokenType.COMMA) {
+                    advance();
+                } else if (current().type() == TokenType.RPAREN) {
+                    advance();
+                    break;
+                } else {
+                    throw failure("',' or ')'");
+                }
+            }
+        }
+        expectKeyword("VALUES");
+        List<List<Expr>> rows = new ArrayList<>();
+        while (true) {
+            if (current().type() != TokenType.LPAREN) {
+                throw failure("'('");
+            }
+            advance();
+            List<Expr> row = new ArrayList<>();
+            while (true) {
+                row.add(parseExpression());
+                if (current().type() == TokenType.COMMA) {
+                    advance();
+                } else if (current().type() == TokenType.RPAREN) {
+                    advance();
+                    break;
+                } else {
+                    throw failure("',' or ')'");
+                }
+            }
+            rows.add(row);
+            if (current().type() == TokenType.COMMA) {
+                advance();
+            } else {
+                break;
+            }
+        }
+        return new Statement.Insert(table, columns, rows);
+    }
+
+    private Statement parseUpdate() {
+        advance();
+        String table = expectIdentifier();
+        expectKeyword("SET");
+        List<Statement.Assignment> assignments = new ArrayList<>();
+        while (true) {
+            String column = expectIdentifier();
+            if (current().type() != TokenType.EQ) {
+                throw failure("'='");
+            }
+            advance();
+            Expr value = parseExpression();
+            assignments.add(new Statement.Assignment(column, value));
+            if (current().type() == TokenType.COMMA) {
+                advance();
+            } else {
+                break;
+            }
+        }
+        Expr where = parseOptionalWhere();
+        return new Statement.Update(table, assignments, where);
+    }
+
+    private Statement parseDelete() {
+        advance();
+        expectKeyword("FROM");
+        String table = expectIdentifier();
+        Expr where = parseOptionalWhere();
+        return new Statement.Delete(table, where);
+    }
+
+    private Statement parseSelect() {
+        advance();
+        boolean star = false;
+        List<Expr.ColumnRef> columns = new ArrayList<>();
+        if (current().type() == TokenType.STAR) {
+            advance();
+            star = true;
+        } else {
+            while (true) {
+                columns.add(parseColumnRef());
+                if (current().type() == TokenType.COMMA) {
+                    advance();
+                } else {
+                    break;
+                }
+            }
+        }
+        expectKeyword("FROM");
+        String table = expectIdentifier();
+        Expr where = parseOptionalWhere();
+        return new Statement.Select(star, columns, new Statement.TableRef(table, null), List.of(), where);
+    }
+
+    private Expr.ColumnRef parseColumnRef() {
+        String name = expectIdentifier();
+        if (current().type() == TokenType.DOT) {
+            advance();
+            Token second = current();
+            if (second.type() != TokenType.IDENTIFIER) {
+                throw new SqlSyntaxException("expected a column name after '.'", second.position());
+            }
+            advance();
+            return new Expr.ColumnRef(name, second.text());
+        }
+        return new Expr.ColumnRef(null, name);
+    }
+
+    private Expr parseOptionalWhere() {
+        if (isKeyword("WHERE")) {
+            advance();
+            return parseExpression();
+        }
+        return null;
     }
 
     private Token current() {

@@ -1225,9 +1225,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P6.S6.T1 | `INSERT INTO t [(cols)] VALUES (...)[,(...)]`, `UPDATE … SET … WHERE`, `DELETE FROM … [WHERE]` | — | todo |
-| P6.S6.T2 | `SELECT * \| cols FROM t [WHERE]` | — | todo |
-| P6.S6.T3 | Malformed-input tests (`SELET`, missing `FROM`) | JUnit | todo |
+| P6.S6.T1 | `INSERT INTO t [(cols)] VALUES (...)[,(...)]`, `UPDATE … SET … WHERE`, `DELETE FROM … [WHERE]` | — | done |
+| P6.S6.T2 | `SELECT * \| cols FROM t [WHERE]` | — | done |
+| P6.S6.T3 | Malformed-input tests (`SELET`, missing `FROM`) | JUnit | done |
 
 **How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*DmlParserTest" --no-daemon` → pass; `SELECT foo FROM bar` parses.
 **Out of scope:** joins (P8), DDL (P6.S4).

@@ -2696,3 +2696,38 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12); the 3 edit anchors were checked to occur exactly once in Parser.java
 - Attempts: 0
 - Decisions or deviations: aliases and JOIN not parsed yet (Phase 8) and not asserted by any test; INSERT values use the full expression parser; SELECT takes only * or plain (optionally qualified) column names; empty INSERT column list is an error; the DDL code and the unknown-statement fallback stay unchanged.
+
+### 2027-01-02 01:38 | P6.S6 | parser-agent / mid
+- Action: Gated run finished GREEN. the gate was green on the first run, so no fix attempt was used. The independent reviewer said yes: Parser.java gains the Javadoc change, the four switch labels and the six private helper methods as specified, and leaves the expression and DDL code untouched. DmlParserTest covers every dictated case with exact message and position assertions, none weakened or disabled, and the gate reported all steps green.
+- Files changed: src/main/java/com/algebra/lusql/parser/Parser.java, src/test/java/com/algebra/lusql/parser/DmlParserTest.java
+- Test run: green: all gate steps passed (compile, stage test, all tests, goal check)
+- Attempts: 0
+- Decisions or deviations: The Stage is NOT approved yet: waiting for the human (--approve P6.S6).
+
+### 2027-01-02 01:38 | P6.S6 | orchestrator / none
+- Action: Evidence for the run above: trace traces/run-20270102-013213.jsonl, Stage report reports/P6.S6-run-20270102-013213.md. Totals from the trace: 85501 tokens, $0.3204.
+- Files changed: none
+- Test run: see the run entry above
+- Attempts: 0
+- Decisions or deviations: Nothing is approved by this entry; only the human approves a Stage.
+
+### 2027-01-02 | P6.S6 | parser-agent (mid writer, Sonnet 5.5), reviewer (mid)
+- Action: the harness ran P6.S6 (run-20270102-013213): INSERT, UPDATE, DELETE and single-table SELECT rules added to Parser.java with 3 edits, plus DmlParserTest. Gate green on the first try, reviewer said yes. I read the diff: only additions (Javadoc sentence, four switch labels, six private methods); expression and DDL code untouched; no alias or JOIN parsing.
+- Files changed: src/main/java/com/algebra/lusql/parser/Parser.java, src/test/java/com/algebra/lusql/parser/DmlParserTest.java, PLAN.md, reports/P6.S6-run-20270102-013213.md, traces/run-20270102-013213.jsonl, LOG.md
+- Test run: gradlew cleanTest build -> 958 tests, 0 failed, 0 skipped (944 before plus 14 new); DdlParserTest 15 and ExpressionParserTest 14 still pass unchanged
+- Attempts: 1
+- Decisions or deviations: none. Cost 0.3204 USD, 398 s. Waiting for user approval. Next Stage is P6.S5 (grammar doc, docs-agent, light tier), the last Stage of Phase 6.
+
+### 2027-01-02 02:43 | P6.S6 | human (via harness)
+- Action: Approved P6.S6.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P6.S6 with --approve.
+
+### 2027-01-02 | P6.S6 approval and commit | orchestrator
+- Action: user approved P6.S6. Approved in the harness desk (--approve P6.S6). One commit for the Stage.
+- Files changed: parser/Parser.java, DmlParserTest.java, PLAN.md, LOG.md, state/approvals.json, reports/P6.S6-run-20270102-013213.md, traces/run-20270102-013213.jsonl
+- Test run: full build before approval, 958 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: none.
