@@ -2605,3 +2605,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: full build before approval, 915 tests, 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P6.S3 contract | orchestrator
+- Action: user approved the P6.S3 contract (parser-agent, mid tier: Parser with expression rules, ExpressionParserTest). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P6.S3.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12)
+- Attempts: 0
+- Decisions or deviations: one method per precedence level instead of a table-driven loop; nesting limit 100; prefix NOT is an error; comparisons read left to right; only parseExpression and expression are public; starts on mid although PLAN says strong (escalate only if a run fails).
