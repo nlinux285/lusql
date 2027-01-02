@@ -2794,3 +2794,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: none new (Phase 6 tests 80 passed, full build 958 passed, 0 failed)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P7 plan edit and P7.S1 contract | orchestrator
+- Action: Phase 7 Stage list confirmed by the human (8 Stages, option A). PLAN.md edited (Phase 7 section only): test commands converted to root-project tasks, S7 example reworded (no arithmetic in lusql), S3/S4/S5 owner tier set to strong because agents.json pins engine-agent to strong and P3S12AgentsTest cannot change, S8 text says a new SQL shell entry point is added because old echo tests pin the echo output. Contract contracts/P7.S1.json drafted and approved by the human.
+- Files changed: PLAN.md, contracts/P7.S1.json
+- Test run: :harness:test --tests "*StateContractFiles*" "*StatePlanFile*" "*P3S12*" -> pass
+- Attempts: 1
+- Decisions or deviations: All six engine-agent Stages run on strong (deviation from the mid-first rule, human approved option A). Option B (second mid engine agent) was considered and rejected.

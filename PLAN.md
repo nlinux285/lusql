@@ -1255,7 +1255,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 
 **Goal:** Full Pass tier works end to end in the REPL and in script mode, with correct NULL handling and no partial updates.
 
-**Phase test:** `.\gradlew.bat test` (includes the `pass_tier` golden script) → pass. `.\gradlew.bat run --args="src/test/sql/pass_tier.sql"` → output equals `pass_tier.out`. In the REPL, every Pass statement works and errors do not crash it.
+**Phase test:** `.\gradlew.bat cleanTest build --no-daemon` (includes the `pass_tier` golden script) → pass. `.\gradlew.bat run --args="src/test/sql/pass_tier.sql"` → output equals `pass_tier.out`. In the REPL, every Pass statement works and errors do not crash it.
 
 **Resources:**
 | Resource | Type | Used for |
@@ -1288,7 +1288,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P7.S1.T2 | Comparison helper using `equals`/`compareTo` (never `==`) | — | todo |
 | P7.S1.T3 | Tests: NULL = NULL is UNKNOWN; `age <> 30` drops NULL; values 1000L vs 1000L equal | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*Bool3Test" --tests "*ComparisonTest"` → pass; plus all earlier tests.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*Bool3Test" --tests "*ComparisonTest" --no-daemon` → pass; plus all earlier tests.
 **Out of scope:** expression evaluation over rows.
 
 ### Stage P7.S2: Binder and type checker
@@ -1304,14 +1304,14 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P7.S2.T3 | Distinct errors: no such table / column / type error | — | todo |
 | P7.S2.T4 | Check INSERT/UPDATE value types against the schema | — | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*BinderTest"` → pass; bound plans contain positions, not names.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*BinderTest" --no-daemon` → pass; bound plans contain positions, not names.
 **Out of scope:** execution, multi-table binding (P8).
 
 ### Stage P7.S3: Executor DDL
 **In plain words.** **DDL** commands change structure (`CREATE`, `DROP`, `ALTER`). This Stage makes them really happen: the catalog and the storage are changed together, and a failed command changes nothing. (The row commands are P7.S7.)
 
 **Goal:** `CREATE TABLE`, `DROP TABLE`, `ALTER TABLE ADD COLUMN` run through the catalog and `StorageEngine`; a bad command changes nothing.
-**Owner:** engine-agent (mid) · budget 3 / 15.
+**Owner:** engine-agent (**strong**, forced by agents.json; decided 2027-01-02) · budget 3 / 15.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
@@ -1319,11 +1319,11 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P7.S3.T2 | Failure leaves catalog and storage unchanged (duplicate table, unknown table) | — | todo |
 | P7.S3.T3 | Tests | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*ExecutorDdlTest"` → pass.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*ExecutorDdlTest" --no-daemon` → pass.
 **Out of scope:** row commands (P7.S7), SELECT, REPL.
 
 ### Stage P7.S7: Executor DML
-**In plain words.** **DML** commands change rows (`INSERT`, `UPDATE`, `DELETE`). The key rule is **validate-then-apply**: check the *whole* statement first, then change rows. *Example:* `UPDATE users SET age = age + 'x'` fails on row 3. Without the rule, rows 1 and 2 would already be changed, leaving the table half-updated with no undo. With the rule, nothing changes.
+**In plain words.** **DML** commands change rows (`INSERT`, `UPDATE`, `DELETE`). The key rule is **validate-then-apply**: check the *whole* statement first, then change rows. *Example:* `UPDATE t SET required_col = optional_col` fails on row 3, because row 3 has NULL in `optional_col` and `required_col` is NOT NULL (lusql has no arithmetic, only assignment). Without the rule, rows 1 and 2 would already be changed, leaving the table half-updated with no undo. With the rule, nothing changes.
 
 **Goal:** INSERT/UPDATE/DELETE run through `StorageEngine`; a bad statement changes **zero** rows.
 **Owner:** engine-agent (**strong** for validate-then-apply) · budget 3 / 20.
@@ -1335,13 +1335,13 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P7.S7.T3 | Affected-row counts (0 when none) | — | todo |
 | P7.S7.T4 | Test: UPDATE failing on a late row leaves the table unchanged | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*ExecutorDmlTest"` → pass.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*ExecutorDmlTest" --no-daemon` → pass.
 **Out of scope:** SELECT, REPL.
 ### Stage P7.S4: Executor SELECT
 **In plain words.** A query is run by little building blocks called **operators**, plugged together like Lego. For `SELECT name FROM users WHERE age = 30`: `SeqScan` reads every row one by one → `Filter` keeps rows where the condition is TRUE → `Project` keeps only the `name` column. Rows flow through one at a time (*streaming*) instead of copying the whole table, so big tables use little memory.
 
 **Goal:** `SeqScan` → `Filter` → `Project` operators, streaming rows.
-**Owner:** engine-agent (mid) · budget 3 / 15.
+**Owner:** engine-agent (**strong**, forced by agents.json; decided 2027-01-02) · budget 3 / 15.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
@@ -1350,14 +1350,14 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P7.S4.T3 | Plan builder for single-table SELECT (`*`, list, WHERE) | — | todo |
 | P7.S4.T4 | Tests: `age = 30` → {Ada, Zoe}; `age <> 30` → {Cy}; empty result; empty table | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*SelectTest"` → pass.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*SelectTest" --no-daemon` → pass.
 **Out of scope:** joins, indexes.
 
 ### Stage P7.S5: Engine facade and result rendering
 **In plain words.** A **facade** is a front desk: one method, `engine.execute(sql)`, that hides the whole pipeline behind it. The shell, the tests and a later UI all talk only to that front desk, so the shell contains no database logic. A `Result` says what happened (a table of rows, a count of changed rows, "OK" or an error) and can be turned into text. (Wiring the shell to it is P7.S8.)
 
 **Goal:** `engine.execute(sql)` returns a `Result`; rendering of results as text exists and is tested.
-**Owner:** engine-agent (mid) · budget 3 / 15.
+**Owner:** engine-agent (**strong**, forced by agents.json; decided 2027-01-02) · budget 3 / 15.
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
@@ -1365,11 +1365,11 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P7.S5.T2 | `Result` rendering: table with count, affected rows, "OK", `error: …` | — | todo |
 | P7.S5.T3 | Tests through `engine.execute` only | JUnit | todo |
 
-**How to test this Stage:** `.\gradlew.bat test --tests "*EngineTest"` → pass.
+**How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*EngineTest" --no-daemon` → pass.
 **Out of scope:** the shell (P7.S8), `.plan` (P9).
 
 ### Stage P7.S8: Shell wiring
-**In plain words.** The shell reads what you type and hands it to the front desk. It also understands meta-commands that start with a dot, such as `.tables` (list tables) and `.exit`. A typo prints an error and the prompt comes back; it never crashes. This Stage changes the existing shell classes, so the writer must read them first.
+**In plain words.** The shell reads what you type and hands it to the front desk. It also understands meta-commands that start with a dot, such as `.tables` (list tables) and `.exit`. A typo prints an error and the prompt comes back; it never crashes. The old echo shell classes and their tests stay unchanged (their tests pin the `echo:` output); this Stage adds a new SQL shell entry point instead (decided 2027-01-02).
 
 **Goal:** REPL and script mode use only `engine.execute`.
 **Owner:** ui-agent (mid) · budget 3 / 15.
@@ -1379,7 +1379,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P7.S8.T1 | REPL reads `;`-terminated statements; meta-commands `.tables`, `.schema t`, `.exit` | `cli/` | todo |
 | P7.S8.T2 | Script mode splits on `;`; errors become output text, never abort | `cli/` | todo |
 
-**How to test this Stage:** `.\gradlew.bat test` green; manual: `.\gradlew.bat run`, type the spec's fixture and a `SELECT` → table printed; a typo prints an error and the prompt returns.
+**How to test this Stage:** `.\gradlew.bat cleanTest build --no-daemon` green; manual: `.\gradlew.bat run`, type the spec's fixture and a `SELECT` → table printed; a typo prints an error and the prompt returns.
 **Out of scope:** `.plan` (P9).
 ### Stage P7.S6: Golden script and Pass battery
 **In plain words.** A **golden test** runs a saved script and compares the output to a saved correct answer (`.out` file); any difference fails. The answers must come from the **spec**, not from running my own program. Otherwise a bug in the program would simply be saved as "correct" and the test could never catch it. That is why a reviewer checks the `.out` file against the spec.
@@ -1394,7 +1394,7 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 | P7.S6.T3 | Cases: catalog/DDL variations, DML variations (incl. id 1000), SELECT variations, NULL, type error, empty table, unknown column, parse error | — | todo |
 | P7.S6.T4 | Reviewer-agent audit: `.out` expected values come from the spec, not from the program output | — | todo |
 
-**How to test this Stage:** `.\gradlew.bat build` → pass; `.\gradlew.bat run --args="src/test/sql/pass_tier.sql"` equals `.out`.
+**How to test this Stage:** `.\gradlew.bat cleanTest build --no-daemon` → pass; `.\gradlew.bat run --args="src/test/sql/pass_tier.sql"` equals `.out`.
 **Out of scope:** joins and indexes.
 
 ---
