@@ -1195,9 +1195,9 @@ If the tests are still red after attempt 3, the controller stops, writes down wh
 **Tasks:**
 | ID | Task | Resources | Status |
 |----|------|-----------|--------|
-| P6.S3.T1 | Precedence-climbing `parseExpression` | — | todo |
-| P6.S3.T2 | Tests: `a OR b AND c` = `a OR (b AND c)`; parentheses; left associativity | JUnit | todo |
-| P6.S3.T3 | Errors for dangling operators with position | — | todo |
+| P6.S3.T1 | Precedence-climbing `parseExpression` | — | done |
+| P6.S3.T2 | Tests: `a OR b AND c` = `a OR (b AND c)`; parentheses; left associativity | JUnit | done |
+| P6.S3.T3 | Errors for dangling operators with position | — | done |
 
 **How to test this Stage:** `.\gradlew.bat :cleanTest :test --tests "*ExpressionParserTest" --no-daemon` → pass.
 **Out of scope:** statements.
