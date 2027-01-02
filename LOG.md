@@ -2689,3 +2689,10 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: full build before approval, 944 tests, 0 failed, 0 skipped
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P6.S6 contract | orchestrator
+- Action: user approved the P6.S6 contract (parser-agent, mid tier: INSERT, UPDATE, DELETE and single-table SELECT rules added to Parser.java with 3 edit_file edits, DmlParserTest). Committed and pushed; the run is started in the harness.
+- Files changed: contracts/P6.S6.json, LOG.md
+- Test run: contract check passed (StateContractFiles, StatePlanFile, P3S12); the 3 edit anchors were checked to occur exactly once in Parser.java
+- Attempts: 0
+- Decisions or deviations: aliases and JOIN not parsed yet (Phase 8) and not asserted by any test; INSERT values use the full expression parser; SELECT takes only * or plain (optionally qualified) column names; empty INSERT column list is an error; the DDL code and the unknown-statement fallback stay unchanged.
