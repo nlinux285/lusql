@@ -2773,3 +2773,24 @@ Until the harness exists (Phase 1), all work is done by hand by Claude Code (Son
 - Test run: gate green; my script check of the doc (42 test names exist, 30 reserved words identical, 6 error examples in tests)
 - Attempts: 1
 - Decisions or deviations: none.
+
+### 2027-01-02 | P6 Phase report | orchestrator
+- Action: wrote the Phase 6 report and the PROGRESS.md entry (status row P6: done, waiting for approval).
+- Files changed: PROGRESS.md, LOG.md
+- Test run: :cleanTest :test --tests lexer.* parser.* -> 80 tests, 0 failed, 0 skipped; cleanTest build -> 958 tests, 0 failed, 0 skipped
+- Attempts: 1
+- Decisions or deviations: none. Waiting for user approval of Phase 6.
+
+### 2027-01-02 03:03 | P6 | human (via harness)
+- Action: Approved P6.
+- Files changed: none
+- Test run: not applicable (human decision)
+- Attempts: 0
+- Decisions or deviations: The human approved P6 with --approve.
+
+### 2027-01-02 | P6 approval and commit | orchestrator
+- Action: user approved Phase 6. Approved in the harness desk (--approve P6). PROGRESS.md status row P6 set to approved; Phase 7 Stage list is next to be confirmed.
+- Files changed: PROGRESS.md, LOG.md, state/approvals.json
+- Test run: none new (Phase 6 tests 80 passed, full build 958 passed, 0 failed)
+- Attempts: 1
+- Decisions or deviations: none.

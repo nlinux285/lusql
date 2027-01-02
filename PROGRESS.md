@@ -17,6 +17,7 @@ Older entries are never rewritten. For the detail behind an entry, see `LOG.md` 
 | P3 | Harness automation and evaluation | done, approved | 2027-01-01 |
 | P4 | Catalog and types | done, approved | 2027-01-01 |
 | P5 | Storage engine | done, approved | 2027-01-02 |
+| P6 | Tokenizer and parser | done, approved | 2027-01-02 |
 
 ---
 
@@ -430,4 +431,55 @@ The catalog (Phase 4) holds the shapes of tables and the storage (Phase 5) holds
 - The storage is in memory only, and not thread-safe.
 - Dead slots are never reused or compacted, so a table that is updated and deleted a lot only grows (disk storage is Phase 10, Track A).
 - Listener exceptions are not handled: a listener that throws leaves the change in place (to be decided in Phase 9, when real indexes use the hook).
+- Hand-built Phases 0 and 1 are labelled as such, and `CLAUDE.md` is still in git history (commit `c7bb79c`); both are questions for the lecturer.
+---
+
+## Phase 6: Tokenizer and parser (built and approved 2027-01-02)
+
+### 1. Summary of the Phase
+
+**Goal:** turn a sentence like `SELECT name FROM users WHERE age > 30;` into a tree that later parts can run. Grammar only: nothing is looked up in the catalog. All 6 Stages were built **by the harness**: five by `parser-agent` on the **mid tier** (Sonnet 5.5) and the grammar document by `docs-agent` on the **light tier** (Haiku 5.5), each with an independent mid reviewer. All six were green on the first try. Only the contracts, my checks and the commits were done by hand.
+
+| Stage | What it built | Tests added | Cost (Stage report) |
+|-------|---------------|-------------|---------------------|
+| P6.S1 | Tokenizer: keywords (any case), names, integers (also negative), strings with the `''` escape, operators, punctuation, 1-based positions, 30 reserved words, `SqlSyntaxException` | 21 | $0.33 |
+| P6.S2 | Syntax tree: sealed `Expr` (ColumnRef, Literal, BinaryExpr, IsNull) and sealed `Statement` (7 kinds) as immutable records, ready for aliases and joins | 16 | $0.29 |
+| P6.S3 | Expression parser: OR before AND before comparisons, left to right, brackets, `IS [NOT] NULL`, nesting limit 100, errors with positions | 14 | $0.23 |
+| P6.S4 | DDL rules: `CREATE TABLE`, `DROP TABLE [IF EXISTS]`, `ALTER TABLE ADD COLUMN` | 15 | $0.29 |
+| P6.S6 | DML rules: `INSERT`, `UPDATE`, `DELETE`, single-table `SELECT` | 14 | $0.32 |
+| P6.S5 | `docs/grammar.md`: the supported grammar, reserved words, errors, out-of-scope list and a table saying which test backs each form | 0 (document) | $0.08 |
+
+Total new tests in Phase 6: 80 (878 before, 958 now). Cost of Phase 6: about $1.54. Project total so far: about $35.6 (estimate at list prices).
+
+Decisions made in this Phase: positions are 1-based; a negative number is one token; reserved words already include words for later Phases (JOIN, INNER, ON, INDEX, USING, AS); type names are ordinary names; no `!=`; no prefix `NOT` (only `IS NOT NULL`); `Select` already has an alias slot and a join list so Phase 8 changes no existing record; the parser accepts `NOT NULL` in ALTER (the catalog refuses it); one statement per text; the mid tier was enough for the precedence Stage although the plan said strong.
+
+### 2. How to test the whole Phase
+
+Run these in `C:\Users\ninaf\Desktop\AAIA` in PowerShell.
+
+| Step | Command | Expected result |
+|------|---------|-----------------|
+| 1 | `.\gradlew.bat :cleanTest :test --tests "com.algebra.lusql.lexer.*" --tests "com.algebra.lusql.parser.*" --no-daemon` | Passes: 80 tests (LexerTest 21, AstTest 16, ExpressionParserTest 14, DdlParserTest 15, DmlParserTest 14). |
+| 2 | `.\gradlew.bat cleanTest build --no-daemon` | `BUILD SUCCESSFUL`: 958 tests, 0 failed, 0 skipped. |
+| 3 | Open `docs/grammar.md` | The grammar page; every form in section 9 names a test that exists. |
+
+**Results on 2027-01-02:** step 1 passed (80 tests, 0 failed, 0 skipped). Step 2 passed (958 tests, 0 failed, 0 skipped). Step 3: I checked by script that all 42 test names in the page exist, that its 30 reserved words equal the list in the code, and that its 6 error examples appear in the tests.
+
+### 3. Current state of the project
+
+The program can now read SQL text and turn it into a tree, with clear errors that show the position. The catalog (Phase 4) and the storage (Phase 5) exist beside it, but nothing connects them yet: no SQL is run. Phase 7 (analyzer and executor) is next. Phases 7 to 11 are not started.
+
+### 4. Issues that arose
+
+| Issue | What happened | Result |
+|-------|---------------|--------|
+| No red runs | All six Stages were green on the first try. | No escalation to a stronger tier was needed. |
+| Contract traps avoided | A sealed tree cannot get a new kind later without breaking an exhaustive-switch test, and a record cannot get a new field without breaking old tests; some error messages will change when Phases 8 and 9 add aliases and INDEX forms. | The tree was designed complete now (aliases, joins); tests avoid asserting messages that later Phases will widen. |
+| Doc Stage cannot be tested by a test | The grammar page is text. | The page names a test for every form; I checked the names by script; the reviewer reads the table. |
+| Reviewer could not verify names | The reviewer said so in its verdict for P6.S5. | My script check filled the gap and is logged. |
+
+**Known limits (stated honestly):**
+- The tokenizer turns words into upper case with the computer's default language settings. On a computer set to Turkish, a lower-case `i` in a keyword such as `insert` might not be recognised. Not fixed (a fix needs a contract change and a harness redo); written into `docs/grammar.md`.
+- Tree nodes do not keep source positions, so errors found later (Phase 7) cannot point at a position.
+- Aliases and JOIN are not parsed yet (Phase 8); `CREATE INDEX` comes in Phase 9.
 - Hand-built Phases 0 and 1 are labelled as such, and `CLAUDE.md` is still in git history (commit `c7bb79c`); both are questions for the lecturer.
